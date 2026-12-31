@@ -4,19 +4,12 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProviders } from "@/components/app/ThemeProviders";
 
-import { JetBrains_Mono, Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
+import { DM_Sans, JetBrains_Mono } from "next/font/google";
 
-const fontSans = Plus_Jakarta_Sans({
+const fontSans = DM_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
-  display: "swap",
-});
-
-const fontDisplay = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["600", "700"],
-  variable: "--font-display",
   display: "swap",
 });
 
@@ -34,8 +27,14 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className={`${fontSans.variable} ${fontDisplay.variable} ${fontMono.variable} h-full antialiased`}>
-      <body className="min-h-full bg-[#FFFFFF] text-[#0F1432]">
+    <html lang="id" className={`${fontSans.variable} ${fontMono.variable} h-full antialiased`}>
+      <head>
+        <link
+          href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="min-h-full bg-[#FAFAFA] text-[#0F1432]">
         <ThemeProviders>
           <TooltipProvider>{children}</TooltipProvider>
         </ThemeProviders>

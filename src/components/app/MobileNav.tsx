@@ -20,7 +20,7 @@ export function MobileNav({ activeHref }: { activeHref?: string }) {
   return (
     <nav
       aria-label="Navigasi utama"
-      className="fixed bottom-0 left-0 right-0 z-30 border-t border-[#E8E8F0] bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed bottom-0 left-0 right-0 z-30 border-t border-[#E8E8EC] bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <div className="grid grid-cols-4">
         {nav.map((item) => {
@@ -33,13 +33,13 @@ export function MobileNav({ activeHref }: { activeHref?: string }) {
               aria-current={active ? "page" : undefined}
               className={cn(
                 "flex min-h-[60px] flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-semibold",
-                active ? "text-[#0F1432]" : "text-[#6B6B7F]"
+                active ? "text-[#0F1432]" : "text-[#6B6B6B]"
               )}
             >
               <span
                 className={cn(
                   "flex h-7 items-center rounded-full px-3",
-                  active ? "bg-[#FFAA01] text-[#0F1432]" : "text-[#6B6B7F]"
+                  active ? "bg-[#FFAA01]/15 text-[#0F1432]" : "text-[#6B6B6B]"
                 )}
               >
                 <Icon className="size-4" aria-hidden="true" />
@@ -55,7 +55,7 @@ export function MobileNav({ activeHref }: { activeHref?: string }) {
             await apiLogout();
             router.replace("/login");
           }}
-          className="flex min-h-[60px] flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-semibold text-[#6B6B7F]"
+          className="flex min-h-[60px] flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-semibold text-[#6B6B6B]"
         >
           <span className="flex h-7 items-center rounded-full px-3">
             <LogOut className="size-4" aria-hidden="true" />

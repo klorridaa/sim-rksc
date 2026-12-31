@@ -15,7 +15,7 @@ export function AdminSidebar({
   notifications: AdminNotifications;
 }) {
   return (
-    <aside className="hidden w-[260px] shrink-0 border-r bg-[#0F1432] text-[#FFFFFF] md:block">
+    <aside className="hidden w-[260px] shrink-0 border-r border-[#E8E8EC] bg-white md:block">
       <div className="flex h-full flex-col">
         <div className="px-5 py-5">
           <div className="flex items-center gap-3">
@@ -23,7 +23,7 @@ export function AdminSidebar({
               <Image src="/assets/brand/CIPHER_Main-Logo_On-Navy.png" alt="CIPHER" fill className="object-contain" />
             </div>
           </div>
-          <div className="mt-3 text-xs leading-snug text-white/70">Sistem Informasi Manajemen Kas Kelas</div>
+          <div className="mt-3 text-xs leading-snug text-[#6B6B6B]">Sistem Informasi Manajemen Kas Kelas</div>
         </div>
 
         <nav className="px-3 pb-6">
@@ -36,10 +36,10 @@ export function AdminSidebar({
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "mb-1 relative flex items-center gap-3 rounded-[6px] px-4 py-2 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-[#FFAA01] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F1432]",
+                  "mb-1 relative flex items-center gap-3 rounded-[6px] px-4 py-2 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-[#FFAA01]/20 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F1432]",
                   active
-                    ? "bg-[#FFAA01] text-[#0F1432]"
-                    : "text-white/85 hover:bg-white/10 hover:text-white"
+                    ? "bg-[#FAFAFA] text-[#0F1432]"
+                    : "text-[#6B6B6B] hover:bg-[#FAFAFA] hover:text-[#0F1432]"
                 )}
               >
                 <Icon className="size-4 shrink-0" aria-hidden="true" />
@@ -55,7 +55,6 @@ export function AdminSidebar({
           })}
         </nav>
 
-        <div className="mt-auto px-5 pb-5 text-xs text-white/60">Mode Live</div>
       </div>
     </aside>
   );

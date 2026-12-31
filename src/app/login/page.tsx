@@ -69,12 +69,12 @@ export default function LoginPage() {
       <div className="flex items-center gap-3">
         <CipherLogoBlock />
         <div>
-          <div className="cipher-h text-lg text-[#FFAA01]">Login</div>
-          <div className="text-xs font-semibold text-[#6B6B7F] cipher-sub">Masukkan Email dan Password</div>
+          <div className="text-2xl font-bold tracking-[-0.03em] text-[#0F1432]" style={{ fontFamily: "var(--font-display)" }}>Login</div>
+          <div className="mt-1 text-sm text-[#6B6B6B]">Masukkan email dan password</div>
         </div>
       </div>
 
-      <form className="mt-5 space-y-3.5" onSubmit={onSubmit}>
+      <form className="mt-8 space-y-4" onSubmit={onSubmit}>
         <LabeledInput
           id="email"
           label="Email"
@@ -88,18 +88,18 @@ export default function LoginPage() {
         <PasswordInput id="password" value={password} onChange={setPassword} />
 
         {globalError ? (
-          <div role="alert" className="rounded-xl border border-[#FF0020]/30 bg-[#FF0020]/10 p-3 text-xs font-semibold break-words text-[#FF0020]">
+          <div role="alert" className="rounded-[6px] border border-[#FF0020]/30 bg-[#FF0020]/5 p-3 text-xs font-semibold break-words text-[#FF0020]">
             {globalError}
           </div>
         ) : null}
 
-        <Button type="submit" disabled={busy} className="h-11 w-full bg-[#FFAA01] text-[#0F1432] hover:bg-[#FFAA01]/90">
+        <Button type="submit" disabled={busy} className="h-11 w-full rounded-[6px] bg-[#FFAA01] text-[#0F1432] hover:bg-[#E59900]">
           {busy ? "Mohon tunggu…" : "Masuk"}
         </Button>
 
-        <div className="text-center text-xs font-semibold text-[#6B6B7F]">
+        <div className="text-center text-sm text-[#6B6B6B]">
           Belum punya akun?{" "}
-          <a className="underline underline-offset-4" href="/register">
+          <a className="font-semibold text-[#0F1432] underline underline-offset-4" href="/register">
             Register
           </a>
         </div>

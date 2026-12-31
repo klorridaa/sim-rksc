@@ -38,18 +38,18 @@ export default function AdminTopLayout({ children }: { children: React.ReactNode
   }, [pathname]);
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-white">
+    <div className="min-h-screen overflow-x-hidden bg-[#FAFAFA]">
       <div className="mx-auto flex min-h-screen max-w-[1400px]">
         <AdminSidebar activeHref={pathname} notifications={notifications} />
         <main className="flex min-w-0 flex-1 flex-col pb-24 md:pb-0">
-          <header className="sticky top-0 z-20 border-b border-b-slate-200/80 bg-white/80 backdrop-blur-md">
+          <header className="sticky top-0 z-20 border-b border-[#E8E8EC] bg-white">
             <div className="flex items-center justify-between gap-3 px-4 py-3 md:px-6">
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   aria-label="Buka menu admin"
                   onClick={() => setMenuOpen(true)}
-                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-[6px] text-[#0F1432] hover:bg-[#F6F6FB] md:hidden"
+                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-[6px] text-[#0F1432] hover:bg-[#FAFAFA] md:hidden"
                 >
                   <Menu className="size-5" aria-hidden="true" />
                 </button>

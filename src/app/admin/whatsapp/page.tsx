@@ -128,31 +128,28 @@ function AdminWhatsappInner() {
 
   return (
     <div className="space-y-6">
-      <div className="cipher-card p-4 md:p-5">
-        <div>
-          <div className="cipher-title uppercase">Kelola WhatsApp</div>
-          <div className="mt-1 cipher-sub">Maksimal 3 nomor. Pilih 1 sebagai aktif/utama.</div>
-        </div>
+      <div>
+        <h1 className="text-2xl font-bold tracking-[-0.03em] text-[#0F1432]" style={{ fontFamily: "var(--font-display)" }}>Kelola WhatsApp</h1>
+        <p className="mt-2 text-sm text-[#6B6B6B]">Maksimal 3 nomor. Pilih 1 sebagai aktif/utama.</p>
       </div>
 
       {loading || !settings ? (
-        <div className="cipher-card p-4 md:p-5">Memuat…</div>
+        <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 md:p-5">Memuat…</div>
       ) : error ? (
-        <div className="cipher-card p-4 text-sm font-semibold text-[#FF0020]">{error}</div>
+        <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 text-sm font-semibold text-[#FF0020]">{error}</div>
       ) : (
-        <div className="cipher-card p-4 md:p-5">
-          <div className="cipher-title uppercase">Kelola WhatsApp</div>
-          <div className="mt-1 cipher-sub">Maksimal 3 nomor. Pilih 1 sebagai aktif/utama.</div>
-          <div className="grid gap-3 md:grid-cols-3">
+        <div className="space-y-4">
+          <div className="grid gap-4 md:grid-cols-3">
             {displayEntries.map((e, idx) => (
-              <div key={idx} className="space-y-2 rounded-xl border bg-[#F6F6FB] p-4">
-                <div className="flex items-center justify-between">
+              <div key={idx} className="space-y-3 rounded-[12px] border border-[#E8E8EC] bg-white p-4">
+                <div className="flex items-center justify-between gap-3">
                   <div className="text-sm font-bold text-[#0F1432]">Nomor {idx + 1}</div>
-                  <label className="flex items-center gap-2 text-xs font-semibold text-[#6B6B7F]">
+                  <label className="flex items-center gap-2 text-xs font-semibold text-[#6B6B6B]">
                     <input
                       type="radio"
                       checked={activeIndex === idx}
                       onChange={() => setActiveIndex(idx)}
+                      className="accent-[#FFAA01]"
                     />
                     Aktif
                   </label>
@@ -168,19 +165,17 @@ function AdminWhatsappInner() {
                     })
                   }
                   placeholder="6281234567890"
+                  className="h-11 rounded-[6px] border-[#E8E8EC] focus-visible:ring-[3px] focus-visible:ring-[#FFAA01]/20"
                 />
               </div>
             ))}
           </div>
 
-          <div className="mt-5 flex items-center justify-end">
-            <Button className="h-10 w-full bg-[#FFAA01] text-[#0F1432] hover:bg-[#FFAA01]/90 sm:w-auto" onClick={onSave} disabled={saveBusy}>
+          <div className="flex items-center justify-between gap-3">
+            <div className="text-xs text-[#6B6B6B]">Nomor aktif dipakai untuk pengiriman WhatsApp anggota.</div>
+            <Button className="h-10 rounded-[6px] bg-[#FFAA01] px-5 text-[#0F1432] hover:bg-[#E59900]" onClick={onSave} disabled={saveBusy}>
               {saveBusy ? "Menyimpan…" : "Simpan"}
             </Button>
-          </div>
-
-          <div className="mt-3 text-xs font-semibold text-[#6B6B7F]">
-            Nomor aktif dipakai untuk pengiriman WhatsApp anggota.
           </div>
         </div>
       )}

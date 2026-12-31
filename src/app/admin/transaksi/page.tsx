@@ -144,34 +144,33 @@ function AdminTransaksiInner() {
 
   return (
     <div className="space-y-6">
-      <div className="cipher-card p-4 md:p-5">
-        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-          <div>
-            <div className="cipher-title uppercase">Transaksi</div>
-            <div className="mt-1 cipher-sub">Filter + tambah manual + hapus</div>
+      <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-[-0.03em] text-[#0F1432]" style={{ fontFamily: "var(--font-display)" }}>Transaksi</h1>
+          <p className="mt-2 text-sm text-[#6B6B6B]">Filter + tambah manual + hapus</p>
+        </div>
+
+        <div className="flex w-full flex-col gap-2 md:w-auto md:flex-row md:items-center">
+          <div className="w-full md:w-[210px]">
+            <Select value={tipe} onValueChange={(v) => setTipe(v as Tipe)}>
+              <SelectTrigger className="w-full rounded-[6px] border-[#E8E8EC]">
+                <SelectValue placeholder="Tipe" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="semua">Semua</SelectItem>
+                <SelectItem value="masuk">Masuk</SelectItem>
+                <SelectItem value="keluar">Keluar</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
-          <div className="flex w-full flex-col gap-2 md:w-auto md:flex-row md:items-center">
-            <div className="w-full md:w-[210px]">
-              <Select value={tipe} onValueChange={(v) => setTipe(v as Tipe)}>
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Tipe" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="semua">Semua</SelectItem>
-                  <SelectItem value="masuk">Masuk</SelectItem>
-                  <SelectItem value="keluar">Keluar</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+          <div className="w-full md:w-[320px]">
+            <Input className="w-full rounded-[6px] border-[#E8E8EC]" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari keterangan/kategori" />
+          </div>
 
-            <div className="w-full md:w-[320px]">
-              <Input className="w-full" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari keterangan/kategori" />
-            </div>
-
-            <Button
-              className="w-full bg-[#FFAA01] text-[#0F1432] hover:bg-[#FFAA01]/90 md:w-auto"
-              onClick={() =>
+          <Button
+            className="w-full rounded-[6px] bg-[#FFAA01] text-[#0F1432] hover:bg-[#E59900] md:w-auto"
+            onClick={() =>
                 setManualModal({
                   open: true,
                   tipe: "masuk",
@@ -186,7 +185,6 @@ function AdminTransaksiInner() {
             </Button>
           </div>
         </div>
-      </div>
 
       {loading ? (
         <div className="cipher-card p-4 md:p-5">Memuat…</div>

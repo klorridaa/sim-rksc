@@ -45,7 +45,7 @@ export function MobileNavAdmin({
               aria-current={active ? "page" : undefined}
               className={cn(
                 "relative flex min-h-[60px] flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-semibold",
-                active ? "text-[#0F1432]" : "text-[#6B6B7F]"
+                active ? "text-[#0F1432]" : "text-[#6B6B6B]"
               )}
             >
               {dot ? (
@@ -57,7 +57,7 @@ export function MobileNavAdmin({
               <span
                 className={cn(
                   "flex h-7 items-center rounded-full px-3",
-                  active ? "bg-[#FFAA01] text-[#0F1432]" : "text-[#6B6B7F]"
+                  active ? "bg-[#FFAA01]/15 text-[#0F1432]" : "text-[#6B6B6B]"
                 )}
               >
                 <Icon className="size-4" aria-hidden="true" />
@@ -71,7 +71,7 @@ export function MobileNavAdmin({
           type="button"
           onClick={onMenuClick}
           aria-label="Buka menu lengkap"
-          className="flex min-h-[60px] flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-semibold text-[#6B6B7F]"
+          className="flex min-h-[60px] flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-semibold text-[#6B6B6B]"
         >
           <span className="flex h-7 items-center rounded-full px-3">
             <Menu className="size-4" aria-hidden="true" />

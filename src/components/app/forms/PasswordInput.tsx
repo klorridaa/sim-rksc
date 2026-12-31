@@ -32,7 +32,7 @@ export function PasswordInput({
           type="button"
           variant="ghost"
           size="sm"
-          className="h-8 px-2 text-xs font-semibold text-[#0F1432] hover:bg-[#FFAA01]/15"
+          className="h-8 rounded-[6px] px-2 text-xs font-semibold text-[#6B6B6B] hover:bg-[#FAFAFA] hover:text-[#0F1432]"
           onClick={() => setShow((s) => !s)}
         >
           {show ? "Sembunyikan" : "Tampilkan"}
@@ -45,7 +45,7 @@ export function PasswordInput({
         onChange={(e) => onChange(e.target.value)}
         placeholder="••••••••"
         type={show ? "text" : "password"}
-        className="h-11"
+        className="h-11 rounded-[6px] border-[#E8E8EC] focus-visible:ring-[3px] focus-visible:ring-[#FFAA01]/20"
         autoComplete={autoComplete}
       />
       {error ? <div className="text-xs font-semibold text-[#FF0020]">{error}</div> : null}

@@ -106,12 +106,14 @@ function AdminOverviewInner() {
   if (loading) {
     return (
       <div className="space-y-6">
-        <h1 className="cipher-title text-2xl font-bold tracking-[-0.03em] text-[#0F1432] mb-4">Admin Overview</h1>
-        <p className="cipher-sub text-base text-[#6B6B6B] mb-6">Ringkasan transaksi dan kas</p>
+        <div>
+          <h1 className="text-2xl font-bold tracking-[-0.03em] text-[#0F1432]" style={{ fontFamily: "var(--font-display)" }}>Admin Overview</h1>
+          <p className="mt-2 text-sm text-[#6B6B6B]">Ringkasan transaksi dan kas</p>
+        </div>
         <div className="grid gap-4 md:grid-cols-3">
-          <div className="cipher-card p-5" />
-          <div className="cipher-card p-5" />
-          <div className="cipher-card p-5" />
+          <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-5" />
+          <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-5" />
+          <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-5" />
         </div>
       </div>
     );
@@ -119,55 +121,57 @@ function AdminOverviewInner() {
 
   if (error || !summary) {
     return (
-      <div className="cipher-card p-5 text-sm font-semibold text-[#FF0020]">{error ?? "Gagal memuat data"}</div>
+      <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-5 text-sm font-semibold text-[#FF0020]">{error ?? "Gagal memuat data"}</div>
     );
   }
 
+  const secondaryBtn = "h-10 rounded-[6px] border border-[#E8E8EC] bg-transparent text-[#0F1432] hover:bg-[#FAFAFA]";
+
   return (
     <div className="space-y-6">
-      <div className="cipher-card p-4 md:p-5">
-        <h1 className="cipher-title text-2xl font-bold tracking-[-0.03em] text-[#0F1432] mb-4">Admin Overview</h1>
-        <p className="cipher-sub text-base text-[#6B6B6B] mb-6">Ringkasan transaksi dan kas</p>
+      <div>
+        <h1 className="text-2xl font-bold tracking-[-0.03em] text-[#0F1432]" style={{ fontFamily: "var(--font-display)" }}>Admin Overview</h1>
+        <p className="mt-2 text-sm text-[#6B6B6B]">Ringkasan transaksi dan kas</p>
+      </div>
 
-        <div className="grid gap-4 md:grid-cols-3">
-          <KpiCard label="Saldo Berjalan" value={formatRupiah(summary.saldo)} />
-          <KpiCard label="Total Masuk" value={formatRupiah(summary.totalMasuk)} />
-          <KpiCard label="Total Keluar" value={formatRupiah(summary.totalKeluar)} />
-        </div>
+      <div className="grid gap-4 md:grid-cols-3">
+        <KpiCard label="Saldo Berjalan" value={formatRupiah(summary.saldo)} />
+        <KpiCard label="Total Masuk" value={formatRupiah(summary.totalMasuk)} />
+        <KpiCard label="Total Keluar" value={formatRupiah(summary.totalKeluar)} />
+      </div>
 
-        <div className="cipher-card p-4 md:p-5">
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div className="space-y-1">
-              <div className="cipher-title text-sm">Filter rentang tanggal</div>
-              <div className="cipher-sub">Mempengaruhi grafik + ekspor</div>
+      <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 md:p-5">
+        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div className="space-y-1">
+            <div className="text-sm font-bold text-[#0F1432]">Filter rentang tanggal</div>
+            <div className="text-xs text-[#6B6B6B]">Mempengaruhi grafik + ekspor</div>
+          </div>
+
+          <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-end">
+            <div className="grid w-full grid-cols-2 gap-3 md:flex">
+              <div className="min-w-0 space-y-1 md:w-[160px]">
+                <div className="text-xs font-semibold text-[#6B6B6B]">Dari</div>
+                <Input type="date" className="w-full rounded-[6px] border-[#E8E8EC]" value={range.from} onChange={(e) => setRange((r) => ({ ...r, from: e.target.value }))} />
+              </div>
+              <div className="min-w-0 space-y-1 md:w-[160px]">
+                <div className="text-xs font-semibold text-[#6B6B6B]">Sampai</div>
+                <Input type="date" className="w-full rounded-[6px] border-[#E8E8EC]" value={range.to} onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))} />
+              </div>
             </div>
 
-            <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-end">
-              <div className="grid w-full grid-cols-2 gap-3 md:flex">
-                <div className="min-w-0 space-y-1 md:w-[160px]">
-                  <div className="text-xs font-semibold text-[#6B6B7F]">Dari</div>
-                  <Input type="date" className="w-full" value={range.from} onChange={(e) => setRange((r) => ({ ...r, from: e.target.value }))} />
-                </div>
-                <div className="min-w-0 space-y-1 md:w-[160px]">
-                  <div className="text-xs font-semibold text-[#6B6B7F]">Sampai</div>
-                  <Input type="date" className="w-full" value={range.to} onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))} />
-                </div>
-              </div>
-
-              <div className="grid w-full grid-cols-2 gap-2 md:flex md:flex-wrap">
-                <Button className="bg-transparent border border-[#0F1432] text-[#0F1432] hover:bg-white/10 rounded-[6px] md:h-10" onClick={() => setRange({ from: "", to: "" })}>
-                  Reset
-                </Button>
-                <Button className="bg-transparent border border-[#FFAA01] text-[#FFAA01] hover:bg-[#FFAA01]/90 rounded-[6px] md:h-10" onClick={() => doExport("pdf")}>
-                  Ekspor PDF
-                </Button>
-                <Button className="bg-transparent border border-[#FFAA01] text-[#FFAA01] hover:bg-[#FFAA01]/90 rounded-[6px] md:h-10" onClick={() => doExport("excel")}>
-                  Ekspor Excel
-                </Button>
-                <Button className="bg-transparent border border-[#FFAA01] text-[#FFAA01] hover:bg-[#FFAA01]/90 rounded-[6px] md:h-10" onClick={() => doExport("csv")}>
-                  Ekspor CSV
-                </Button>
-              </div>
+            <div className="grid w-full grid-cols-2 gap-2 md:flex md:flex-wrap">
+              <Button variant="outline" className={secondaryBtn} onClick={() => setRange({ from: "", to: "" })}>
+                Reset
+              </Button>
+              <Button variant="outline" className={secondaryBtn} onClick={() => doExport("pdf")}>
+                Ekspor PDF
+              </Button>
+              <Button variant="outline" className={secondaryBtn} onClick={() => doExport("excel")}>
+                Ekspor Excel
+              </Button>
+              <Button variant="outline" className={secondaryBtn} onClick={() => doExport("csv")}>
+                Ekspor CSV
+              </Button>
             </div>
           </div>
         </div>
@@ -175,10 +179,10 @@ function AdminOverviewInner() {
 
       {filtered.length > 0 ? <AdminChartKpi transactions={filtered} /> : null}
 
-      <div className="cipher-card p-4 md:p-5">
+      <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 md:p-5">
         <div className="flex items-center justify-between gap-4">
-          <div className="cipher-title uppercase">Ringkasan transaksi (terfilter)</div>
-          <div className="cipher-sub">{filtered.length} item</div>
+          <div className="text-sm font-bold text-[#0F1432]">Ringkasan transaksi (terfilter)</div>
+          <div className="text-xs text-[#6B6B6B]">{filtered.length} item</div>
         </div>
 
         <div className="mt-4">
@@ -191,18 +195,18 @@ function AdminOverviewInner() {
             <>
               <div className="space-y-3 sm:hidden">
                 {filtered.slice(0, 10).map((t) => (
-                  <div key={t.id} className="rounded-xl border bg-[#F6F6FB]/50 p-3">
+                  <div key={t.id} className="rounded-[12px] border border-[#E8E8EC] bg-[#FAFAFA] p-3">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <div className="text-xs font-semibold text-[#6B6B7F]">
+                        <div className="text-xs text-[#6B6B6B]">
                           {t.tanggalISO ? new Date(t.tanggalISO).toLocaleString("id-ID") : "-"}
                         </div>
                         <div className="mt-0.5 text-sm font-bold text-[#0F1432] break-words">{t.kategori}</div>
                       </div>
-                      <span className="shrink-0 text-xs font-bold uppercase text-[#0F1432]">{t.tipe}</span>
+                      <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-[#6B6B6B]">{t.tipe}</span>
                     </div>
-                    <div className="mt-2 text-base font-black text-[#0F1432] cipher-num">{formatRupiah(t.nominal)}</div>
-                    {t.keterangan ? <div className="mt-1 text-xs font-semibold text-[#6B6B7F] break-words">{t.keterangan}</div> : null}
+                    <div className="mt-2 text-base font-bold text-[#0F1432] cipher-num">{formatRupiah(t.nominal)}</div>
+                    {t.keterangan ? <div className="mt-1 text-xs text-[#6B6B6B] break-words">{t.keterangan}</div> : null}
                   </div>
                 ))}
               </div>
@@ -220,22 +224,22 @@ function AdminOverviewInner() {
                   </thead>
                   <tbody>
                     {filtered.slice(0, 10).map((t) => (
-                      <tr key={t.id} className="border-t">
-                        <td className="py-3 text-sm font-semibold text-[#6B6B7F]">
+                      <tr key={t.id} className="border-t border-[#E8E8EC]">
+                        <td className="py-3 text-sm text-[#6B6B6B]">
                           {t.tanggalISO ? new Date(t.tanggalISO).toLocaleString("id-ID") : "-"}
                         </td>
                         <td className="py-3 text-sm font-semibold text-[#0F1432]">{t.tipe}</td>
                         <td className="py-3 text-sm font-semibold text-[#0F1432]">{t.kategori}</td>
-                        <td className="py-3 text-sm font-semibold text-[#0F1432]">
+                        <td className="py-3 text-sm font-semibold text-[#0F1432] cipher-num">
                           {formatRupiah(t.nominal)}
                         </td>
-                        <td className="py-3 text-sm font-semibold text-[#6B6B7F]">{t.keterangan}</td>
+                        <td className="py-3 text-sm text-[#6B6B6B]">{t.keterangan}</td>
                       </tr>
                     ))}
                   </tbody>
                 </Table>
               </div>
-              {filtered.length > 10 ? <div className="mt-3 cipher-sub">Tampilkan 10 data terbaru. Export pakai seluruh data terfilter.</div> : null}
+              {filtered.length > 10 ? <div className="mt-3 text-xs text-[#6B6B6B]">Tampilkan 10 data terbaru. Export pakai seluruh data terfilter.</div> : null}
             </>
           )}
         </div>

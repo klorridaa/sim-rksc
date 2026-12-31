@@ -80,8 +80,7 @@ function DashboardInner() {
       nominalDefault: settings.period.nominalDefault,
     });
 
-    const mingguIniCell = recap.cells.find((c) => c.periodeCode === mingguIniCode);
-    return { recap, mingguIniCode, mingguIniCell };
+    return { recap, mingguIniCode };
   }, [bills, settings]);
 
   if (loading) {
@@ -93,41 +92,38 @@ function DashboardInner() {
   }
 
   if (error) {
-    return <div className="cipher-card p-5 text-sm font-semibold text-[#FF0020]">{error}</div>;
+    return <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-5 text-sm font-semibold text-[#FF0020]">{error}</div>;
   }
 
   return (
     <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold tracking-[-0.03em] text-[#0F1432]" style={{ fontFamily: "var(--font-display)" }}>Dashboard</h1>
+        <p className="mt-2 text-sm text-[#6B6B6B]">Tagihan dan riwayat kas kamu</p>
+      </div>
+
+      <MemberPaymentPanel />
+
       {weeklyView ? (
-        <div className="cipher-card p-4 md:p-5">
+        <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 md:p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
-              <div className="cipher-th">Tagihan Minggu Ini</div>
-              <div className="mt-2 text-2xl font-black text-[#0F1432] cipher-num">
-                {formatRupiah(weeklyView.mingguIniCell?.nominal ?? 0)}
-              </div>
-              <div className="mt-2">
-                <StatusBadge status={weeklyView.mingguIniCell?.status ?? "belum_bayar"} />
-              </div>
-            </div>
-
-            <div className="min-w-0 sm:text-right">
-              <div className="cipher-th">Total Tunggakan</div>
-              <div className="mt-2 text-2xl font-black text-[#0F1432] cipher-num">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#6B6B6B]">Total Tunggakan</div>
+              <div className="mt-2 text-2xl font-bold text-[#0F1432] cipher-num">
                 {formatRupiah(weeklyView.recap.tunggakanTotal)}
               </div>
-              <div className="mt-2 text-xs font-semibold text-[#6B6B7F]">
+              <div className="mt-2 text-xs text-[#6B6B6B]">
                 dari {weeklyView.recap.tunggakanMinggu} minggu lalu
               </div>
             </div>
           </div>
 
           <div className="mt-5">
-            <div className="text-xs font-semibold text-[#6B6B7F]">Riwayat 6 minggu</div>
+            <div className="text-xs font-semibold text-[#6B6B6B]">Riwayat 6 minggu</div>
             <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
               {weeklyView.recap.cells.map((c) => (
-                <div key={c.periodeCode} className="min-w-[86px] rounded-xl border bg-[#F6F6FB]/40 p-3">
-                  <div className="text-[10px] font-bold text-[#0F1432]/70">{formatPeriodeShortLabel(c.periodeCode)}</div>
+                <div key={c.periodeCode} className="min-w-[86px] rounded-[12px] border border-[#E8E8EC] bg-[#FAFAFA] p-3">
+                  <div className="text-[10px] font-semibold text-[#6B6B6B]">{formatPeriodeShortLabel(c.periodeCode)}</div>
                   <div className="mt-2">
                     <StatusBadge status={c.status} className="justify-center w-full" />
                   </div>
@@ -138,15 +134,13 @@ function DashboardInner() {
         </div>
       ) : null}
 
-      <MemberPaymentPanel />
-
-      <div className="cipher-card p-4 md:p-5">
+      <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 md:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="cipher-th">Total Sudah Dibayar</div>
-            <div className="mt-2 text-2xl font-black text-[#0F1432] cipher-num">{formatRupiah(alreadyPaid)}</div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-[#6B6B6B]">Total Sudah Dibayar</div>
+            <div className="mt-2 text-2xl font-bold text-[#0F1432] cipher-num">{formatRupiah(alreadyPaid)}</div>
           </div>
-          <Button variant="outline" className="h-10 w-full border-[#0F1432]/20 sm:w-auto" onClick={() => router.push("/riwayat")}>
+          <Button variant="outline" className="h-10 w-full rounded-[6px] border-[#E8E8EC] bg-transparent text-[#0F1432] hover:bg-[#FAFAFA] sm:w-auto" onClick={() => router.push("/riwayat")}>
             Lihat Riwayat
           </Button>
         </div>

@@ -96,30 +96,27 @@ function AdminQrisInner() {
 
   return (
     <div className="space-y-6">
-      <div className="cipher-card p-4 md:p-5">
-        <div>
-          <div className="cipher-title uppercase">Kelola QRIS</div>
-          <div className="mt-1 cipher-sub">Set qris_static admin + preview QRIS dinamis</div>
-        </div>
+      <div>
+        <h1 className="text-2xl font-bold tracking-[-0.03em] text-[#0F1432]" style={{ fontFamily: "var(--font-display)" }}>Kelola QRIS</h1>
+        <p className="mt-2 text-sm text-[#6B6B6B]">Set qris_static admin + preview QRIS dinamis</p>
       </div>
 
       {loading || !settings ? (
-        <div className="cipher-card p-4 md:p-5">Memuat…</div>
+        <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 md:p-5">Memuat…</div>
       ) : error ? (
-        <div className="cipher-card p-4 text-sm font-semibold text-[#FF0020]">{error}</div>
+        <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 text-sm font-semibold text-[#FF0020]">{error}</div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 md:gap-6">
-          <div className="cipher-card p-4 md:p-5">
-            <div className="cipher-title">qris_static</div>
-            <div className="mt-1 text-xs font-semibold text-[#FF0020]">
-              Simpan aman. Jangan bagikan ke user.
-            </div>
+          <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 md:p-5">
+            <div className="text-sm font-bold text-[#0F1432]">qris_static</div>
+            <div className="mt-1 text-xs text-[#FF0020]">Simpan aman. Jangan bagikan ke user.</div>
 
             <div className="mt-4 space-y-3">
               <div className="flex items-center justify-between gap-3">
-                <div className="text-xs font-semibold text-[#6B6B7F]">Nilai statis</div>
+                <div className="text-xs font-semibold text-[#6B6B6B]">Nilai statis</div>
                 <Button
-                  className="bg-white text-[#0F1432] border border-[#0F1432]/20 hover:bg-[#0F1432]/5"
+                  variant="outline"
+                  className="h-9 rounded-[6px] border-[#E8E8EC] bg-transparent px-3 text-xs text-[#0F1432] hover:bg-[#FAFAFA]"
                   onClick={() => setShowStatic((s) => !s)}
                 >
                   {showStatic ? "Sembunyikan" : "Lihat"}
@@ -131,14 +128,15 @@ function AdminQrisInner() {
                 value={showStatic ? qrisDraft : maskHint(qrisDraft)}
                 onChange={(e) => setQrisDraft(e.target.value)}
                 placeholder="Tempel qris_static"
+                className="h-11 rounded-[6px] border-[#E8E8EC] focus-visible:ring-[3px] focus-visible:ring-[#FFAA01]/20"
               />
 
-              <div className="text-xs font-semibold text-[#6B6B7F]">
+              <div className="text-xs text-[#6B6B6B]">
                 Panjang: <span className="cipher-num">{qrisDraft.length}</span>
               </div>
 
               <Button
-                className="h-10 w-full bg-[#FFAA01] text-[#0F1432] hover:bg-[#FFAA01]/90"
+                className="h-10 w-full rounded-[6px] bg-[#FFAA01] text-[#0F1432] hover:bg-[#E59900]"
                 onClick={onSave}
                 disabled={saveBusy}
               >
@@ -147,17 +145,18 @@ function AdminQrisInner() {
             </div>
           </div>
 
-          <div className="cipher-card p-4 md:p-5">
-            <div className="cipher-title">Preview QRIS dinamis</div>
-            <div className="mt-1 cipher-sub">Gunakan nominal uji (admin-only)</div>
+          <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 md:p-5">
+            <div className="text-sm font-bold text-[#0F1432]">Preview QRIS dinamis</div>
+            <div className="mt-1 text-xs text-[#6B6B6B]">Gunakan nominal uji (admin-only)</div>
 
             <div className="mt-4 space-y-3">
               <div className="space-y-1">
-                <div className="text-xs font-semibold text-[#6B6B7F]">Nominal uji coba</div>
-                <Input type="number" value={previewNominal} onChange={(e) => setPreviewNominal(e.target.value)} />
+                <div className="text-xs font-semibold text-[#6B6B6B]">Nominal uji coba</div>
+                <Input type="number" value={previewNominal} onChange={(e) => setPreviewNominal(e.target.value)} className="h-11 rounded-[6px] border-[#E8E8EC]" />
               </div>
               <Button
-                className="h-10 w-full bg-[#0F1432] text-[#FFFFFF] hover:bg-[#0F1432]/90"
+                variant="outline"
+                className="h-10 w-full rounded-[6px] border-[#E8E8EC] bg-transparent text-[#0F1432] hover:bg-[#FAFAFA]"
                 onClick={onPreview}
                 disabled={previewBusy}
               >

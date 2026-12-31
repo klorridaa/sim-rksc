@@ -152,66 +152,59 @@ export function MemberPaymentPanel() {
 
   return (
     <div className="space-y-6">
-      <div className="cipher-card p-4 md:p-5">
+      <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 md:p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="text-xs font-semibold text-[#6B6B7F]">Status Tagihan Periode Aktif</div>
-            <div className="mt-2 text-2xl font-black text-[#0F1432] cipher-num">Rp {nominal.toLocaleString("id-ID")}</div>
-            <div className="mt-1 text-xs font-semibold text-[#6B6B7F] break-words">Periode: {periodeText}</div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-[#6B6B6B]">Tagihan Periode Aktif</div>
+            <div className="mt-2 text-2xl font-bold text-[#0F1432] cipher-num">Rp {nominal.toLocaleString("id-ID")}</div>
+            <div className="mt-1 text-sm text-[#6B6B6B]">Periode: {periodeText}</div>
           </div>
           <StatusBadge status={status} className="shrink-0" />
         </div>
 
         {alreadyVerified ? (
-          <div className="mt-4">
-            <div className="space-y-3">
-              <div className="rounded-xl border bg-[#F6F6FB] p-3">
-                <div className="text-xs font-semibold text-[#6B6B7F]">Kode Konfirmasi</div>
-                <div className="mt-1 cipher-num text-lg font-bold tracking-[0.3em] text-[#0F1432]">{kodeKonfirmasi ? kodeKonfirmasi.toUpperCase() : "-"}</div>
-              </div>
+          <div className="mt-4 space-y-3">
+            <div className="rounded-[12px] border border-[#E8E8EC] bg-[#FAFAFA] p-3">
+              <div className="text-xs font-semibold text-[#6B6B6B]">Kode Konfirmasi</div>
+              <div className="mt-1 cipher-num text-lg font-bold tracking-[0.3em] text-[#0F1432]">{kodeKonfirmasi ? kodeKonfirmasi.toUpperCase() : "-"}</div>
+            </div>
 
-              <div>
-                <div className="text-xs font-semibold text-[#6B6B7F]">Kirim bukti ke WhatsApp admin</div>
-                <div className="mt-2">
-                  {(() => {
-                    const waLink = buildWaLink({
-                      waNumber,
-                      memberName,
-                      email: me?.email ?? "",
-                      nominal,
-                      kodeKonfirmasi,
-                    });
+            <div>
+              <div className="text-xs font-semibold text-[#6B6B6B]">Kirim bukti ke WhatsApp admin</div>
+              <div className="mt-2">
+                {(() => {
+                  const waLink = buildWaLink({
+                    waNumber,
+                    memberName,
+                    email: me?.email ?? "",
+                    nominal,
+                    kodeKonfirmasi,
+                  });
 
-                    return (
-                      <a
-                        href={waLink}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-disabled={!waLink}
+                  return (
+                    <a href={waLink} target="_blank" rel="noreferrer" aria-disabled={!waLink}>
+                      <Button
+                        className="h-10 w-full rounded-[6px] bg-[#FFAA01] font-semibold text-[#0F1432] hover:bg-[#E59900]"
+                        disabled={!waLink}
                       >
-                        <Button
-                          className="h-10 w-full bg-[#FFAA01] text-[#0F1432] font-bold cipher-input hover:bg-[#FFAA01]/90"
-                          disabled={!waLink}
-                        >
-                          Kirim Bukti via WhatsApp
-                        </Button>
-                      </a>
-                    );
-                  })()}
-                </div>
+                        Kirim Bukti via WhatsApp
+                      </Button>
+                    </a>
+                  );
+                })()}
               </div>
             </div>
           </div>
         ) : (
           <div className="mt-4">
-            <div className="text-xs font-semibold text-[#FF0020]">Klik untuk menampilkan QRIS lalu mulai klaim.</div>
+            <div className="text-sm text-[#6B6B6B]">Klik untuk menampilkan QRIS lalu mulai klaim.</div>
             <div className="mt-3">
               <Button
-                className="h-10 w-full bg-[#FFAA01] text-[#0F1432] hover:bg-[#FFAA01]/90"
+                className="h-10 w-full rounded-[6px] bg-[#FFAA01] text-[#0F1432] hover:bg-[#E59900] sm:w-auto sm:px-6"
                 onClick={onOpenQris}
                 disabled={qrisBusy || !activeBill}
               >
-                {qrisBusy ? "Menyiapkan QRIS…" : qrisOpen ? "Tampilkan QRIS" : "Tampilkan QRIS"}
+                {qrisBusy ? "Menyiapkan QRIS…" : "Tampilkan QRIS"}
               </Button>
             </div>
           </div>

@@ -71,34 +71,34 @@ export default function RegisterPage() {
         <div className="flex items-center gap-3">
           <CipherLogoBlock />
           <div>
-            <div className="cipher-h text-lg text-[#FFAA01]">Pendaftaran</div>
-            <div className="text-xs font-semibold text-[#6B6B7F]">Menunggu persetujuan admin</div>
+            <div className="text-2xl font-bold tracking-[-0.03em] text-[#0F1432]" style={{ fontFamily: "var(--font-display)" }}>Pendaftaran</div>
+            <div className="mt-1 text-sm text-[#6B6B6B]">Menunggu persetujuan admin</div>
           </div>
         </div>
 
-        <div className="mt-6 rounded-2xl border bg-white p-5">
+        <div className="mt-8 rounded-[12px] border border-[#E8E8EC] bg-white p-5">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div>
               <div className="text-sm font-bold text-[#0F1432]">Status: pending</div>
-              <div className="mt-1 text-xs font-semibold text-[#6B6B7F]">Anggota akan aktif setelah admin menyetujui.</div>
+              <div className="mt-1 text-sm text-[#6B6B6B]">Anggota akan aktif setelah admin menyetujui.</div>
             </div>
             <StatusBadge status="pending" />
           </div>
 
-          <div className="mt-4 text-xs font-semibold text-[#6B6B7F]">
+          <div className="mt-4 text-sm text-[#6B6B6B]">
             Setelah disetujui, kamu bisa login dan mulai pembayaran QRIS.
           </div>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             <Button
-              className="h-11 bg-[#FFAA01] text-[#0F1432] hover:bg-[#FFAA01]/90"
+              className="h-11 rounded-[6px] bg-[#FFAA01] text-[#0F1432] hover:bg-[#E59900]"
               onClick={() => router.replace("/login")}
             >
               Kembali ke Login
             </Button>
             <Button
               variant="outline"
-              className="h-11 border-[#0F1432]/20"
+              className="h-11 rounded-[6px] border-[#E8E8EC] bg-transparent text-[#0F1432] hover:bg-[#FAFAFA]"
               onClick={() => {
                 setSubmitted(false);
               }}
@@ -116,12 +116,12 @@ export default function RegisterPage() {
       <div className="flex items-center gap-3">
         <CipherLogoBlock />
         <div>
-          <div className="cipher-h text-lg text-[#FFAA01]">Register</div>
-          <div className="text-xs font-semibold text-[#6B6B7F] cipher-sub">Buat akun baru</div>
+          <div className="text-2xl font-bold tracking-[-0.03em] text-[#0F1432]" style={{ fontFamily: "var(--font-display)" }}>Register</div>
+          <div className="mt-1 text-sm text-[#6B6B6B]">Buat akun baru</div>
         </div>
       </div>
 
-      <form className="mt-5 space-y-3.5" onSubmit={onSubmit}>
+      <form className="mt-8 space-y-4" onSubmit={onSubmit}>
         <LabeledInput
           id="nama"
           label="Nama Lengkap"
@@ -155,18 +155,18 @@ export default function RegisterPage() {
         />
 
         {globalError ? (
-          <div role="alert" className="rounded-xl border border-[#FF0020]/30 bg-[#FF0020]/10 p-3 text-xs font-semibold break-words text-[#FF0020]">
+          <div role="alert" className="rounded-[6px] border border-[#FF0020]/30 bg-[#FF0020]/5 p-3 text-xs font-semibold break-words text-[#FF0020]">
             {globalError}
           </div>
         ) : null}
 
-        <Button type="submit" disabled={busy} className="h-11 w-full bg-[#FFAA01] text-[#0F1432] hover:bg-[#FFAA01]/90">
+        <Button type="submit" disabled={busy} className="h-11 w-full rounded-[6px] bg-[#FFAA01] text-[#0F1432] hover:bg-[#E59900]">
           {busy ? "Mohon tunggu…" : "Kirim Pendaftaran"}
         </Button>
 
-        <div className="text-center text-xs font-semibold text-[#6B6B7F]">
+        <div className="text-center text-sm text-[#6B6B6B]">
           Sudah punya akun?{" "}
-          <a className="underline underline-offset-4" href="/login">
+          <a className="font-semibold text-[#0F1432] underline underline-offset-4" href="/login">
             Login
           </a>
         </div>
