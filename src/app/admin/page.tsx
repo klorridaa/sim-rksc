@@ -106,13 +106,8 @@ function AdminOverviewInner() {
   if (loading) {
     return (
       <div className="space-y-6">
-        <div className="cipher-hero relative overflow-hidden rounded-2xl bg-[#0F1432] p-6 text-white">
-          <div className="cipher-binary absolute inset-0" />
-          <div className="relative">
-            <div className="cipher-sub text-white/70">Admin Overview</div>
-            <div className="mt-2 cipher-title text-white">SIM Kas Kelas</div>
-          </div>
-        </div>
+        <h1 className="cipher-title text-2xl font-bold tracking-[-0.03em] text-[#0F1432] mb-4">Admin Overview</h1>
+        <p className="cipher-sub text-base text-[#6B6B6B] mb-6">Ringkasan transaksi dan kas</p>
         <div className="grid gap-4 md:grid-cols-3">
           <div className="cipher-card p-5" />
           <div className="cipher-card p-5" />
@@ -130,66 +125,49 @@ function AdminOverviewInner() {
 
   return (
     <div className="space-y-6">
-      <div className="cipher-hero relative overflow-hidden rounded-2xl bg-[#0F1432] p-4 text-white md:p-6">
-        <div className="cipher-binary absolute inset-0" />
-        <div className="relative">
-          <div className="cipher-sub text-white/70">Admin Overview</div>
-          <div className="mt-2 cipher-title text-white">SIM Kas Kelas</div>
-        </div>
-      </div>
-
-      <div className="grid gap-4 md:grid-cols-3">
-        <KpiCard label="Saldo Berjalan" value={formatRupiah(summary.saldo)} />
-        <KpiCard label="Total Masuk" value={formatRupiah(summary.totalMasuk)} />
-        <KpiCard
-          label="Total Keluar"
-          value={formatRupiah(summary.totalKeluar)}
-          right={
-            summary.pendingVerifikasi > 0 ? (
-              <span className="inline-flex items-center rounded-full bg-[#FFAA01] px-3 py-1 text-xs font-semibold text-[#0F1432]">
-                {summary.pendingVerifikasi} menunggu verifikasi
-              </span>
-            ) : (
-              <span className="inline-flex items-center rounded-full bg-[#EDEDED] px-3 py-1 text-xs font-semibold text-[#0F1432]">
-                0
-              </span>
-            )
-          }
-        />
-      </div>
-
       <div className="cipher-card p-4 md:p-5">
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div className="space-y-1">
-            <div className="cipher-title text-sm">Filter rentang tanggal</div>
-            <div className="cipher-sub">Mempengaruhi grafik + ekspor</div>
-          </div>
+        <h1 className="cipher-title text-2xl font-bold tracking-[-0.03em] text-[#0F1432] mb-4">Admin Overview</h1>
+        <p className="cipher-sub text-base text-[#6B6B6B] mb-6">Ringkasan transaksi dan kas</p>
 
-          <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-end">
-            <div className="grid w-full grid-cols-2 gap-3 md:flex">
-              <div className="min-w-0 space-y-1 md:w-[160px]">
-                <div className="text-xs font-semibold text-[#6B6B7F]">Dari</div>
-                <Input type="date" className="w-full" value={range.from} onChange={(e) => setRange((r) => ({ ...r, from: e.target.value }))} />
-              </div>
-              <div className="min-w-0 space-y-1 md:w-[160px]">
-                <div className="text-xs font-semibold text-[#6B6B7F]">Sampai</div>
-                <Input type="date" className="w-full" value={range.to} onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))} />
-              </div>
+        <div className="grid gap-4 md:grid-cols-3">
+          <KpiCard label="Saldo Berjalan" value={formatRupiah(summary.saldo)} />
+          <KpiCard label="Total Masuk" value={formatRupiah(summary.totalMasuk)} />
+          <KpiCard label="Total Keluar" value={formatRupiah(summary.totalKeluar)} />
+        </div>
+
+        <div className="cipher-card p-4 md:p-5">
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div className="space-y-1">
+              <div className="cipher-title text-sm">Filter rentang tanggal</div>
+              <div className="cipher-sub">Mempengaruhi grafik + ekspor</div>
             </div>
 
-            <div className="grid w-full grid-cols-2 gap-2 md:flex md:flex-wrap">
-              <Button className="bg-[#0F1432] text-[#FFFFFF] md:h-10" onClick={() => setRange({ from: "", to: "" })}>
-                Reset
-              </Button>
-              <Button className="bg-[#FFAA01] text-[#0F1432] hover:bg-[#FFAA01]/90 md:h-10" onClick={() => doExport("pdf")}>
-                Ekspor PDF
-              </Button>
-              <Button className="bg-[#FFAA01] text-[#0F1432] hover:bg-[#FFAA01]/90 md:h-10" onClick={() => doExport("excel")}>
-                Ekspor Excel
-              </Button>
-              <Button className="bg-[#FFAA01] text-[#0F1432] hover:bg-[#FFAA01]/90 md:h-10" onClick={() => doExport("csv")}>
-                Ekspor CSV
-              </Button>
+            <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-end">
+              <div className="grid w-full grid-cols-2 gap-3 md:flex">
+                <div className="min-w-0 space-y-1 md:w-[160px]">
+                  <div className="text-xs font-semibold text-[#6B6B7F]">Dari</div>
+                  <Input type="date" className="w-full" value={range.from} onChange={(e) => setRange((r) => ({ ...r, from: e.target.value }))} />
+                </div>
+                <div className="min-w-0 space-y-1 md:w-[160px]">
+                  <div className="text-xs font-semibold text-[#6B6B7F]">Sampai</div>
+                  <Input type="date" className="w-full" value={range.to} onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))} />
+                </div>
+              </div>
+
+              <div className="grid w-full grid-cols-2 gap-2 md:flex md:flex-wrap">
+                <Button className="bg-transparent border border-[#0F1432] text-[#0F1432] hover:bg-white/10 rounded-[6px] md:h-10" onClick={() => setRange({ from: "", to: "" })}>
+                  Reset
+                </Button>
+                <Button className="bg-transparent border border-[#FFAA01] text-[#FFAA01] hover:bg-[#FFAA01]/90 rounded-[6px] md:h-10" onClick={() => doExport("pdf")}>
+                  Ekspor PDF
+                </Button>
+                <Button className="bg-transparent border border-[#FFAA01] text-[#FFAA01] hover:bg-[#FFAA01]/90 rounded-[6px] md:h-10" onClick={() => doExport("excel")}>
+                  Ekspor Excel
+                </Button>
+                <Button className="bg-transparent border border-[#FFAA01] text-[#FFAA01] hover:bg-[#FFAA01]/90 rounded-[6px] md:h-10" onClick={() => doExport("csv")}>
+                  Ekspor CSV
+                </Button>
+              </div>
             </div>
           </div>
         </div>
