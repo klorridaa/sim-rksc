@@ -198,3 +198,22 @@ export function getMingguKodeOffsetWeeks(offsetWeeks: number, date = new Date())
   const d = new Date(ms);
   return getMingguKodeIni(d);
 }
+
+export function getBulanKodeIni(date = new Date()): string {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit" }).formatToParts(date);
+  const y = parts.find((p) => p.type === "year")?.value ?? "1970";
+  const m = parts.find((p) => p.type === "month")?.value ?? "01";
+  return `${y}/${m}`;
+}
+
+export function getPeriodeKodeIni(periodeTagihan: "mingguan" | "bulanan", date = new Date()): string {
+  return periodeTagihan === "bulanan" ? getBulanKodeIni(date) : getMingguKodeIni(date);
+}
+
+export function isStartOfPeriodeWIB(periodeTagihan: "mingguan" | "bulanan", date = new Date()): boolean {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Jakarta", weekday: "short", day: "2-digit" }).formatToParts(date);
+  const weekday = parts.find((p) => p.type === "weekday")?.value ?? "";
+  const day = Number(parts.find((p) => p.type === "day")?.value ?? "0");
+  if (periodeTagihan === "bulanan") return day === 1;
+  return weekday === "Mon";
+}
