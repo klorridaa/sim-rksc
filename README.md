@@ -157,7 +157,7 @@ Buat dulu file placeholder di `docs/screenshots/` (siap diganti setelah screensh
 
   ![QRIS Modal](./docs/screenshots/qris-modal.svg)
 
-## Panduan Setup Lokal, Google Apps Script & Deploy Vercel
+## Panduan Setup Lokal, Firestore & Deploy Vercel
 
 ### 1) Clone & install
 
@@ -171,20 +171,22 @@ npm install
 Buat `.env.local` dari `.env.example`.
 
 Wajib:
-- `APPS_SCRIPT_URL`
-- `APPS_SCRIPT_SECRET`
+- `FIREBASE_PROJECT_ID`
+- `FIREBASE_CLIENT_EMAIL`
+- `FIREBASE_PRIVATE_KEY`
 - `SESSION_SECRET`
 
-### 3) Google Apps Script
+### 3) Firestore
 
-- Isi `apps-script/Code.gs`.
-- Sesuaikan setting `APPS_SCRIPT_SECRET` di Script Properties.
-- Deploy Web app (`Execute as: Me`, `Who has access: Anyone`).
-- Lihat `apps-script/SETUP.md`.
+- Backend pakai Cloud Firestore via `firebase-admin` (server-side). Tidak ada Firebase Auth client.
+- Rules client ditutup: `firestore.rules` (`allow read, write: if false;`).
+- Seed admin pertama (one-shot):
 
-**Init sheets & seed admin**
-- Sheet dibuat otomatis saat action pertama dipanggil.
-- Seed admin: panggil `users.create` lalu `users.setStatus`.
+```bash
+FIREBASE_PROJECT_ID="..." FIREBASE_CLIENT_EMAIL="..." FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n" \
+ADMIN_EMAIL="admin@example.com" ADMIN_PASSWORD="password-min-8" ADMIN_NAMA="Admin" \
+node scripts/seed-admin.mjs
+```
 
 ### 4) Jalankan
 
@@ -198,13 +200,13 @@ npm run build
 ### 5) Deploy ke Vercel
 
 1. Set environment variables di Vercel:
-   - `APPS_SCRIPT_URL`
-   - `APPS_SCRIPT_SECRET`
+   - `FIREBASE_PROJECT_ID`
+   - `FIREBASE_CLIENT_EMAIL`
+   - `FIREBASE_PRIVATE_KEY` (pakai `\n` escaped)
    - `SESSION_SECRET`
 2. Deploy Next.js.
-3. Panggil sekali action untuk init sheets (mis. `GET /api/summary` atau `settings.getAdmin`).
-4. Seed admin via Apps Script action.
-5. Login admin, pastikan `/admin/*` bisa diakses.
+3. Jalankan seed admin sekali (jika belum ada admin).
+4. Login admin, pastikan `/admin/*` bisa diakses.
 
 ## Keamanan & Design System (CIPHER)
 

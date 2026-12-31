@@ -20,8 +20,6 @@ import type { SheetSummary } from "@/lib/sheets-contract";
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  delete process.env.APPS_SCRIPT_URL;
-  delete process.env.APPS_SCRIPT_SECRET;
 });
 
 describe("apps-script facade", () => {
