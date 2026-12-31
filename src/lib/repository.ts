@@ -549,11 +549,14 @@ export const repository = {
 
   async settings_getPublic(): Promise<SheetPublicSettings> {
     const admin = await getSettings();
+    // periode_aktif selalu dihitung ulang (WIB) agar tidak bergantung pada
+    // field yang mungkin kosong / basi di Firestore.
+    const periodeAktif = getPeriodeKodeIni(admin.periode_tagihan, new Date()) || admin.periode_aktif;
     return {
       periode_tagihan: admin.periode_tagihan,
       nominal_default: admin.nominal_default,
       wa_aktif: admin.wa_aktif,
-      periode_aktif: admin.periode_aktif,
+      periode_aktif: periodeAktif,
       wa_numbers_json: admin.wa_numbers_json,
     };
   },
@@ -570,11 +573,7 @@ export const repository = {
       detail: Object.keys(patch || {}).join(","),
     });
 
-    const settings = await getSettings();
-    const periode = getPeriodeKodeIni(settings.periode_tagihan, new Date());
-    if (periode && settings.periode_aktif !== periode) {
-      await getDb().collection(COL.settings).doc("app").set({ periode_aktif: periode }, { merge: true });
-    }
+    // ensureCurrentPeriodBills juga menyinkronkan periode_aktif ke periode berjalan.
     await this.ensureCurrentPeriodBills(actor_id || "admin");
 
     return getSettings();
@@ -591,6 +590,12 @@ export const repository = {
     const settings = await getSettings();
     const periode = getPeriodeKodeIni(settings.periode_tagihan, new Date());
     if (!periode) return { created: 0, periode: "" };
+
+    // Sinkronkan periode_aktif agar selalu mengikuti periode berjalan (WIB).
+    if (settings.periode_aktif !== periode) {
+      await getDb().collection(COL.settings).doc("app").set({ periode_aktif: periode }, { merge: true });
+    }
+
     return this.bills_generate({ periode, actor_id });
   },
 

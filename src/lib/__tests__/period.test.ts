@@ -53,4 +53,12 @@ describe("period helper", () => {
     expect(getPeriodeKodeIni("bulanan", d)).toBe("2026/02");
     expect(getPeriodeKodeIni("mingguan", d)).toMatch(/^\d{4}-W\d{2}$/);
   });
+
+  it("getMingguKodeIni ikut WIB untuk batas hari Minggu/Senin", () => {
+    // Minggu 2026-01-04 18:00 UTC = Senin 2026-01-05 01:00 WIB -> minggu baru (W02).
+    const d = new Date("2026-01-04T18:00:00Z");
+    expect(getPeriodeKodeIni("mingguan", d)).toBe("2026-W02");
+    // Masih Minggu di WIB: 2026-01-04 16:00 UTC = 23:00 WIB -> masih W01.
+    expect(getPeriodeKodeIni("mingguan", new Date("2026-01-04T16:00:00Z"))).toBe("2026-W01");
+  });
 });

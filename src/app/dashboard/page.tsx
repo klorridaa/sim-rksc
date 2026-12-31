@@ -13,7 +13,7 @@ import { apiGetDashboard, apiGetMe } from "@/lib/api-client";
 import type { Bill, Settings } from "@/lib/app-types";
 import { formatRupiah } from "@/lib/format";
 import { computeWeeklyRecap } from "@/lib/weekly-bills";
-import { formatPeriodeShortLabel, listMingguKodeTerakhir, normalizePeriodeCode, parsePeriode } from "@/lib/period";
+import { formatPeriodeShortLabel, getPeriodeKodeIni, listMingguKodeTerakhir, normalizePeriodeCode, parsePeriode } from "@/lib/period";
 
 export default function DashboardPage() {
   return (
@@ -68,7 +68,9 @@ function DashboardInner() {
     if (!settings) return null;
     if (settings.period.periodeTagihan !== "mingguan") return null;
 
-    const mingguIniCode = normalizePeriodeCode(settings.periodeAktif);
+    const mingguIniCode =
+      normalizePeriodeCode(settings.periodeAktif) ||
+      normalizePeriodeCode(getPeriodeKodeIni("mingguan", new Date()));
     const parsed = parsePeriode(mingguIniCode);
     if (parsed.kind !== "weekly") return null;
 

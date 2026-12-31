@@ -128,7 +128,21 @@ vi.mock("@/lib/firestore", () => {
         set(ref: unknown, data: Record<string, unknown>) {
           b.ops.push({ type: "set", ref, data });
         },
-        async commit() { b.committed = true; },
+        async commit() {
+          b.committed = true;
+          // Terapkan ops ke state agar query berikutnya melihat data baru.
+          for (const op of b.ops) {
+            const r = op.ref as { __col?: string; id?: string } | undefined;
+            const col = r?.__col;
+            const id = r?.id;
+            if (!col || !id || !op.data) continue;
+            const arr = state.collections.get(col) ?? [];
+            const idx = arr.findIndex((d) => d.id === id);
+            if (idx >= 0) arr[idx] = { id, data: op.data };
+            else arr.push({ id, data: op.data });
+            state.collections.set(col, arr);
+          }
+        },
       };
     },
   };
@@ -277,5 +291,37 @@ describe("batch bills.generate (500/commit)", () => {
 
     const audit = state.adds.find((a) => a.data.action === "bills.generate");
     expect(audit?.data.detail).toBe("created=1200");
+  });
+});
+
+describe("periode aktif otomatis (WIB)", () => {
+  it("settings_getPublic hitung periode_aktif walau field Firestore kosong", async () => {
+    state.collections.set("settings", [
+      { id: "app", data: { periode_tagihan: "bulanan", nominal_default: 2000, periode_aktif: "", qris_static: "", wa_aktif: "", wa_numbers_json: "[]" } },
+    ]);
+
+    const pub = await repository.settings_getPublic();
+    expect(pub.periode_aktif).toMatch(/^\d{4}\/\d{2}$/);
+  });
+
+  it("ensureCurrentPeriodBills sinkronkan periode_aktif lalu buat tagihan periode berjalan", async () => {
+    state.collections.set("settings", [
+      { id: "app", data: { periode_tagihan: "mingguan", nominal_default: 2000, periode_aktif: "", qris_static: "", wa_aktif: "", wa_numbers_json: "[]" } },
+    ]);
+    state.collections.set("users", [
+      { id: "u1", data: { id: "u1", role: "anggota", status: "aktif", email: "a@x.com", nama: "A", nominal_override: 0 } },
+    ]);
+    state.collections.set("bills", []);
+
+    const res = await repository.ensureCurrentPeriodBills("system");
+    expect(res.periode).toMatch(/^\d{4}-W\d{2}$/);
+    expect(res.created).toBe(1);
+
+    const synced = state.sets.find((s) => s.col === "settings" && s.data.periode_aktif === res.periode);
+    expect(synced).toBeTruthy();
+
+    // idempotent: panggil lagi tidak bikin dobel
+    const again = await repository.ensureCurrentPeriodBills("system");
+    expect(again.created).toBe(0);
   });
 });

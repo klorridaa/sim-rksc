@@ -2,6 +2,7 @@ import { sheets } from "@/lib/apps-script";
 import { readJson, runRoute, str } from "@/lib/api-response";
 import { requireAuth } from "@/lib/auth";
 import { convertStaticToDynamicQris, generateQrisImage } from "@/lib/qris";
+import { getPeriodeKodeIni } from "@/lib/period";
 
 export async function POST(req: Request) {
   return runRoute(async () => {
@@ -37,7 +38,10 @@ export async function POST(req: Request) {
 
     const bill = requestedId
       ? bills.find((b) => String(b.id) === requestedId)
-      : bills.find((b) => String(b.periode) === String(settings.periode_aktif)) ?? bills[0];
+      : bills.find((b) => String(b.periode) === String(settings.periode_aktif)) ??
+        bills.find((b) => String(b.periode) === getPeriodeKodeIni(settings.periode_tagihan, new Date())) ??
+        bills.find((b) => b.status === "belum_bayar") ??
+        bills[0];
 
     if (!bill) throw new Error("Tagihan tidak ditemukan");
 

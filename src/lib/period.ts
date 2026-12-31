@@ -189,8 +189,23 @@ export function listMingguKodeTerakhir(refWeekCode: string | null | undefined, c
 }
 
 export function getMingguKodeIni(date = new Date()): string {
-  const yw = isoYearWeekFromUTC(date);
+  // Hitung di WIB (Asia/Jakarta) supaya batas minggu konsisten dengan bulanan.
+  const yw = isoYearWeekFromUTC(shiftToWibDate(date));
   return `${yw.year}-W${pad2(yw.week)}`;
+}
+
+// Geser Date ke "tanggal WIB" dalam bentuk UTC agar helper UTC-based bisa dipakai.
+function shiftToWibDate(date: Date): Date {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const y = Number(parts.find((p) => p.type === "year")?.value ?? "1970");
+  const m = Number(parts.find((p) => p.type === "month")?.value ?? "01");
+  const d = Number(parts.find((p) => p.type === "day")?.value ?? "01");
+  return new Date(Date.UTC(y, m - 1, d, 0, 0, 0, 0));
 }
 
 export function getMingguKodeOffsetWeeks(offsetWeeks: number, date = new Date()): string {

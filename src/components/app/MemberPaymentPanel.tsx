@@ -17,7 +17,7 @@ import type { Bill } from "@/lib/app-types";
 
 import { Button } from "@/components/ui/button";
 
-import { formatPeriodeLabel as formatPeriodeLabelHuman } from "@/lib/period";
+import { formatPeriodeLabel as formatPeriodeLabelHuman, getPeriodeKodeIni } from "@/lib/period";
 
 function digitsOnly(s: string) {
   return String(s || "").replace(/\D/g, "");
@@ -67,6 +67,8 @@ export function MemberPaymentPanel() {
 
   const [me, setMe] = React.useState<MeResponse | null>(null);
   const [activeBill, setActiveBill] = React.useState<Bill | null>(null);
+  const [arrearsBill, setArrearsBill] = React.useState<Bill | null>(null);
+  const [payBill, setPayBill] = React.useState<Bill | null>(null);
 
   const [memberName, setMemberName] = React.useState("Anggota");
   const [waNumber, setWaNumber] = React.useState("");
@@ -98,12 +100,32 @@ export function MemberPaymentPanel() {
           const wa = dashRes.data.settings.waNumbers.find((w) => w.isActive)?.nomor ?? "";
           setWaNumber(wa);
 
-          const activeCode = String(dashRes.data.settings.periodeAktif || "");
-          const active = activeCode
-            ? dashRes.data.bills.find((b) => String(b.periode?.label) === activeCode)
-            : null;
+          const bills = dashRes.data.bills;
 
-          setActiveBill(active ?? dashRes.data.bills[0] ?? null);
+          // Periode aktif: pakai yang dari server, fallback hitung sendiri (WIB).
+          const activeCode =
+            String(dashRes.data.settings.periodeAktif || "") ||
+            getPeriodeKodeIni(dashRes.data.settings.period.periodeTagihan, new Date());
+
+          const active = bills.find((b) => String(b.periode?.label) === activeCode) ?? null;
+
+          // Tagihan belum lunas, periode paling lama dulu.
+          const unpaid = bills
+            .filter((b) => b.status === "belum_bayar" || b.status === "ditolak")
+            .sort((a, b) => String(a.periode?.label).localeCompare(String(b.periode?.label)));
+
+          const currentBill = active ?? unpaid[0] ?? bills[0] ?? null;
+          setActiveBill(currentBill);
+
+          // Kalau periode aktif sudah lunas/diproses tapi masih ada tunggakan,
+          // siapkan tagihan tunggakan yang bisa dilunasi lewat QRIS.
+          const activeSettled =
+            !active || active.status === "lunas" || active.status === "menunggu_verifikasi";
+          const nextArrears =
+            unpaid.find((b) => String(b.id) !== String(currentBill?.id ?? "")) ?? null;
+          setArrearsBill(activeSettled ? nextArrears : null);
+
+          setPayBill(currentBill ?? nextArrears ?? null);
         }
       } finally {
         if (mounted) setLoading(false);
@@ -117,17 +139,15 @@ export function MemberPaymentPanel() {
   }, []);
 
 
-  async function onOpenQris() {
-    if (!activeBill) return;
-    if (qrisBusy) return;
-
+  async function openQrisFor(bill: Bill | null) {
+    if (!bill || qrisBusy) return;
     try {
       setQrisBusy(true);
-      if (!qrisDataUrl) {
-        const qrisRes = await apiGenerateQris({ billId: activeBill.id });
-        if (!qrisRes.ok) throw new Error(qrisRes.error);
-        setQrisDataUrl(qrisRes.data.dataUrl);
-      }
+      setPayBill(bill);
+      setQrisDataUrl(undefined);
+      const qrisRes = await apiGenerateQris({ billId: bill.id });
+      if (!qrisRes.ok) throw new Error(qrisRes.error);
+      setQrisDataUrl(qrisRes.data.dataUrl);
       setQrisOpen(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal menyiapkan QRIS");
@@ -142,6 +162,9 @@ export function MemberPaymentPanel() {
   const nominal = activeBill?.nominal ?? 0;
   const periodeText = formatPeriodeLabel(activeBill?.periode?.label);
   const kodeKonfirmasi = String(activeBill?.kodeKonfirmasi ?? "").trim();
+
+  const payNominal = payBill?.nominal ?? 0;
+  const payStatus: Bill["status"] = payBill?.status ?? "belum_bayar";
 
   if (loading) return null;
   if (error) {
@@ -201,8 +224,8 @@ export function MemberPaymentPanel() {
             <div className="mt-3">
               <Button
                 className="h-10 w-full rounded-[6px] bg-[#FFAA01] text-[#0F1432] hover:bg-[#E59900] sm:w-auto sm:px-6"
-                onClick={onOpenQris}
-                disabled={qrisBusy || !activeBill}
+                onClick={() => void openQrisFor(activeBill)}
+                disabled={qrisBusy || !activeBill || nominal <= 0}
               >
                 {qrisBusy ? "Menyiapkan QRIS…" : "Tampilkan QRIS"}
               </Button>
@@ -211,21 +234,58 @@ export function MemberPaymentPanel() {
         )}
       </div>
 
-      {qrisOpen && activeBill ? (
+      {arrearsBill ? (
+        <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 md:p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#6B6B6B]">Tunggakan</div>
+              <div className="mt-2 text-2xl font-bold text-[#0F1432] cipher-num">
+                Rp {Number(arrearsBill.nominal ?? 0).toLocaleString("id-ID")}
+              </div>
+              <div className="mt-1 text-sm text-[#6B6B6B]">
+                Periode: {formatPeriodeLabel(arrearsBill.periode?.label)}
+              </div>
+            </div>
+            <StatusBadge status={arrearsBill.status} className="shrink-0" />
+          </div>
+
+          <div className="mt-4">
+            <div className="text-sm text-[#6B6B6B]">
+              Lunasi tunggakan periode lalu agar kas kamu kembali tertib.
+            </div>
+            <div className="mt-3">
+              <Button
+                className="h-10 w-full rounded-[6px] bg-[#FFAA01] text-[#0F1432] hover:bg-[#E59900] sm:w-auto sm:px-6"
+                onClick={() => void openQrisFor(arrearsBill)}
+                disabled={qrisBusy || Number(arrearsBill.nominal ?? 0) <= 0}
+              >
+                {qrisBusy ? "Menyiapkan QRIS…" : "Tampilkan QRIS Tunggakan"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {qrisOpen && payBill ? (
         <PaymentDrawer
-          nominal={nominal}
+          nominal={payNominal}
           memberName={memberName}
           email={me?.email ?? ""}
-          status={status}
+          status={payStatus}
           waNumber={waNumber}
           qrisDataUrl={qrisDataUrl}
           onSubmitKonfirmasi={async (): Promise<ClaimResponse> => {
-            if (!activeBill) throw new Error("Tagihan tidak ditemukan");
+            if (!payBill) throw new Error("Tagihan tidak ditemukan");
 
-            const res = await apiClaimBill(activeBill.id);
+            const res = await apiClaimBill(payBill.id);
             if (!res.ok) throw new Error(res.error);
 
-            setActiveBill(res.data.bill);
+            if (String(res.data.bill.id) === String(activeBill?.id ?? "")) {
+              setActiveBill(res.data.bill);
+            }
+            if (String(res.data.bill.id) === String(arrearsBill?.id ?? "")) {
+              setArrearsBill(null);
+            }
             setQrisOpen(false);
             setQrisDataUrl(undefined);
 
