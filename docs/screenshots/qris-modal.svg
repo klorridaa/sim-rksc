@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+  <rect width="1200" height="675" fill="#0F1432"/>
+  <rect x="60" y="60" width="1080" height="555" rx="24" fill="#FFFFFF"/>
+  <text x="600" y="210" text-anchor="middle" font-family="ui-sans-serif, system-ui" font-size="42" fill="#0F1432">QRIS Modal Screenshot</text>
+  <text x="600" y="270" text-anchor="middle" font-family="ui-sans-serif, system-ui" font-size="20" fill="#6B6B7F">TODO: replace dengan screenshot modal QRIS dinamis</text>
+  <text x="600" y="320" text-anchor="middle" font-family="ui-monospace, SFMono-Regular" font-size="14" fill="#6B6B7F">docs/screenshots/qris-modal.svg</text>
+</svg>

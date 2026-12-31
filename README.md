@@ -1,36 +1,221 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SIM Kas Kelas (CIPHER) + QRIS Dinamis
 
-## Getting Started
+<div align="center">
+  <img
+    src="./public/assets/brand/CIPHER_Main-Logo_On-Navy.png"
+    alt="CIPHER Logo"
+    width="240"
+  />
 
-First, run the development server:
+  <h1>SIM Kas Kelas</h1>
+  <p>Sistem Kas Kelas dengan QRIS Statis → Dinamis, verifikasi pembayaran, dan dashboard anggota/admin.</p>
+</div>
+
+## Badges
+
+- Next.js 16 (App Router)
+- TypeScript
+- Tailwind CSS v4
+- Google Sheets + Google Apps Script (`Code.gs`)
+- Vercel deployment (Node.js runtime)
+
+## Fitur Utama
+
+### Autentikasi Custom (NIM + PIN)
+- Self-register: status awal `pending`.
+- Login: PIN di-hash dengan Web Crypto PBKDF2, lalu session cookie `HttpOnly` signed (HMAC-SHA256).
+- Role: `member` dan `admin`.
+
+### QRIS Statis → Dinamis
+- QRIS dinamis dibuat server-side.
+- EMVCo TLV TLV parsing + recalculation `CRC16-CCITT`.
+- Admin preview QRIS dinamis pakai payload `{ nominal }` (admin-only).
+- Statis `qris_static` **tidak pernah dikirim ke client**.
+
+### Alur Verifikasi Pembayaran
+- Kode konfirmasi 4 karakter (unambiguous set karakter).
+- Deep link WhatsApp: `wa.me/<nomor>?text=<encoded pesan>`.
+- Status alur klaim: `menunggu_verifikasi` → `lunas/ditolak`.
+
+### Dashboard Anggota
+- `/dashboard`
+- `/riwayat` (filter status + tabel)
+- `/anggota` (publik)
+
+### Dashboard Admin
+- `/admin`
+- `/admin/verifikasi`
+- `/admin/transaksi`
+- `/admin/anggota`
+- `/admin/tagihan`
+- `/admin/qris`
+- `/admin/whatsapp`
+
+### Ekspor Laporan + Grafik SVG
+- PDF: `jspdf` + `jspdf-autotable`.
+- Excel `.xlsx`: `exceljs`.
+- CSV: native Blob.
+- Grafik saldo: SVG custom (tanpa `recharts`).
+
+## Tech Stack & Arsitektur
+
+### Teknologi
+- Next.js App Router
+- Next.js Route Handlers (`src/app/api/**/route.ts`)
+- Vercel Node.js runtime
+- Google Spreadsheets sebagai datastore
+- Google Apps Script (`apps-script/Code.gs`) sebagai backend web app
+- Vitest (unit test)
+
+### Diagram Alur Singkat
+
+```text
+Browser
+  → Next.js Route Handler (API / server actions)
+    → Google Apps Script Code.gs (doPost dispatch)
+      → Google Sheets (Users, Bills, Transactions, Settings, Audit)
+        → Response → UI
+```
+
+## Struktur Folder & API Endpoints
+
+### Tree Folder Inti
+
+```text
+src/
+  app/
+    api/                 # route handler (REST)
+    admin/               # UI admin pages
+    dashboard/          # UI member pages
+    anggota/            # UI publik anggota
+  components/
+    app/                # UI building blocks (layout, sidebar, modals)
+    ui/                 # shadcn/ui (Table, Tabs, Input, etc.)
+  lib/
+    apps-script.ts      # typed client ke Code.gs
+    auth.ts              # HMAC signed cookie + session
+    qris.ts              # QRIS TLV + CRC16
+    adminExports.ts     # export CSV/PDF/Excel (client) + route server for Excel
+    sheets-contract.ts  # contract types
+apps-script/
+  Code.gs                # Apps Script backend web app
+  SETUP.md               # panduan setup
+```
+
+### Ringkas Endpoint API
+
+#### Auth
+- `POST /api/auth/login`
+- `POST /api/auth/register`
+- `GET /api/auth/me`
+- `POST /api/auth/logout`
+
+#### Bills
+- `GET /api/bills/me`
+- `POST /api/bills/[id]/claim`
+
+#### QRIS
+- `POST /api/qris/generate`
+
+#### Admin
+- `GET /api/admin/bills`
+- `POST /api/admin/bills/generate`
+- `POST /api/admin/bills/[id]/verify`
+- `GET /api/admin/transactions`
+- `POST /api/admin/transactions`
+- `DELETE /api/admin/transactions/[id]`
+- `GET /api/admin/users`
+- `PATCH /api/admin/users/[id]/status`
+- `PATCH /api/admin/users/[id]/nominal`
+- `GET /api/admin/settings`
+- `PATCH /api/admin/settings`
+- `GET /api/admin/audit`
+
+> Catatan ekspor Excel: `client` memanggil route server
+> `POST /api/admin/exports/transactions/excel` untuk menghasilkan `.xlsx`.
+
+## Screenshot Aplikasi
+
+Buat dulu file placeholder di `docs/screenshots/` (siap diganti setelah screenshot nyata).
+
+### Halaman
+
+- Login:
+
+  ![Login](./docs/screenshots/login.svg)
+
+- Dashboard member:
+
+  ![Dashboard](./docs/screenshots/dashboard.svg)
+
+- Admin overview:
+
+  ![Admin](./docs/screenshots/admin.svg)
+
+- Modal preview QRIS dinamis:
+
+  ![QRIS Modal](./docs/screenshots/qris-modal.svg)
+
+## Panduan Setup Lokal, Google Apps Script & Deploy Vercel
+
+### 1) Clone & install
+
+```bash
+cd /root/sim-rksc
+npm install
+```
+
+### 2) Environment
+
+Buat `.env.local` dari `.env.example`.
+
+Wajib:
+- `APPS_SCRIPT_URL`
+- `APPS_SCRIPT_SECRET`
+- `SESSION_SECRET`
+
+### 3) Google Apps Script
+
+- Isi `apps-script/Code.gs`.
+- Sesuaikan setting `APPS_SCRIPT_SECRET` di Script Properties.
+- Deploy Web app (`Execute as: Me`, `Who has access: Anyone`).
+- Lihat `apps-script/SETUP.md`.
+
+**Init sheets & seed admin**
+- Sheet dibuat otomatis saat action pertama dipanggil.
+- Seed admin: panggil `users.create` lalu `users.setStatus`.
+
+### 4) Jalankan
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run test
+npm run lint
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 5) Deploy ke Vercel
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Set environment variables di Vercel:
+   - `APPS_SCRIPT_URL`
+   - `APPS_SCRIPT_SECRET`
+   - `SESSION_SECRET`
+2. Deploy Next.js.
+3. Panggil sekali action untuk init sheets (mis. `GET /api/summary` atau `settings.getAdmin`).
+4. Seed admin via Apps Script action.
+5. Login admin, pastikan `/admin/*` bisa diakses.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Keamanan & Design System (CIPHER)
 
-## Learn More
+### Keamanan
+- `qris_static` hanya keluar dari server melalui `settings.getAdmin`.
+- `settings.getPublic` menghapus `qris_static`.
+- Session cookie: `HttpOnly`, signed via HMAC SHA-256.
+- Route protection via `src/proxy.ts`.
+- Grid QRIS dinamis: EMVCo TLV + CRC16-CCITT recompute.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Palet Warna CIPHER
+- `#0F1432`
+- `#FF0020`
+- `#FFAA01`
+- `#FFFFFF`
