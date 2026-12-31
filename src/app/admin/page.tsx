@@ -6,7 +6,7 @@ import { toast } from "sonner";
 
 import { AuthGate } from "@/components/app/AuthGate";
 import { KpiCard } from "@/components/app/Admin/KpiCard";
-import { AdminChartKpi } from "@/components/app/AdminChartKpi";
+import { CashflowChart } from "@/components/CashflowChart";
 import { EmptyState } from "@/components/app/EmptyState";
 import { exportAdminTransactionsCsv, exportAdminTransactionsExcel, exportAdminTransactionsPdf } from "@/lib/adminExports";
 
@@ -87,6 +87,22 @@ function AdminOverviewInner() {
     });
   }, [range.from, range.to, transactions]);
 
+  const filteredKpi = useMemo(() => {
+    let totalMasuk = 0;
+    let totalKeluar = 0;
+
+    for (const t of filtered) {
+      if (t.tipe === "masuk") totalMasuk += t.nominal;
+      if (t.tipe === "keluar") totalKeluar += t.nominal;
+    }
+
+    return {
+      totalMasuk,
+      totalKeluar,
+      saldo: totalMasuk - totalKeluar,
+    };
+  }, [filtered]);
+
   async function doExport(kind: "pdf" | "csv" | "excel") {
     if (!filtered.length) {
       toast.error("Tidak ada transaksi untuk diekspor");
@@ -135,9 +151,9 @@ function AdminOverviewInner() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
-        <KpiCard label="Saldo Berjalan" value={formatRupiah(summary.saldo)} />
-        <KpiCard label="Total Masuk" value={formatRupiah(summary.totalMasuk)} />
-        <KpiCard label="Total Keluar" value={formatRupiah(summary.totalKeluar)} />
+        <KpiCard label="Saldo Berjalan" value={formatRupiah(filteredKpi.saldo)} />
+        <KpiCard label="Total Masuk" value={formatRupiah(filteredKpi.totalMasuk)} />
+        <KpiCard label="Total Keluar" value={formatRupiah(filteredKpi.totalKeluar)} />
       </div>
 
       <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 md:p-5">
@@ -177,7 +193,13 @@ function AdminOverviewInner() {
         </div>
       </div>
 
-      {filtered.length > 0 ? <AdminChartKpi transactions={filtered} /> : null}
+      <CashflowChart
+        transactions={filtered}
+        range={range}
+        onRangeChange={(next) => {
+          setRange(next);
+        }}
+      />
 
       <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 md:p-5">
         <div className="flex items-center justify-between gap-4">
