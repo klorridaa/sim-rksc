@@ -1,6 +1,21 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ConfigError, callAppsScript, toDashboard, toSettings } from "@/lib/apps-script";
+vi.mock("@/lib/repository", () => {
+  return {
+    repository: {
+      summary_get: vi.fn(async () => ({
+        saldo: 12500,
+        total_masuk: 0,
+        total_keluar: 0,
+        periode_aktif: "",
+        pending_verifikasi: 0,
+        total_anggota: 0,
+      })),
+    },
+  };
+});
+
+import { callAppsScript, toDashboard, toSettings } from "@/lib/apps-script";
 import type { SheetSummary } from "@/lib/sheets-contract";
 
 afterEach(() => {
@@ -9,30 +24,10 @@ afterEach(() => {
   delete process.env.APPS_SCRIPT_SECRET;
 });
 
-describe("apps-script client", () => {
-  it("wajib APPS_SCRIPT_URL dan APPS_SCRIPT_SECRET", async () => {
-    await expect(callAppsScript("summary.get")).rejects.toThrow(ConfigError);
-  });
-
-  it("kirim { secret, action, payload } dan kembalikan data", async () => {
-    process.env.APPS_SCRIPT_URL = "https://script.google.com/macros/s/test/exec";
-    process.env.APPS_SCRIPT_SECRET = "rahasia";
-    const fetchMock = vi.fn(async (url: string, init: RequestInit) => {
-      expect(url).toBe("https://script.google.com/macros/s/test/exec");
-      expect(init.method).toBe("POST");
-      return Response.json({ ok: true, data: { saldo: 12500 } });
-    });
-    vi.stubGlobal("fetch", fetchMock);
-
+describe("apps-script facade", () => {
+  it("dispatch action ke repository", async () => {
     const data = await callAppsScript("summary.get", { foo: "bar" });
-    expect(data).toEqual({ saldo: 12500 });
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    const init = fetchMock.mock.calls[0][1];
-    expect(JSON.parse(String(init.body))).toEqual({
-      secret: "rahasia",
-      action: "summary.get",
-      payload: { foo: "bar" },
-    });
+    expect(data.saldo).toBe(12500);
   });
 
   it("mapper public settings tidak menyertakan qris_static", () => {
