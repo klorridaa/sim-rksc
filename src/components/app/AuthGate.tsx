@@ -4,11 +4,17 @@ import * as React from "react";
 import { useRouter, usePathname } from "next/navigation";
 
 import { apiGetMe } from "@/lib/api-client";
+import type { MeResponse } from "@/lib/api-client";
+import { swrPeek } from "@/lib/swr-cache";
 
 export function AuthGate({ children, role }: { children: React.ReactNode; role?: "member" | "admin" }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [ready, setReady] = React.useState(false);
+  // Render instan bila cache /api/auth/me sudah ada (navigasi antar halaman).
+  const [ready, setReady] = React.useState<boolean>(() => {
+    const cached = swrPeek<MeResponse>("GET /api/auth/me");
+    return !!cached && (!role || cached.role === role);
+  });
 
   React.useEffect(() => {
     let mounted = true;
