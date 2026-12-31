@@ -18,7 +18,7 @@ API contract (`/api/**` response shape) tetap sama.
 - `AdminTopLayout` tidak melakukan full scan `bills`/`users` tiap mount.
 - Navigasi internal pakai `<Link>`; `loading.tsx` di segmen utama.
 - Region serverless Vercel diselaraskan dengan Firestore (`sin1`).
-- Hapus font stylesheet eksternal render-blocking.
+- Font stylesheet eksternal render-blocking → dibuat non-blocking (bukan dihapus).
 
 ## Non-goals
 
@@ -36,7 +36,7 @@ API contract (`/api/**` response shape) tetap sama.
 
 - **A (dipilih) — Berlapis & aman**: server TTL cache + fast-path, slim queries,
   `Promise.all`, client SWR cache, AuthGate/notif cache, `<Link>`, `loading.tsx`,
-  hapus fontshare, `vercel.json` sin1. API contract tetap.
+  membuat fontshare non-blocking, `vercel.json` sin1. API contract tetap.
 - B — Server Components + `unstable_cache`: hemat lebih besar, refactor luas, risiko
   regresi tinggi.
 - C — Minimal (Promise.all + region + Link): tidak menyentuh loading berulang.
@@ -91,8 +91,9 @@ API contract (`/api/**` response shape) tetap sama.
 - `/dashboard` tombol "Lihat Riwayat" → `<Link href="/riwayat">`.
 - Tambah `loading.tsx` untuk `/dashboard`, `/riwayat`, `/anggota`, dan sub-segmen
   `/admin/*` (ringan, skeleton pendek) — `/admin/loading.tsx` sudah ada.
-- Hapus `<link api.fontshare.com>` di root layout (font DM Sans/JetBrains Mono
-  sudah via next/font; general-sans tidak dipakai di CSS → verifikasi).
+- `general-sans` **dipakai** (`--font-display`), jadi jangan hapus stylesheet
+  `api.fontshare.com`. Jadikan non-blocking: `preconnect` + stylesheet
+  `media="print" onLoad="this.media='all'"` (atau `next/font/local` bila ada file lokal).
 - `dynamic()` chart sudah ada di `/admin`.
 
 ### 6. Runtime/config
