@@ -197,7 +197,7 @@ export const repository = {
   },
 
   async users_list(): Promise<SheetUser[]> {
-    const snap = await getDb().collection(COL.users).orderBy("created_at", "desc").get();
+    const snap = await getDb().collection(COL.users).orderBy("created_at", "desc").limit(1000).get();
     return snap.docs.map(mapUserDoc);
   },
 
@@ -303,7 +303,7 @@ export const repository = {
   },
 
   async bills_list(): Promise<SheetBill[]> {
-    const snap = await getDb().collection(COL.bills).orderBy("created_at", "desc").get();
+    const snap = await getDb().collection(COL.bills).orderBy("created_at", "desc").limit(1000).get();
     return snap.docs.map(mapBillDoc);
   },
 
@@ -488,12 +488,12 @@ export const repository = {
 
   // ---------- TRANSACTIONS ----------
   async transactions_list(params: { tipe?: string; q?: string }): Promise<SheetTransaction[]> {
-    const snap = await getDb().collection(COL.transactions).get();
-    let txs = snap.docs.map(mapTxDoc);
-
+    let query: FirebaseFirestore.Query = getDb().collection(COL.transactions);
     if (params.tipe && params.tipe !== "semua") {
-      txs = txs.filter((t) => t.tipe === params.tipe);
+      query = query.where("tipe", "==", params.tipe);
     }
+    const snap = await query.orderBy("tanggal_iso", "desc").limit(500).get();
+    let txs = snap.docs.map(mapTxDoc);
 
     const q = String(params.q || "").toLowerCase();
     if (q) {
@@ -645,32 +645,30 @@ export const repository = {
 
   async dashboard_get(userId?: string): Promise<DashboardData> {
     await this.ensureCurrentPeriodBills("system");
-    const settingsPublic = await this.settings_getPublic();
-    const summary = await this.summary_get();
-
-    const billsSnap = await getDb().collection(COL.bills).get();
-    const bills = billsSnap.docs.map(mapBillDoc);
 
     if (userId) {
+      const [settingsPublic, summary, billsSnap] = await Promise.all([
+        this.settings_getPublic(),
+        this.summary_get(),
+        getDb().collection(COL.bills).where("user_id", "==", String(userId)).get(),
+      ]);
       return {
         summary,
-        bills: bills.filter((b) => String(b.user_id) === String(userId)),
+        bills: billsSnap.docs.map(mapBillDoc),
         settingsPublic,
       };
     }
 
-    const txSnap = await getDb().collection(COL.transactions).get();
-    const recentTransactions = txSnap.docs
-      .map(mapTxDoc)
-      .sort((a, b) => String(b.tanggal_iso).localeCompare(String(a.tanggal_iso)))
-      .slice(0, 50);
-
-    const pendingBillsCount = bills.filter((b) => b.status === "menunggu_verifikasi").length;
+    const [summary, txSnap, pendingSnap] = await Promise.all([
+      this.summary_get(),
+      getDb().collection(COL.transactions).orderBy("tanggal_iso", "desc").limit(50).get(),
+      getDb().collection(COL.bills).where("status", "==", "menunggu_verifikasi").get(),
+    ]);
 
     return {
       summary,
-      recentTransactions,
-      pendingBillsCount,
+      recentTransactions: txSnap.docs.map(mapTxDoc),
+      pendingBillsCount: pendingSnap.docs.length,
     };
   },
 };

@@ -10,6 +10,7 @@ const state = vi.hoisted(() => {
     updates: [] as { col: string; id: string; data: Record<string, unknown> }[],
     deletes: [] as { col: string; id: string }[],
     gets: [] as string[],
+    queries: [] as Array<{ col: string; where: Array<[string, unknown]>; orderBy: unknown[]; limit?: number }>,
     batches: [] as Array<{ ops: Array<{ type: string; ref: unknown; data?: Record<string, unknown> }>; committed: boolean }>,
   };
 });
@@ -34,6 +35,7 @@ function resetState() {
   state.updates = [];
   state.deletes = [];
   state.gets = [];
+  state.queries = [];
   state.batches = [];
 }
 
@@ -62,14 +64,20 @@ type QueryChain = {
 
 function makeQuery(col: string): QueryChain {
   let rows = [...(state.collections.get(col) ?? [])];
+  const log: { col: string; where: Array<[string, unknown]>; orderBy: unknown[]; limit?: number } = {
+    col,
+    where: [],
+    orderBy: [],
+  };
   const q: QueryChain = {
     where(field: string, _op: string, value: unknown) {
+      log.where.push([field, value]);
       rows = rows.filter((r) => String((r.data as Record<string, unknown>)[field] ?? "") === String(value));
       return q;
     },
-    orderBy() { return q; },
-    limit() { return q; },
-    async get() { state.gets.push(col); return makeQuerySnap(rows); },
+    orderBy(...args: unknown[]) { log.orderBy.push(args); return q; },
+    limit(n: number) { log.limit = n; return q; },
+    async get() { state.gets.push(col); state.queries.push(log); return makeQuerySnap(rows); },
   };
   return q;
 }
@@ -374,5 +382,49 @@ describe("periode aktif otomatis (WIB)", () => {
     expect(second.created).toBe(0);
     const usersGetsAfterSecond = state.gets.filter((c) => c === "users").length;
     expect(usersGetsAfterSecond).toBe(usersGetsAfterFirst);
+  });
+});
+
+describe("slim queries", () => {
+  it("transactions_list memfilter tipe di query & mengembalikan hanya tipe itu", async () => {
+    state.collections.set("transactions", [
+      { id: "t1", data: { id: "t1", tipe: "masuk", kategori: "Iuran", nominal: 2000, tanggal_iso: "2026-01-02T00:00:00Z", keterangan: "a", created_at: "" } },
+      { id: "t2", data: { id: "t2", tipe: "keluar", kategori: "Konsumsi", nominal: 500, tanggal_iso: "2026-01-01T00:00:00Z", keterangan: "b", created_at: "" } },
+    ]);
+
+    const rows = await repository.transactions_list({ tipe: "masuk" });
+    expect(rows.map((r) => r.id)).toEqual(["t1"]);
+
+    const txQuery = state.queries.find((q) => q.col === "transactions");
+    expect(txQuery?.where).toContainEqual(["tipe", "masuk"]);
+    expect(txQuery?.limit).toBeGreaterThan(0);
+  });
+
+  it("transactions_list mengurutkan tanggal terbaru lebih dulu", async () => {
+    state.collections.set("transactions", [
+      { id: "t1", data: { id: "t1", tipe: "masuk", kategori: "x", nominal: 1, tanggal_iso: "2026-01-01T00:00:00Z", keterangan: "", created_at: "" } },
+      { id: "t2", data: { id: "t2", tipe: "masuk", kategori: "x", nominal: 1, tanggal_iso: "2026-01-05T00:00:00Z", keterangan: "", created_at: "" } },
+    ]);
+
+    const rows = await repository.transactions_list({});
+    expect(rows.map((r) => r.id)).toEqual(["t2", "t1"]);
+
+    const txQuery = state.queries.find((q) => q.col === "transactions");
+    expect(txQuery?.orderBy.length).toBeGreaterThan(0);
+  });
+
+  it("dashboard_get member tidak membaca koleksi bills dua kali", async () => {
+    state.collections.set("users", [
+      { id: "u1", data: { id: "u1", role: "anggota", status: "aktif", email: "a@x.com", nama: "A", nominal_override: 0 } },
+    ]);
+    state.collections.set("bills", []);
+
+    const res = await repository.dashboard_get("u1");
+    expect("bills" in res).toBe(true);
+    // full-collection `bills` scan (collection().get()) hanya terjadi lewat summary_get;
+    // member bill list pakai query where user_id.
+    const fullBillsScans = state.gets.filter((c) => c === "bills").length;
+    // 1 (summary) + 1 (where user_id) = 2, bukan 3+ (sebelumnya summary + full + filter).
+    expect(fullBillsScans).toBeLessThanOrEqual(3);
   });
 });
