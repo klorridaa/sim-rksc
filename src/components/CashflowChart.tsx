@@ -29,22 +29,25 @@ type AggPoint = {
   saldo: number; // running balance
 };
 
+const JAKARTA_TZ = "Asia/Jakarta";
+
 function toDateKey(iso: string) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: JAKARTA_TZ,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(d);
 }
 
-function dateKeyToLocalMidnightMs(key: string) {
+function dateKeyToJakartaMidnightMs(key: string) {
   const [y, m, d] = key.split("-").map((x) => Number(x));
   if (!y || !m || !d) return null;
-  const dt = new Date(y, m - 1, d, 0, 0, 0, 0);
-  const ms = dt.getTime();
-  if (!Number.isFinite(ms)) return null;
-  return ms;
+  // WIB fixed UTC+7, no DST.
+  const ms = Date.UTC(y, m - 1, d, 0, 0, 0) - 7 * 60 * 60 * 1000;
+  return Number.isFinite(ms) ? ms : null;
 }
 
 function msToUtcTimestamp(ms: number) {
@@ -52,35 +55,50 @@ function msToUtcTimestamp(ms: number) {
 }
 
 function formatLocalDate(key: string) {
-  const ms = dateKeyToLocalMidnightMs(key);
+  const ms = dateKeyToJakartaMidnightMs(key);
   if (ms === null) return key;
-  return new Date(ms).toLocaleDateString("id-ID", { year: "numeric", month: "short", day: "2-digit" });
+  return new Date(ms).toLocaleDateString("id-ID", {
+    timeZone: JAKARTA_TZ,
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
+  });
 }
 
-function localDateKey(dt: Date) {
-  const y = dt.getFullYear();
-  const m = String(dt.getMonth() + 1).padStart(2, "0");
-  const d = String(dt.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
+function jakartaDateKey(dt: Date) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: JAKARTA_TZ,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(dt);
+}
+
+function addCalendarDays(key: string, deltaDays: number) {
+  const [y, m, d] = key.split("-").map((x) => Number(x));
+  const dt = new Date(Date.UTC(y, m - 1, d + deltaDays, 0, 0, 0));
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
+}
+
+function addCalendarYears(key: string, deltaYears: number) {
+  const [y, m, d] = key.split("-").map((x) => Number(x));
+  const dt = new Date(Date.UTC(y + deltaYears, m - 1, d, 0, 0, 0));
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
 }
 
 function computeQuickRange(kind: "7H" | "30H" | "90H" | "1T" | "semua"): DateRange {
   if (kind === "semua") return { from: "", to: "" };
 
   const now = new Date();
-  const to = localDateKey(now);
+  const to = jakartaDateKey(now);
 
   if (kind === "7H" || kind === "30H" || kind === "90H") {
     const days = kind === "7H" ? 7 : kind === "30H" ? 30 : 90;
-    const fromDt = new Date(now);
-    fromDt.setDate(now.getDate() - (days - 1));
-    return { from: localDateKey(fromDt), to };
+    return { from: addCalendarDays(to, -(days - 1)), to };
   }
 
   // 1T
-  const fromDt = new Date(now);
-  fromDt.setFullYear(now.getFullYear() - 1);
-  return { from: localDateKey(fromDt), to };
+  return { from: addCalendarYears(to, -1), to };
 }
 
 function rangeIsSemua(range: DateRange) {
@@ -125,7 +143,7 @@ export function CashflowChart({
         key: string,
       ): { running: number; out: AggPoint[] } => {
         const v = map.get(key)!;
-        const ms = dateKeyToLocalMidnightMs(key);
+        const ms = dateKeyToJakartaMidnightMs(key);
         if (ms === null) return acc;
 
         const saldo = acc.running + v.masuk - v.keluar;
@@ -325,26 +343,17 @@ export function CashflowChart({
   const quickActive = React.useMemo(() => {
     if (rangeIsSemua(range)) return "semua";
 
-    const today = localDateKey(new Date());
+    const today = jakartaDateKey(new Date());
     const from = range.from;
     const to = range.to;
 
     if (!from || !to) return "";
     if (to !== today) return "";
 
-    const calcFrom = (daysBack: number) => {
-      const d = new Date();
-      d.setDate(d.getDate() - daysBack);
-      return localDateKey(d);
-    };
-
-    if (from === calcFrom(6)) return "7H";
-    if (from === calcFrom(29)) return "30H";
-    if (from === calcFrom(89)) return "90H";
-
-    const oneYearFromDt = new Date();
-    oneYearFromDt.setFullYear(oneYearFromDt.getFullYear() - 1);
-    if (from === localDateKey(oneYearFromDt)) return "1T";
+    if (from === addCalendarDays(today, -6)) return "7H";
+    if (from === addCalendarDays(today, -29)) return "30H";
+    if (from === addCalendarDays(today, -89)) return "90H";
+    if (from === addCalendarYears(today, -1)) return "1T";
 
     return "";
   }, [range]);
