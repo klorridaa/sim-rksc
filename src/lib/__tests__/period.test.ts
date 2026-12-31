@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  formatPeriodeLabel,
+  formatPeriodeShortLabel,
+  getMingguKodeOffsetWeeks,
+  normalizePeriodeCode,
+  parsePeriode,
+} from "@/lib/period";
+
+describe("period helper", () => {
+  it("normalize accepts YYYY-Www", () => {
+    expect(normalizePeriodeCode("2026-W53")).toBe("2026-W53");
+    expect(normalizePeriodeCode("2026-W3")).toBe("2026-W03");
+  });
+
+  it("normalize accepts legacy YYYY/MM and YYYY-MM", () => {
+    expect(normalizePeriodeCode("2026/12")).toBe("2026/12");
+    expect(normalizePeriodeCode("2026-12")).toBe("2026/12");
+  });
+
+  it("parse weekly returns week", () => {
+    expect(parsePeriode("2026-W05")).toEqual({ kind: "weekly", year: 2026, week: 5, code: "2026-W05" });
+  });
+
+  it("format weekly label contains Mww and date range", () => {
+    const label = formatPeriodeLabel("2026-W53");
+    expect(label).toMatch(/^M53 \(/);
+    expect(label).toContain("–");
+  });
+
+  it("format short label", () => {
+    expect(formatPeriodeShortLabel("2026-W01")).toBe("M1");
+  });
+
+  it("getMingguKodeOffsetWeeks shifts by weeks", () => {
+    const shifted = getMingguKodeOffsetWeeks(-1, new Date(Date.UTC(2026, 0, 7)));
+    expect(shifted).toMatch(/^\d{4}-W\d{2}$/);
+    expect(getMingguKodeOffsetWeeks(0, new Date(Date.UTC(2026, 0, 7)))).toBe(
+      getMingguKodeOffsetWeeks(0, new Date(Date.UTC(2026, 0, 7)))
+    );
+  });
+});

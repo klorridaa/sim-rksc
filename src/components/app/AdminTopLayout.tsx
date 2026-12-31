@@ -42,14 +42,14 @@ export default function AdminTopLayout({ children }: { children: React.ReactNode
       <div className="mx-auto flex min-h-screen max-w-[1400px]">
         <AdminSidebar activeHref={pathname} notifications={notifications} />
         <main className="flex min-w-0 flex-1 flex-col pb-24 md:pb-0">
-          <header className="sticky top-0 z-20 border-b bg-white">
+          <header className="sticky top-0 z-20 border-b border-b-slate-200/80 bg-white/80 backdrop-blur-md">
             <div className="flex items-center justify-between gap-3 px-4 py-3 md:px-6">
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   aria-label="Buka menu admin"
                   onClick={() => setMenuOpen(true)}
-                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full text-[#0F1432] hover:bg-[#F6F6FB] md:hidden"
+                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-[6px] text-[#0F1432] hover:bg-[#F6F6FB] md:hidden"
                 >
                   <Menu className="size-5" aria-hidden="true" />
                 </button>
@@ -62,8 +62,8 @@ export default function AdminTopLayout({ children }: { children: React.ReactNode
                   />
                 </div>
                 <div className="min-w-0">
-                  <div className="cipher-title text-sm">SIM Kas Kelas</div>
-                  <div className="cipher-sub">Dashboard Admin</div>
+                  <div className="cipher-title text-sm font-bold tracking-[-0.03em] text-[#0F1432]">SIM Kas Kelas</div>
+                  <div className="cipher-sub text-sm text-[#6B6B6B]">Dashboard Admin</div>
                 </div>
               </div>
               <LogoutButton />
