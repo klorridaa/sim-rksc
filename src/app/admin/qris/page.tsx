@@ -1,0 +1,176 @@
+"use client";
+
+import * as React from "react";
+
+import { AuthGate } from "@/components/app/AuthGate";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+
+import { apiAdminGetSettings, apiAdminUpdateSettings, apiGenerateQris } from "@/lib/api-client";
+import type { SheetSettings } from "@/lib/sheets-contract";
+import { QrisPreview } from "@/components/app/QrisPreview";
+import { toast } from "sonner";
+
+export default function AdminQrisPage() {
+  return (
+    <AuthGate role="admin">
+      <AdminQrisInner />
+    </AuthGate>
+  );
+}
+
+function maskHint(value: string) {
+  const s = String(value || "");
+  if (s.length <= 8) return "*".repeat(s.length);
+  return `${s.slice(0, 4)}…${s.slice(-4)}`;
+}
+
+function AdminQrisInner() {
+  const [loading, setLoading] = React.useState(true);
+  const [error, setError] = React.useState<string | null>(null);
+
+  const [settings, setSettings] = React.useState<SheetSettings | null>(null);
+  const [qrisDraft, setQrisDraft] = React.useState("");
+  const [showStatic, setShowStatic] = React.useState(false);
+  const [saveBusy, setSaveBusy] = React.useState(false);
+
+  const [previewNominal, setPreviewNominal] = React.useState<string>("2000");
+  const [previewBusy, setPreviewBusy] = React.useState(false);
+  const [preview, setPreview] = React.useState<{ dataUrl?: string } | null>(null);
+
+  async function load() {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await apiAdminGetSettings();
+      if (!res.ok) throw new Error(res.error);
+      setSettings(res.data);
+      setQrisDraft(String(res.data.qris_static || ""));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Gagal memuat settings");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  React.useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load();
+  }, []);
+
+  async function onSave() {
+    if (!settings) return;
+    try {
+      setSaveBusy(true);
+      const res = await apiAdminUpdateSettings({ qris_static: qrisDraft });
+      if (!res.ok) throw new Error(res.error);
+      toast.success("QRIS statis tersimpan");
+      await load();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Gagal menyimpan");
+    } finally {
+      setSaveBusy(false);
+    }
+  }
+
+  async function onPreview() {
+    if (previewBusy) return;
+    try {
+      const nominal = Number(previewNominal);
+      if (!Number.isFinite(nominal) || nominal <= 0) {
+        toast.error("Nominal preview harus bilangan bulat positif");
+        return;
+      }
+      setPreviewBusy(true);
+      const res = await apiGenerateQris({ nominal });
+      if (!res.ok) throw new Error(res.error);
+      setPreview({ dataUrl: res.data.dataUrl });
+      toast.success("Preview QRIS dinamis siap");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Gagal preview");
+    } finally {
+      setPreviewBusy(false);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="cipher-card p-5">
+        <div>
+          <div className="cipher-title uppercase">Kelola QRIS</div>
+          <div className="mt-1 cipher-sub">Set qris_static admin + preview QRIS dinamis</div>
+        </div>
+      </div>
+
+      {loading || !settings ? (
+        <div className="cipher-card p-5">Memuat…</div>
+      ) : error ? (
+        <div className="cipher-card p-5 text-sm font-semibold text-[#FF0020]">{error}</div>
+      ) : (
+        <div className="grid gap-6 md:grid-cols-2">
+          <div className="cipher-card p-5">
+            <div className="cipher-title">qris_static</div>
+            <div className="mt-1 text-xs font-semibold text-[#FF0020]">
+              Simpan aman. Jangan bagikan ke user.
+            </div>
+
+            <div className="mt-4 space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div className="text-xs font-semibold text-[#6B6B7F]">Nilai statis</div>
+                <Button
+                  className="h-8 bg-white text-[#0F1432] border border-[#0F1432]/20 hover:bg-[#0F1432]/5"
+                  onClick={() => setShowStatic((s) => !s)}
+                >
+                  {showStatic ? "Sembunyikan" : "Lihat"}
+                </Button>
+              </div>
+
+              <Input
+                type={showStatic ? "text" : "password"}
+                value={showStatic ? qrisDraft : maskHint(qrisDraft)}
+                onChange={(e) => setQrisDraft(e.target.value)}
+                placeholder="Tempel qris_static"
+              />
+
+              <div className="text-xs font-semibold text-[#6B6B7F]">
+                Panjang: <span className="cipher-num">{qrisDraft.length}</span>
+              </div>
+
+              <Button
+                className="h-10 w-full bg-[#FFAA01] text-[#0F1432] hover:bg-[#FFAA01]/90"
+                onClick={onSave}
+                disabled={saveBusy}
+              >
+                {saveBusy ? "Menyimpan…" : "Simpan QRIS statis"}
+              </Button>
+            </div>
+          </div>
+
+          <div className="cipher-card p-5">
+            <div className="cipher-title">Preview QRIS dinamis</div>
+            <div className="mt-1 cipher-sub">Gunakan nominal uji (admin-only)</div>
+
+            <div className="mt-4 space-y-3">
+              <div className="space-y-1">
+                <div className="text-xs font-semibold text-[#6B6B7F]">Nominal uji coba</div>
+                <Input type="number" value={previewNominal} onChange={(e) => setPreviewNominal(e.target.value)} />
+              </div>
+              <Button
+                className="h-10 w-full bg-[#0F1432] text-[#FFFFFF] hover:bg-[#0F1432]/90"
+                onClick={onPreview}
+                disabled={previewBusy}
+              >
+                {previewBusy ? "Memproses…" : "Preview QR"}
+              </Button>
+            </div>
+
+            <div className="mt-4">
+              <QrisPreview amount={Number(previewNominal) || 0} dataUrl={preview?.dataUrl} />
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

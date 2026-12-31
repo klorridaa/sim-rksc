@@ -1,0 +1,53 @@
+"use client";
+
+import * as React from "react";
+import { usePathname } from "next/navigation";
+
+import { Sidebar } from "@/components/app/Sidebar";
+import { MobileNav } from "@/components/app/MobileNav";
+import { LogoutButton } from "@/components/app/LogoutButton";
+import Image from "next/image";
+
+export function AppShell({
+  children,
+  variant,
+}: {
+  children: React.ReactNode;
+  variant: "member" | "admin";
+}) {
+  const pathname = usePathname();
+  const activeHref = pathname ?? undefined;
+
+  const logo = (
+    <div className="relative h-[40px] w-[40px]">
+      <Image src="/assets/brand/CIPHER_Main-Logo_On-Navy.png" alt="CIPHER" fill className="object-contain" />
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-white">
+      <div className="mx-auto flex min-h-screen max-w-[1400px]">
+        <Sidebar activeHref={activeHref} />
+        <main className="flex min-w-0 flex-1 flex-col">
+          <header className="sticky top-0 z-20 border-b bg-white">
+            <div className="flex items-center justify-between gap-4 px-4 py-3 md:px-6">
+              <div className="flex items-center gap-3">
+                <div className="md:hidden">{logo}</div>
+                <div>
+                  <div className="cipher-title text-sm">SIM Kas Kelas</div>
+                  <div className="cipher-sub">{variant === "admin" ? "Dashboard Admin" : "Dashboard Anggota"}</div>
+                </div>
+              </div>
+              <LogoutButton />
+            </div>
+          </header>
+
+          <div className="flex-1 px-4 py-5 md:px-6">
+            <div className="mx-auto w-full max-w-[1100px]">{children}</div>
+          </div>
+        </main>
+      </div>
+      <MobileNav activeHref={activeHref} />
+    </div>
+  );
+}

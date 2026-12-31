@@ -1,0 +1,250 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* CIPHER tokens */
+:root {
+  --color-primary: #0F1432;
+  --color-danger: #FF0020;
+  --color-accent: #FFAA01;
+  --color-base: #FFFFFF;
+
+  --background: var(--color-base);
+  --foreground: var(--color-primary);
+
+  --card: var(--color-base);
+  --card-foreground: var(--color-primary);
+
+  --popover: var(--color-base);
+  --popover-foreground: var(--color-primary);
+
+  --primary: var(--color-primary);
+  --primary-foreground: var(--color-base);
+
+  --accent: var(--color-accent);
+  --accent-foreground: var(--color-primary);
+
+  --destructive: var(--color-danger);
+  --destructive-foreground: var(--color-base);
+
+  --border: #E8E8F0;
+  --input: #E8E8F0;
+  --ring: #C7C7DA;
+
+  --secondary: #F6F6FB;
+  --secondary-foreground: var(--color-primary);
+
+  --muted: #F6F6FB;
+  --muted-foreground: #6B6B7F;
+
+  --chart-1: #0F1432;
+  --chart-2: #FFAA01;
+  --chart-3: #3B82F6;
+  --chart-4: #10B981;
+  --chart-5: #FF0020;
+
+  --radius: 0.625rem;
+
+  --sidebar: #F6F6FB;
+  --sidebar-foreground: var(--color-primary);
+  --sidebar-primary: var(--color-primary);
+  --sidebar-primary-foreground: var(--color-base);
+  --sidebar-accent: var(--color-accent);
+  --sidebar-accent-foreground: var(--color-primary);
+  --sidebar-border: #E8E8F0;
+  --sidebar-ring: #C7C7DA;
+}
+
+/* Tetap terang agar palet CIPHER konsisten */
+.dark {
+  --background: var(--color-base);
+  --foreground: var(--color-primary);
+  --card: var(--color-base);
+  --card-foreground: var(--color-primary);
+  --popover: var(--color-base);
+  --popover-foreground: var(--color-primary);
+  --primary: var(--color-primary);
+  --primary-foreground: var(--color-base);
+  --accent: var(--color-accent);
+  --accent-foreground: var(--color-primary);
+  --destructive: var(--color-danger);
+  --destructive-foreground: var(--color-base);
+  --border: #E8E8F0;
+  --input: #E8E8F0;
+  --ring: #C7C7DA;
+  --secondary: #F6F6FB;
+  --secondary-foreground: var(--color-primary);
+  --muted: #F6F6FB;
+  --muted-foreground: #6B6B7F;
+  --chart-1: #0F1432;
+  --chart-2: #FFAA01;
+  --chart-3: #3B82F6;
+  --chart-4: #10B981;
+  --chart-5: #FF0020;
+  --sidebar: #F6F6FB;
+  --sidebar-foreground: var(--color-primary);
+  --sidebar-primary: var(--color-primary);
+  --sidebar-primary-foreground: var(--color-base);
+  --sidebar-accent: var(--color-accent);
+  --sidebar-accent-foreground: var(--color-primary);
+  --sidebar-border: #E8E8F0;
+  --sidebar-ring: #C7C7DA;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+  }
+
+  html {
+    font-family: var(--font-sans);
+  }
+
+  .cipher-num {
+    font-variant-numeric: tabular-nums;
+    font-family: var(--font-mono);
+  }
+
+  /* Subtle binary pattern (CIPHER DNA) */
+  .cipher-binary {
+    background-image:
+      linear-gradient(
+        45deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0) 48%,
+        rgba(255, 255, 255, 0.05) 49%,
+        rgba(255, 255, 255, 0.05) 50%,
+        rgba(255, 255, 255, 0) 51%,
+        rgba(255, 255, 255, 0) 100%
+      ),
+      repeating-linear-gradient(
+        45deg,
+        rgba(255, 255, 255, 0.05) 0px,
+        rgba(255, 255, 255, 0.05) 1px,
+        rgba(255, 255, 255, 0) 1px,
+        rgba(255, 255, 255, 0) 9px
+      );
+    background-size: cover;
+    background-repeat: no-repeat;
+    opacity: 1;
+  }
+
+  /* Rounded bold accents */
+  .cipher-badge-danger {
+    background-color: var(--color-danger);
+    color: var(--color-base);
+  }
+
+  .cipher-card {
+    @apply rounded-2xl border border-slate-200/80 bg-white shadow-sm;
+  }
+
+  .cipher-hero {
+    @apply relative overflow-hidden;
+  }
+
+  .cipher-hero::after {
+    content: "";
+    position: absolute;
+    right: -200px;
+    bottom: -180px;
+    width: 520px;
+    height: 520px;
+    border-radius: 9999px;
+    background: radial-gradient(circle at center, rgba(255, 170, 1, 0.18), rgba(255, 170, 1, 0) 60%);
+    pointer-events: none;
+  }
+
+  .cipher-font {
+    font-family: var(--font-sans);
+  }
+
+  .cipher-h {
+    font-family: var(--font-display);
+    @apply font-bold tracking-tight;
+  }
+
+  .cipher-sub {
+    @apply text-xs font-semibold tracking-wide text-[#6B6B7F];
+  }
+
+  .cipher-th {
+    @apply text-xs font-semibold tracking-wider uppercase text-[#6B6B7F];
+  }
+
+  .cipher-title {
+    font-family: var(--font-display);
+    @apply font-bold tracking-tight text-[#0F1432];
+  }
+
+  .cipher-input {
+    @apply rounded-xl border border-slate-200/80 bg-white;
+  }
+
+  .cipher-focus {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFAA01] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFFFF];
+  }
+}
+

@@ -1,0 +1,41 @@
+import { AuthError } from "@/lib/auth";
+import { ConfigError } from "@/lib/apps-script";
+
+export function apiOk<T>(data: T, status = 200) {
+  return Response.json({ ok: true, data }, { status });
+}
+
+export function apiErr(error: unknown) {
+  if (error instanceof AuthError) {
+    return Response.json({ ok: false, error: error.message }, { status: error.status });
+  }
+  if (error instanceof ConfigError) {
+    return Response.json({ ok: false, error: error.message }, { status: 503 });
+  }
+  const message = error instanceof Error ? error.message : "Terjadi kesalahan server";
+  const status = /tidak valid|wajib|tidak ditemukan|sudah terdaftar|tidak bisa|ditolak|harus/i.test(message) ? 400 : 500;
+  return Response.json({ ok: false, error: message }, { status });
+}
+
+export async function runRoute<T>(fn: () => Promise<T>, status = 200) {
+  try {
+    return apiOk(await fn(), status);
+  } catch (error) {
+    return apiErr(error);
+  }
+}
+
+export async function readJson(req: Request): Promise<Record<string, unknown>> {
+  const body = await req.json().catch(() => null);
+  return body && typeof body === "object" ? (body as Record<string, unknown>) : {};
+}
+
+export function str(value: unknown): string {
+  return String(value ?? "").trim();
+}
+
+export function num(value: unknown): number {
+  const n = Number(value);
+  if (!Number.isFinite(n)) throw new Error("Nominal tidak valid");
+  return n;
+}

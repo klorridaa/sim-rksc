@@ -1,0 +1,175 @@
+"use client";
+
+import * as React from "react";
+
+import { Button } from "@/components/ui/button";
+
+import { StatusBadge } from "@/components/app/StatusBadge";
+import { QrisPreview } from "@/components/app/QrisPreview";
+import type { ClaimResponse } from "@/lib/api-client";
+
+type Step = 1 | 2 | 3;
+
+export function PaymentDrawer({
+  nominal,
+  memberName,
+  nim,
+  status,
+  waNumber,
+  qrisDataUrl,
+  onSubmitKonfirmasi,
+}: {
+  nominal: number;
+  memberName: string;
+  nim: string;
+  status: "belum_bayar" | "menunggu_verifikasi" | "lunas" | "ditolak";
+  waNumber: string;
+  qrisDataUrl?: string;
+  onSubmitKonfirmasi: () => Promise<ClaimResponse>;
+}) {
+  const [step, setStep] = React.useState<Step>(1);
+  const [kode, setKode] = React.useState("");
+  const [waLink, setWaLink] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+
+  const stepToRender: Step =
+    status === "menunggu_verifikasi" || status === "lunas"
+      ? 3
+      : status === "ditolak"
+        ? 1
+        : step;
+
+  const alreadyVerified = status === "menunggu_verifikasi" || status === "lunas";
+
+  const waText = React.useMemo(() => {
+    return encodeURIComponent(
+      [
+        `Halo Admin, saya ${memberName} (${nim}).`,
+        `Nominal tagihan: Rp ${nominal.toLocaleString("id-ID")}`,
+        `Kode konfirmasi: ${kode.trim().toUpperCase() || "(tersedia di sistem)"}`,
+        "Mohon dicek pembayaran saya. (Bukti transfer saya lampirkan manual di chat WhatsApp) ",
+      ].join("\n")
+    );
+  }, [kode, memberName, nim, nominal]);
+
+  async function handleSubmitKonfirmasi() {
+    setError(null);
+    try {
+      setBusy(true);
+      const res = await onSubmitKonfirmasi();
+      setKode(res.kodeKonfirmasi);
+      setWaLink(res.waLink);
+      setStep(3);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal mengirim klaim");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="cipher-card p-4 md:p-6" aria-label="Alur Pembayaran QRIS">
+      <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+        <div>
+          <div className="text-sm font-semibold text-[#0F1432]">Alur Pembayaran QRIS</div>
+          <div className="mt-1 text-xs text-[#6B6B7F]">
+            {alreadyVerified
+              ? "Status sudah masuk proses verifikasi. Lanjut ke WhatsApp untuk kirim bukti."
+              : "Mulai dari Scan QRIS, lalu klaim dengan kode konfirmasi."}
+          </div>
+        </div>
+        <StatusBadge status={status} />
+      </div>
+
+      <div className="mt-5 grid gap-4 md:grid-cols-2 md:items-start">
+        <div className="space-y-3">
+          <div className="rounded-xl border bg-[#F6F6FB] p-3">
+            <div className="text-xs font-bold text-[#0F1432]">Tagihan</div>
+            <div className="mt-2 text-2xl font-black text-[#0F1432] cipher-num">
+              Rp {nominal.toLocaleString("id-ID")}
+            </div>
+            <div className="mt-1 text-xs text-[#6B6B7F]">Untuk {memberName} ({nim})</div>
+          </div>
+
+          <QrisPreview amount={nominal} dataUrl={qrisDataUrl} />
+        </div>
+
+        <div className="space-y-3">
+          {stepToRender === 1 ? (
+            <div className="rounded-xl border p-4">
+              <div className="text-sm font-semibold text-[#0F1432]">Step 1 — Scan QRIS</div>
+              <div className="mt-2 text-xs text-[#6B6B7F]">
+                Scan QRIS untuk melakukan transfer sesuai nominal tagihan.
+              </div>
+              <div className="mt-4">
+                <Button
+                  className="h-10 w-full bg-[#FFAA01] text-[#0F1432] hover:bg-[#FFAA01]/90"
+                  disabled={status === "lunas"}
+                  onClick={() => {
+                    setError(null);
+                    setStep(2);
+                  }}
+                >
+                  Sudah Bayar
+                </Button>
+              </div>
+            </div>
+          ) : null}
+
+          {stepToRender === 2 ? (
+            <div className="rounded-xl border p-4">
+              <div className="text-sm font-semibold text-[#0F1432]">Step 2 — Kode Konfirmasi</div>
+              <div className="mt-2 text-xs text-[#6B6B7F]">
+                Sistem akan membuat kode konfirmasi 4 karakter setelah pembayaran diklaim.
+              </div>
+              {error ? <div className="mt-3 text-xs font-semibold text-[#FF0020]">{error}</div> : null}
+              <div className="mt-4">
+                <Button
+                  className="h-10 w-full bg-[#FFAA01] text-[#0F1432] font-bold hover:bg-[#FFAA01]/90"
+                  disabled={busy}
+                  onClick={handleSubmitKonfirmasi}
+                >
+                  {busy ? "Memproses…" : "Bayar"}
+                </Button>
+              </div>
+            </div>
+          ) : null}
+
+          {stepToRender === 3 ? (
+            <div className="rounded-xl border p-4">
+              <div className="text-sm font-semibold text-[#0F1432]">Step 3 — Kirim Bukti via WhatsApp</div>
+              <div className="mt-2 text-xs text-[#6B6B7F]">
+                Foto bukti transfer dilampirkan manual di WhatsApp. Web tidak upload file.
+              </div>
+              {kode ? (
+                <div className="mt-3 rounded-xl border bg-[#F6F6FB] p-3">
+                  <div className="text-xs font-semibold text-[#6B6B7F]">Kode Konfirmasi</div>
+                  <div className="mt-1 cipher-num text-lg font-bold tracking-[0.3em] text-[#0F1432]">{kode}</div>
+                </div>
+              ) : null}
+
+              <div className="mt-4">
+                <a
+                  href={waLink || `https://wa.me/${waNumber}?text=${waText}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <Button className="h-10 w-full bg-[#FFAA01] text-[#0F1432] font-bold cipher-input hover:bg-[#FFAA01]/90" disabled={!waNumber && !waLink}>
+                    Kirim Bukti via WhatsApp
+                  </Button>
+                </a>
+              </div>
+            </div>
+          ) : null}
+
+          {status === "ditolak" ? (
+            <div className="rounded-xl border border-[#FF0020]/30 bg-[#FF0020]/10 p-4 text-sm font-semibold text-[#0F1432]">
+              Pembayaran ditolak. Ulangi dari Step 1.
+            </div>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}
