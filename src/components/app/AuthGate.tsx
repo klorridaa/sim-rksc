@@ -26,7 +26,7 @@ export function AuthGate({ children, role }: { children: React.ReactNode; role?:
         return;
       }
       if (role && res.data.role !== role) {
-        router.replace(res.data.role === "admin" ? "/admin" : "/dashboard");
+        router.replace(res.data.role === "admin" ? "/dashboard/admin" : "/dashboard");
         return;
       }
       setReady(true);

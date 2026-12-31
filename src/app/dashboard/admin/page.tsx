@@ -1,0 +1,78 @@
+"use client";
+
+import * as React from "react";
+
+import { AuthGate } from "@/components/app/AuthGate";
+import { DashboardOverview } from "@/components/app/DashboardOverview";
+import { apiGetDashboard } from "@/lib/api-client";
+import type { Transaction } from "@/lib/app-types";
+
+export default function AdminOverviewPage() {
+  return (
+    <AuthGate role="admin">
+      <AdminOverviewInner />
+    </AuthGate>
+  );
+}
+
+function AdminOverviewInner() {
+  const [loading, setLoading] = React.useState(true);
+  const [error, setError] = React.useState<string | null>(null);
+  const [transactions, setTransactions] = React.useState<Transaction[]>([]);
+
+  React.useEffect(() => {
+    let mounted = true;
+    async function run() {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await apiGetDashboard();
+        if (!mounted) return;
+        if (!res.ok) { setError(res.error); return; }
+        if ("recentTransactions" in res.data) setTransactions(res.data.recentTransactions);
+      } catch (e) {
+        setError(e instanceof Error ? e.message : "Gagal memuat data");
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    }
+    run();
+    return () => { mounted = false; };
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6B6B6B]">Dashboard</p>
+          <h1 className="mt-2 text-2xl font-bold tracking-[-0.03em] text-[#0F1432]" style={{ fontFamily: "var(--font-display)" }}>Admin Overview</h1>
+          <p className="mt-2 text-sm text-[#6B6B6B]">Ringkasan transaksi dan kas</p>
+        </div>
+        <div className="grid gap-4 md:grid-cols-3">
+          <div className="h-[120px] rounded-[12px] border border-[#E8E8EC] bg-white md:col-span-2 md:row-span-2 md:h-auto" />
+          <div className="h-[100px] rounded-[12px] border border-[#E8E8EC] bg-white" />
+          <div className="h-[100px] rounded-[12px] border border-[#E8E8EC] bg-white" />
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return <div className="rounded-[12px] border border-[#FF0020]/20 bg-[#FF0020]/5 p-5 text-sm font-semibold text-[#FF0020]">{error}</div>;
+  }
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6B6B6B]">Dashboard</p>
+        <div className="mt-2 flex items-center gap-3">
+          <span className="h-7 w-1 rounded-full bg-[#FFAA01]" aria-hidden="true" />
+          <h1 className="text-2xl font-bold tracking-[-0.03em] text-[#0F1432] sm:text-[28px]" style={{ fontFamily: "var(--font-display)" }}>Admin Overview</h1>
+        </div>
+        <p className="mt-2 pl-4 text-sm text-[#6B6B6B]">Ringkasan transaksi dan kas</p>
+      </div>
+
+      <DashboardOverview transactions={transactions} variant="admin" />
+    </div>
+  );
+}

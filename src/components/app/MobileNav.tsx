@@ -9,8 +9,8 @@ import { apiLogout } from "@/lib/api-client";
 
 const nav = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/riwayat", label: "Riwayat", icon: ReceiptText },
-  { href: "/anggota", label: "Anggota", icon: Users },
+  { href: "/dashboard/riwayat", label: "Riwayat", icon: ReceiptText },
+  { href: "/dashboard/anggota", label: "Anggota", icon: Users },
 ];
 
 export function MobileNav({ activeHref }: { activeHref?: string }) {

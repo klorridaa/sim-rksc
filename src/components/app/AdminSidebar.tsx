@@ -7,9 +7,9 @@ import { cn } from "cn";
 import { ADMIN_NAV, hasNotification, type AdminNotifications } from "@/components/app/Admin/admin-nav";
 
 const GROUPS: Array<{ label: string; hrefs: string[] }> = [
-  { label: "Ringkasan", hrefs: ["/admin"] },
-  { label: "Operasional", hrefs: ["/admin/verifikasi", "/admin/transaksi", "/admin/tagihan"] },
-  { label: "Pengaturan", hrefs: ["/admin/anggota", "/admin/qris", "/admin/whatsapp"] },
+  { label: "Ringkasan", hrefs: ["/dashboard/admin"] },
+  { label: "Operasional", hrefs: ["/dashboard/admin/verifikasi", "/dashboard/admin/transaksi", "/dashboard/admin/tagihan"] },
+  { label: "Pengaturan", hrefs: ["/dashboard/admin/anggota", "/dashboard/admin/qris", "/dashboard/admin/whatsapp"] },
 ];
 
 export function AdminSidebar({

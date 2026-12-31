@@ -7,10 +7,10 @@ import { cn } from "cn";
 import type { AdminNotifications } from "@/components/app/Admin/admin-nav";
 
 const nav = [
-  { href: "/admin", label: "Overview", icon: LayoutDashboard },
-  { href: "/admin/verifikasi", label: "Verif", icon: ShieldCheck },
-  { href: "/admin/transaksi", label: "Tx", icon: ArrowLeftRight },
-  { href: "/admin/anggota", label: "Anggota", icon: Users },
+  { href: "/dashboard/admin", label: "Overview", icon: LayoutDashboard },
+  { href: "/dashboard/admin/verifikasi", label: "Verif", icon: ShieldCheck },
+  { href: "/dashboard/admin/transaksi", label: "Tx", icon: ArrowLeftRight },
+  { href: "/dashboard/admin/anggota", label: "Anggota", icon: Users },
 ] as const;
 
 export function MobileNavAdmin({
@@ -32,9 +32,9 @@ export function MobileNavAdmin({
           const active = activeHref === item.href;
           const Icon = item.icon;
           const dot =
-            item.href === "/admin/verifikasi"
+            item.href === "/dashboard/admin/verifikasi"
               ? notifications.hasPendingVerif
-              : item.href === "/admin/anggota"
+              : item.href === "/dashboard/admin/anggota"
                 ? notifications.hasPendingUsers
                 : false;
           return (

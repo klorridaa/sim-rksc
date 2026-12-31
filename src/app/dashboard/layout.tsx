@@ -1,5 +1,5 @@
-import MemberTopLayout from "@/components/app/MemberTopLayout";
+import DashboardShell from "@/components/app/DashboardShell";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <MemberTopLayout>{children}</MemberTopLayout>;
+  return <DashboardShell>{children}</DashboardShell>;
 }

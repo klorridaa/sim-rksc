@@ -58,7 +58,7 @@ export default function LoginPage() {
         return;
       }
       toast.success("Login berhasil");
-      router.replace(res.data.role === "admin" ? "/admin" : next);
+      router.replace(res.data.role === "admin" ? "/dashboard/admin" : next);
     } finally {
       setBusy(false);
     }

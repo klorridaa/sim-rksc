@@ -7,8 +7,8 @@ import { cn } from "cn";
 
 const nav = [
   { href: "/dashboard", label: "Dashboard" },
-  { href: "/riwayat", label: "Riwayat" },
-  { href: "/anggota", label: "Anggota" },
+  { href: "/dashboard/riwayat", label: "Riwayat" },
+  { href: "/dashboard/anggota", label: "Anggota" },
 ];
 
 export function Sidebar({ activeHref }: { activeHref?: string }) {
