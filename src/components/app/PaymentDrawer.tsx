@@ -43,12 +43,17 @@ export function PaymentDrawer({
   const alreadyVerified = status === "menunggu_verifikasi" || status === "lunas";
 
   const waText = React.useMemo(() => {
+    const finalKode = kode.trim().toUpperCase() || "(tersedia di sistem)";
     return encodeURIComponent(
       [
-        `Halo Admin, saya ${memberName} (${email}).`,
-        `Nominal tagihan: Rp ${nominal.toLocaleString("id-ID")}`,
-        `Kode konfirmasi: ${kode.trim().toUpperCase() || "(tersedia di sistem)"}`,
-        "Mohon dicek pembayaran saya. (Bukti transfer saya lampirkan manual di chat WhatsApp) ",
+        "Halo Bendahara, saya telah melakukan pembayaran kas dengan rincian berikut:",
+        "",
+        `• *Nama:* ${memberName}`,
+        `• *Email:* ${email}`,
+        `• *Nominal:* Rp ${nominal.toLocaleString("id-ID")}`,
+        `• *Kode Konfirmasi:* \`${finalKode}\``,
+        "",
+        "Bukti transfer saya lampirkan di bawah pesan ini. Mohon bantuannya untuk verifikasi. Terima kasih!",
       ].join("\n")
     );
   }, [kode, memberName, email, nominal]);

@@ -43,12 +43,17 @@ function buildWaLink({
   kodeKonfirmasi: string;
 }) {
   const digits = digitsOnly(waNumber);
+  const finalKode = kodeKonfirmasi.trim().toUpperCase() || "(tersedia di sistem)";
   const text = encodeURIComponent(
     [
-      `Halo Admin, saya ${memberName} (${email}).`,
-      `Nominal tagihan: Rp ${nominal.toLocaleString("id-ID")}`,
-      `Kode konfirmasi: ${kodeKonfirmasi.trim().toUpperCase() || "(tersedia di sistem)"}`,
-      "Mohon dicek pembayaran saya. (Bukti transfer saya lampirkan manual di chat WhatsApp)",
+      "Halo Bendahara, saya telah melakukan pembayaran kas dengan rincian berikut:",
+      "",
+      `• *Nama:* ${memberName}`,
+      `• *Email:* ${email}`,
+      `• *Nominal:* Rp ${nominal.toLocaleString("id-ID")}`,
+      `• *Kode Konfirmasi:* \`${finalKode}\``,
+      "",
+      "Bukti transfer saya lampirkan di bawah pesan ini. Mohon bantuannya untuk verifikasi. Terima kasih!",
     ].join("\n")
   );
 
