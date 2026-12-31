@@ -38,9 +38,9 @@ export default function AdminTopLayout({ children }: { children: React.ReactNode
   }, [pathname]);
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#FAFAFA]">
-      <div className="mx-auto flex min-h-screen max-w-[1400px]">
-        <AdminSidebar activeHref={pathname} notifications={notifications} />
+    <div className="min-h-screen w-full overflow-x-hidden bg-[#FAFAFA]">
+      <AdminSidebar activeHref={pathname} notifications={notifications} />
+      <div className="min-h-screen md:ml-[260px]">
         <main className="flex min-w-0 flex-1 flex-col pb-24 md:pb-0">
           <header className="sticky top-0 z-20 border-b border-[#E8E8EC] bg-white">
             <div className="flex items-center justify-between gap-3 px-4 py-3 md:px-6">

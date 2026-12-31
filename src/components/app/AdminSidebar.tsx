@@ -15,7 +15,7 @@ export function AdminSidebar({
   notifications: AdminNotifications;
 }) {
   return (
-    <aside className="hidden w-[260px] shrink-0 border-r border-[#E8E8EC] bg-white md:block">
+    <aside className="hidden md:fixed md:left-0 md:top-0 md:z-20 md:h-screen md:w-[260px] md:shrink-0 md:border-r md:border-[#E8E8EC] md:bg-white md:block">
       <div className="flex h-full flex-col">
         <div className="px-5 py-5">
           <div className="flex items-center gap-3">
