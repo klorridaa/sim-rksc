@@ -1,5 +1,5 @@
 import { sheets, toBill } from "@/lib/apps-script";
-import { runRoute } from "@/lib/api-response";
+import { runRoute, READ_CACHE_CONTROL } from "@/lib/api-response";
 import { requireAdmin } from "@/lib/auth";
 
 export async function GET() {
@@ -18,5 +18,5 @@ export async function GET() {
       }
       return bill;
     });
-  });
+  }, 200, READ_CACHE_CONTROL);
 }

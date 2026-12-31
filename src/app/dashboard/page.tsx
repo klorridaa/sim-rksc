@@ -7,7 +7,7 @@ import { AuthGate } from "@/components/app/AuthGate";
 import { MemberPaymentPanel } from "@/components/app/MemberPaymentPanel";
 import { StatusBadge } from "@/components/app/StatusBadge";
 import { formatRupiah } from "@/lib/format";
-import { apiGetBillsMe, apiGetMe, apiGetSummary } from "@/lib/api-client";
+import { apiGetDashboard, apiGetMe } from "@/lib/api-client";
 import type { Bill } from "@/lib/app-types";
 
 import { LoadingSkeleton } from "@/components/app/LoadingSkeleton";
@@ -34,23 +34,21 @@ function DashboardInner() {
     async function run() {
       try {
         setLoading(true);
-        const [me, billsRes, summaryRes] = await Promise.all([
-          apiGetMe(),
-          apiGetBillsMe(),
-          apiGetSummary(),
-        ]);
+        const [me, dash] = await Promise.all([apiGetMe(), apiGetDashboard()]);
         if (!mounted) return;
         if (!me.ok) {
           setError(me.error);
           return;
         }
-        if (!billsRes.ok) {
-          setError(billsRes.error);
+        if (!dash.ok) {
+          setError(dash.error);
           return;
         }
-        if (summaryRes.ok) setSaldo(summaryRes.data.saldo);
-        setBills(billsRes.data);
-        setActiveBill(billsRes.data[0] ?? null);
+        if ("bills" in dash.data) {
+          setSaldo(dash.data.summary.saldo);
+          setBills(dash.data.bills);
+          setActiveBill(dash.data.bills[0] ?? null);
+        }
       } finally {
         if (mounted) setLoading(false);
       }

@@ -1,5 +1,5 @@
 import { sheets } from "@/lib/apps-script";
-import { runRoute } from "@/lib/api-response";
+import { runRoute, READ_CACHE_CONTROL } from "@/lib/api-response";
 import { requireAuth } from "@/lib/auth";
 import type { BillStatus, PublicMember } from "@/lib/app-types";
 
@@ -27,5 +27,5 @@ export async function GET() {
           statusBayar: (bill?.status ?? "belum_bayar") as BillStatus,
         };
       });
-  });
+  }, 200, READ_CACHE_CONTROL);
 }

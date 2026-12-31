@@ -7,9 +7,8 @@ import { PaymentDrawer } from "@/components/app/PaymentDrawer";
 
 import {
   apiGenerateQris,
-  apiGetBillsMe,
+  apiGetDashboard,
   apiGetMe,
-  apiGetSettings,
   apiClaimBill,
   type ClaimResponse,
   type MeResponse,
@@ -31,26 +30,23 @@ export function MemberPaymentPanel() {
     async function run() {
       setLoading(true);
       try {
-        const [meRes, billsRes, settingsRes] = await Promise.all([
-          apiGetMe(),
-          apiGetBillsMe(),
-          apiGetSettings(),
-        ]);
+        const [meRes, dashRes] = await Promise.all([apiGetMe(), apiGetDashboard()]);
         if (!mounted) return;
         if (!meRes.ok) {
           setError(meRes.error);
           return;
         }
-        if (!billsRes.ok) {
-          setError(billsRes.error);
+        if (!dashRes.ok) {
+          setError(dashRes.error);
           return;
         }
         setMe(meRes.data);
         setMemberName(meRes.data.namaLengkap || "Anggota");
-        if (settingsRes.ok) {
-          setWaNumber(settingsRes.data.waNumbers.find((w) => w.isActive)?.nomor ?? "");
+        let bill: Bill | null = null;
+        if ("settings" in dashRes.data) {
+          setWaNumber(dashRes.data.settings.waNumbers.find((w) => w.isActive)?.nomor ?? "");
+          bill = dashRes.data.bills[0] ?? null;
         }
-        const bill = billsRes.data[0] ?? null;
         setActiveBill(bill);
         if (bill) {
           const qrisRes = await apiGenerateQris({ billId: bill.id });

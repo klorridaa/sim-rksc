@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table } from "@/components/ui/table";
 
-import { apiAdminGetTransactions, apiGetSummary } from "@/lib/api-client";
+import { apiGetDashboard } from "@/lib/api-client";
 import type { Transaction } from "@/lib/app-types";
 import { formatRupiah } from "@/lib/format";
 
@@ -50,23 +50,17 @@ function AdminOverviewInner() {
       setLoading(true);
       setError(null);
       try {
-        const [sumRes, txRes] = await Promise.all([apiGetSummary(), apiAdminGetTransactions({ tipe: "semua" })]);
+        const res = await apiGetDashboard();
         if (!mounted) return;
-        if (!sumRes.ok) {
-          setError(sumRes.error);
+        if (!res.ok) {
+          setError(res.error);
           return;
         }
-        if (!txRes.ok) {
-          setError(txRes.error);
-          return;
+        if ("recentTransactions" in res.data) {
+          const { saldo, totalMasuk, totalKeluar, pendingVerifikasi } = res.data.summary;
+          setSummary({ saldo, totalMasuk, totalKeluar, pendingVerifikasi });
+          setTransactions(res.data.recentTransactions);
         }
-        setSummary({
-          saldo: sumRes.data.saldo,
-          totalMasuk: sumRes.data.totalMasuk,
-          totalKeluar: sumRes.data.totalKeluar,
-          pendingVerifikasi: sumRes.data.pendingVerifikasi,
-        });
-        setTransactions(txRes.data);
       } catch (e) {
         setError(e instanceof Error ? e.message : "Gagal memuat data");
       } finally {

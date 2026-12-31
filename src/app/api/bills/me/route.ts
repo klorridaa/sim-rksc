@@ -1,5 +1,5 @@
 import { sheets, toBill } from "@/lib/apps-script";
-import { runRoute } from "@/lib/api-response";
+import { runRoute, READ_CACHE_CONTROL } from "@/lib/api-response";
 import { requireAuth } from "@/lib/auth";
 
 export async function GET() {
@@ -9,5 +9,5 @@ export async function GET() {
     return rows
       .map(toBill)
       .sort((a, b) => b.periode.label.localeCompare(a.periode.label));
-  });
+  }, 200, READ_CACHE_CONTROL);
 }

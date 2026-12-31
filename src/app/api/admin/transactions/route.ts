@@ -1,5 +1,5 @@
 import { sheets, toTransaction } from "@/lib/apps-script";
-import { num, readJson, runRoute, str } from "@/lib/api-response";
+import { num, readJson, runRoute, str, READ_CACHE_CONTROL } from "@/lib/api-response";
 import { requireAdmin } from "@/lib/auth";
 
 export async function GET(req: Request) {
@@ -11,7 +11,7 @@ export async function GET(req: Request) {
       q: url.searchParams.get("q") ?? "",
     });
     return rows.map(toTransaction);
-  });
+  }, 200, READ_CACHE_CONTROL);
 }
 
 export async function POST(req: Request) {

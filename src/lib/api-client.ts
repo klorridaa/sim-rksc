@@ -30,8 +30,16 @@ export type QrisResponse = {
 };
 export type ClaimResponse = { bill: Bill; kodeKonfirmasi: string; waLink: string };
 
+export type DashboardResponse =
+  | { summary: Summary; bills: Bill[]; settings: Settings }
+  | { summary: Summary; recentTransactions: Transaction[]; pendingBillsCount: number };
+
 export function apiGetMe(): Promise<ApiResult<MeResponse>> {
   return apiFetch<MeResponse>("/api/auth/me");
+}
+
+export function apiGetDashboard(): Promise<ApiResult<DashboardResponse>> {
+  return apiFetch<DashboardResponse>("/api/dashboard");
 }
 
 export function apiLoginMember(email: string, password: string): Promise<ApiResult<LoginResponse>> {

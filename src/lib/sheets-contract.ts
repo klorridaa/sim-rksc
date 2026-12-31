@@ -73,7 +73,12 @@ export type SheetSummary = {
   total_anggota: number;
 };
 
+export type DashboardData =
+  | { summary: SheetSummary; bills: SheetBill[]; settingsPublic: SheetPublicSettings }
+  | { summary: SheetSummary; recentTransactions: SheetTransaction[]; pendingBillsCount: number };
+
 export type AppsScriptAction =
+  | "dashboard.get"
   | "users.create"
   | "users.getByNim"
   | "users.getByEmail"

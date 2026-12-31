@@ -4,6 +4,7 @@ import type {
   AppsScriptResponse,
   SheetAudit,
   SheetBill,
+  DashboardData,
   SheetPublicSettings,
   SheetSettings,
   SheetSummary,
@@ -22,6 +23,7 @@ export class ConfigError extends Error {
 }
 
 type ActionResult = {
+  "dashboard.get": DashboardData;
   "users.create": SheetUser;
   "users.getByNim": SheetUser | null;
   "users.getByEmail": SheetUser | null;
@@ -135,12 +137,32 @@ export function toSummary(s: SheetSummary): Summary {
   };
 }
 
+export type DashboardResult =
+  | { summary: Summary; bills: Bill[]; settings: Settings }
+  | { summary: Summary; recentTransactions: Transaction[]; pendingBillsCount: number };
+
+export function toDashboard(data: DashboardData): DashboardResult {
+  if ("bills" in data) {
+    return {
+      summary: toSummary(data.summary),
+      bills: data.bills.map(toBill).sort((a, b) => b.periode.label.localeCompare(a.periode.label)),
+      settings: toSettings(data.settingsPublic),
+    };
+  }
+  return {
+    summary: toSummary(data.summary),
+    recentTransactions: data.recentTransactions.map(toTransaction),
+    pendingBillsCount: Number(data.pendingBillsCount) || 0,
+  };
+}
+
 export function buildWaLink(waNumber: string, text: string): string {
   const digits = String(waNumber || "").replace(/\D/g, "");
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }
 
 export const sheets = {
+  getDashboard: (userId?: string) => callAppsScript("dashboard.get", userId ? { userId } : {}),
   getAdminSettings: () => callAppsScript("settings.getAdmin"),
   getPublicSettings: () => callAppsScript("settings.getPublic"),
   updateSettings: (patch: Partial<SheetSettings>, actorId: string) =>

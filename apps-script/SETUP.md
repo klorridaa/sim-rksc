@@ -9,6 +9,7 @@
    - Execute as: **Me**
    - Who has access: **Anyone**
    - Salin URL `/exec` ke `APPS_SCRIPT_URL` di Vercel.
+   - Setiap kali mengubah `Code.gs`, lakukan **Deploy → Manage deployments → Edit → Version: New version → Deploy** agar perubahan aktif di URL `/exec` (Save saja tidak cukup).
 5. Sheet dibuat otomatis beserta header saat action pertama dipanggil (mirip `initSheets()`): `Users`, `Bills`, `Transactions`, `Settings`, `Audit`.
 6. Isi setting awal lewat `settings.update` (atau langsung sheet `Settings`): `periode_tagihan`, `nominal_default`, `qris_static`, `wa_aktif`, `periode_aktif`.
 7. Set env Next.js:

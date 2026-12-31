@@ -1,5 +1,5 @@
 import { sheets } from "@/lib/apps-script";
-import { readJson, runRoute } from "@/lib/api-response";
+import { readJson, runRoute, READ_CACHE_CONTROL } from "@/lib/api-response";
 import { requireAdmin } from "@/lib/auth";
 import type { SheetSettings } from "@/lib/sheets-contract";
 
@@ -16,7 +16,7 @@ export async function GET() {
   return runRoute(async () => {
     await requireAdmin();
     return sheets.getAdminSettings();
-  });
+  }, 200, READ_CACHE_CONTROL);
 }
 
 export async function PATCH(req: Request) {

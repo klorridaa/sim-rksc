@@ -1,8 +1,13 @@
 import { AuthError } from "@/lib/auth";
 import { ConfigError } from "@/lib/apps-script";
 
-export function apiOk<T>(data: T, status = 200) {
-  return Response.json({ ok: true, data }, { status });
+export const READ_CACHE_CONTROL = "private, max-age=15";
+
+export function apiOk<T>(data: T, status = 200, cacheControl?: string) {
+  return Response.json(
+    { ok: true, data },
+    { status, headers: cacheControl ? { "Cache-Control": cacheControl } : undefined }
+  );
 }
 
 export function apiErr(error: unknown) {
@@ -17,9 +22,9 @@ export function apiErr(error: unknown) {
   return Response.json({ ok: false, error: message }, { status });
 }
 
-export async function runRoute<T>(fn: () => Promise<T>, status = 200) {
+export async function runRoute<T>(fn: () => Promise<T>, status = 200, cacheControl?: string) {
   try {
-    return apiOk(await fn(), status);
+    return apiOk(await fn(), status, cacheControl);
   } catch (error) {
     return apiErr(error);
   }
