@@ -9,6 +9,39 @@ import type {
 import type { ApiResult } from "@/lib/api-types";
 import { apiFetch } from "@/lib/api-http";
 import type { SheetSettings, SheetUserStatus } from "@/lib/sheets-contract";
+import { swrInvalidate, swrIsFresh, swrPeek, swrSet } from "@/lib/swr-cache";
+
+const SWR_TTL_MS = 30_000;
+const inflight = new Map<string, Promise<unknown>>();
+
+function cachedGet<T>(key: string): Promise<ApiResult<T>> {
+  const fresh = swrIsFresh(key, SWR_TTL_MS);
+  const stale = swrPeek<T>(key);
+  if (fresh && stale !== null) return Promise.resolve({ ok: true, data: stale } as ApiResult<T>);
+
+  // Revalidate in background; return stale data now if ada.
+  const doFetch = async (): Promise<ApiResult<T>> => {
+    try {
+      const res = await apiFetch<T>(key.replace(/^GET /, ""));
+      if (res.ok) swrSet(key, res.data);
+      return res;
+    } finally {
+      inflight.delete(key);
+    }
+  };
+
+  if (stale !== null) {
+    if (!inflight.has(key)) inflight.set(key, doFetch());
+    return Promise.resolve({ ok: true, data: stale } as ApiResult<T>);
+  }
+
+  if (!inflight.has(key)) inflight.set(key, doFetch());
+  return inflight.get(key) as Promise<ApiResult<T>>;
+}
+
+export function invalidateApiCache(): void {
+  swrInvalidate("GET /api/");
+}
 
 export type MeResponse = {
   id: string;
@@ -34,15 +67,17 @@ export type DashboardResponse =
   | { summary: Summary; recentTransactions: Transaction[]; pendingBillsCount: number };
 
 export function apiGetMe(): Promise<ApiResult<MeResponse>> {
-  return apiFetch<MeResponse>("/api/auth/me");
+  return cachedGet<MeResponse>("GET /api/auth/me");
 }
 
 export function apiGetDashboard(): Promise<ApiResult<DashboardResponse>> {
-  return apiFetch<DashboardResponse>("/api/dashboard");
+  return cachedGet<DashboardResponse>("GET /api/dashboard");
 }
 
-export function apiLoginMember(email: string, password: string): Promise<ApiResult<LoginResponse>> {
-  return apiFetch<LoginResponse>("/api/auth/login", { method: "POST", body: { email, password } });
+export async function apiLoginMember(email: string, password: string): Promise<ApiResult<LoginResponse>> {
+  const res = await apiFetch<LoginResponse>("/api/auth/login", { method: "POST", body: { email, password } });
+  if (res.ok) invalidateApiCache();
+  return res;
 }
 
 export function apiRegisterMember(payload: {
@@ -54,12 +89,14 @@ export function apiRegisterMember(payload: {
   return apiFetch<Member>("/api/auth/register", { method: "POST", body: payload });
 }
 
-export function apiLogout(): Promise<ApiResult<{ loggedOut: boolean }>> {
-  return apiFetch<{ loggedOut: boolean }>("/api/auth/logout", { method: "POST" });
+export async function apiLogout(): Promise<ApiResult<{ loggedOut: boolean }>> {
+  const res = await apiFetch<{ loggedOut: boolean }>("/api/auth/logout", { method: "POST" });
+  invalidateApiCache();
+  return res;
 }
 
 export function apiGetBillsMe(): Promise<ApiResult<Bill[]>> {
-  return apiFetch<Bill[]>("/api/bills/me");
+  return cachedGet<Bill[]>("GET /api/bills/me");
 }
 
 export function apiGenerateQris(options?: { billId?: string; nominal?: number }): Promise<ApiResult<QrisResponse>> {
@@ -72,47 +109,40 @@ export function apiGenerateQris(options?: { billId?: string; nominal?: number })
   });
 }
 
-export function apiClaimBill(billId: string): Promise<ApiResult<ClaimResponse>> {
-  return apiFetch<ClaimResponse>(`/api/bills/${encodeURIComponent(billId)}/claim`, { method: "POST" });
+export async function apiClaimBill(billId: string): Promise<ApiResult<ClaimResponse>> {
+  const res = await apiFetch<ClaimResponse>(`/api/bills/${encodeURIComponent(billId)}/claim`, { method: "POST" });
+  if (res.ok) { swrInvalidate("GET /api/bills"); swrInvalidate("GET /api/dashboard"); swrInvalidate("GET /api/members"); swrInvalidate("GET /api/admin"); }
+  return res;
 }
 
 export function apiGetMembersPublic(): Promise<ApiResult<{ weekCodes: string[]; members: PublicMember[] }>> {
-  return apiFetch<{ weekCodes: string[]; members: PublicMember[] }>("/api/members/public");
+  return cachedGet<{ weekCodes: string[]; members: PublicMember[] }>("GET /api/members/public");
 }
 
 export function apiAdminGetUsers(): Promise<ApiResult<Member[]>> {
-  return apiFetch<Member[]>("/api/admin/users");
+  return cachedGet<Member[]>("GET /api/admin/users");
 }
 
-export function apiAdminSetUserStatus(id: string, status: SheetUserStatus): Promise<ApiResult<Member>> {
-  return apiFetch<Member>(`/api/admin/users/${encodeURIComponent(id)}/status`, {
-    method: "PATCH",
-    body: { status },
-  });
+export async function apiAdminSetUserStatus(id: string, status: SheetUserStatus): Promise<ApiResult<Member>> {
+  const res = await apiFetch<Member>(`/api/admin/users/${encodeURIComponent(id)}/status`, { method: "PATCH", body: { status } });
+  if (res.ok) { swrInvalidate("GET /api/admin/users"); swrInvalidate("GET /api/admin/bills"); swrInvalidate("GET /api/members"); swrInvalidate("GET /api/dashboard"); }
+  return res;
 }
 
-export function apiAdminSetUserNominal(
-  id: string,
-  nominalOverride: number | null
-): Promise<ApiResult<Member>> {
-  return apiFetch<Member>(`/api/admin/users/${encodeURIComponent(id)}/nominal`, {
-    method: "PATCH",
-    body: { nominalOverride },
-  });
+export async function apiAdminSetUserNominal(id: string, nominalOverride: number | null): Promise<ApiResult<Member>> {
+  const res = await apiFetch<Member>(`/api/admin/users/${encodeURIComponent(id)}/nominal`, { method: "PATCH", body: { nominalOverride } });
+  if (res.ok) { swrInvalidate("GET /api/admin/users"); swrInvalidate("GET /api/members"); }
+  return res;
 }
 
 export function apiAdminGetBills(): Promise<ApiResult<Bill[]>> {
-  return apiFetch<Bill[]>("/api/admin/bills");
+  return cachedGet<Bill[]>("GET /api/admin/bills");
 }
 
-export function apiAdminVerifyBill(
-  billId: string,
-  action: "approve" | "reject"
-): Promise<ApiResult<Bill>> {
-  return apiFetch<Bill>(`/api/admin/bills/${encodeURIComponent(billId)}/verify`, {
-    method: "POST",
-    body: { action },
-  });
+export async function apiAdminVerifyBill(billId: string, action: "approve" | "reject"): Promise<ApiResult<Bill>> {
+  const res = await apiFetch<Bill>(`/api/admin/bills/${encodeURIComponent(billId)}/verify`, { method: "POST", body: { action } });
+  if (res.ok) { swrInvalidate("GET /api/admin/bills"); swrInvalidate("GET /api/dashboard"); swrInvalidate("GET /api/bills"); swrInvalidate("GET /api/admin/transactions"); }
+  return res;
 }
 
 export function apiAdminGetTransactions(params?: {
@@ -123,31 +153,35 @@ export function apiAdminGetTransactions(params?: {
     tipe: params?.tipe ?? "semua",
     q: params?.q ?? "",
   });
-  return apiFetch<Transaction[]>(`/api/admin/transactions?${sp.toString()}`);
+  return cachedGet<Transaction[]>(`GET /api/admin/transactions?${sp.toString()}`);
 }
 
-export function apiAdminCreateTransaction(payload: {
+export async function apiAdminCreateTransaction(payload: {
   tipe: "masuk" | "keluar";
   nominal: number;
   tanggalISO: string;
   kategori: string;
   keterangan: string;
 }): Promise<ApiResult<Transaction>> {
-  return apiFetch<Transaction>("/api/admin/transactions", { method: "POST", body: payload });
+  const res = await apiFetch<Transaction>("/api/admin/transactions", { method: "POST", body: payload });
+  if (res.ok) { swrInvalidate("GET /api/admin/transactions"); swrInvalidate("GET /api/dashboard"); }
+  return res;
 }
 
-export function apiAdminDeleteTransaction(id: string): Promise<ApiResult<{ id: string }>> {
-  return apiFetch<{ id: string }>(`/api/admin/transactions/${encodeURIComponent(id)}`, {
-    method: "DELETE",
-  });
+export async function apiAdminDeleteTransaction(id: string): Promise<ApiResult<{ id: string }>> {
+  const res = await apiFetch<{ id: string }>(`/api/admin/transactions/${encodeURIComponent(id)}`, { method: "DELETE" });
+  if (res.ok) { swrInvalidate("GET /api/admin/transactions"); swrInvalidate("GET /api/dashboard"); }
+  return res;
 }
 
 export function apiAdminGetSettings(): Promise<ApiResult<SheetSettings>> {
-  return apiFetch<SheetSettings>("/api/admin/settings");
+  return cachedGet<SheetSettings>("GET /api/admin/settings");
 }
 
-export function apiAdminUpdateSettings(
+export async function apiAdminUpdateSettings(
   patch: Partial<SheetSettings>
 ): Promise<ApiResult<SheetSettings>> {
-  return apiFetch<SheetSettings>("/api/admin/settings", { method: "PATCH", body: patch });
+  const res = await apiFetch<SheetSettings>("/api/admin/settings", { method: "PATCH", body: patch });
+  if (res.ok) { swrInvalidate("GET /api/admin/settings"); swrInvalidate("GET /api/dashboard"); swrInvalidate("GET /api/members"); swrInvalidate("GET /api/bills"); }
+  return res;
 }
