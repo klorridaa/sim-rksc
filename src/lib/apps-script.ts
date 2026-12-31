@@ -1,7 +1,6 @@
 // Server-only. Jangan pernah impor modul ini dari komponen "use client".
 import type {
   AppsScriptAction,
-  AppsScriptResponse,
   SheetAudit,
   SheetBill,
   DashboardData,
@@ -13,6 +12,7 @@ import type {
   SheetUserStatus,
 } from "@/lib/sheets-contract";
 import type { Bill, Member, Settings, Summary, Transaction } from "@/lib/app-types";
+import { repository } from "@/lib/repository";
 
 export class ConfigError extends Error {
   readonly status = 503;
@@ -40,6 +40,7 @@ type ActionResult = {
   "bills.create": SheetBill;
   "bills.claim": SheetBill;
   "bills.verify": SheetBill;
+  "bills.generate": { created: number; periode: string };
   "transactions.list": SheetTransaction[];
   "transactions.create": SheetTransaction;
   "transactions.remove": { id: string };
@@ -51,29 +52,160 @@ export async function callAppsScript<A extends AppsScriptAction>(
   action: A,
   payload: Record<string, unknown> = {}
 ): Promise<ActionResult[A]> {
-  const url = process.env.APPS_SCRIPT_URL;
-  const secret = process.env.APPS_SCRIPT_SECRET;
-  if (!url || !secret) {
-    throw new ConfigError("Integrasi belum dikonfigurasi: APPS_SCRIPT_URL dan APPS_SCRIPT_SECRET wajib diset");
-  }
-
-  let res: Response;
+  // Server-only facade swap: Apps Script → Firestore repository.
+  // Kontrak action + payload tetap sama.
   try {
-    res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ secret, action, payload }),
-      cache: "no-store",
-      signal: AbortSignal.timeout(15_000),
-    });
-  } catch {
-    throw new Error("Gagal menghubungi Google Apps Script");
-  }
+    switch (action) {
+    case "dashboard.get": {
+      const userId = typeof payload.userId === "string" ? payload.userId : undefined;
+      return (await repository.dashboard_get(userId)) as ActionResult[A];
+    }
 
-  if (!res.ok) throw new Error(`Google Apps Script merespons HTTP ${res.status}`);
-  const json = (await res.json()) as AppsScriptResponse<ActionResult[A]>;
-  if (!json.ok) throw new Error(json.error || "Google Apps Script menolak permintaan");
-  return json.data;
+    case "settings.getAdmin": {
+      return (await repository.settings_getAdmin()) as ActionResult[A];
+    }
+
+    case "settings.getPublic": {
+      return (await repository.settings_getPublic()) as ActionResult[A];
+    }
+
+    case "settings.update": {
+      const patch = payload as Record<string, unknown>;
+      const actor_id = typeof payload.actor_id === "string" ? payload.actor_id : "admin";
+      const rest = Object.fromEntries(Object.entries(patch).filter(([k]) => k !== "actor_id")) as Partial<SheetSettings>;
+      return (await repository.settings_update(rest, actor_id)) as ActionResult[A];
+    }
+
+    case "users.getByNim": {
+      const nim = typeof payload.nim === "string" ? payload.nim : "";
+      return (await repository.users_getByNim(nim)) as ActionResult[A];
+    }
+
+    case "users.getByEmail": {
+      const email = typeof payload.email === "string" ? payload.email : "";
+      return (await repository.users_getByEmail(email)) as ActionResult[A];
+    }
+
+    case "users.getById": {
+      const id = typeof payload.id === "string" ? payload.id : "";
+      return (await repository.users_getById(id)) as ActionResult[A];
+    }
+
+    case "users.list": {
+      return (await repository.users_list()) as ActionResult[A];
+    }
+
+    case "users.create": {
+      const p = payload as {
+        nama: string;
+        email: string;
+        password_hash: string;
+        salt: string;
+        role?: "admin" | "anggota";
+        nim?: string;
+      };
+      return (await repository.users_create(p)) as ActionResult[A];
+    }
+
+    case "users.setStatus": {
+      const id = typeof payload.id === "string" ? payload.id : "";
+      const status = (payload as Record<string, unknown>).status as SheetUser["status"];
+      const actor_id = typeof payload.actor_id === "string" ? payload.actor_id : "admin";
+      return (await repository.users_setStatus(id, status, actor_id)) as ActionResult[A];
+    }
+
+    case "users.setNominal": {
+      const id = typeof payload.id === "string" ? payload.id : "";
+      const nominal_override =
+        typeof (payload as Record<string, unknown>).nominal_override === "number"
+          ? ((payload as Record<string, unknown>).nominal_override as number)
+          : null;
+      const actor_id = typeof payload.actor_id === "string" ? payload.actor_id : "admin";
+      return (await repository.users_setNominal(id, nominal_override, actor_id)) as ActionResult[A];
+    }
+
+    case "bills.getByUser": {
+      const userId = typeof payload.userId === "string" ? payload.userId : "";
+      return (await repository.bills_getByUser(userId)) as ActionResult[A];
+    }
+
+    case "bills.getActive": {
+      const userId = typeof payload.userId === "string" ? payload.userId : "";
+      return (await repository.bills_getActive(userId)) as ActionResult[A];
+    }
+
+    case "bills.list": {
+      return (await repository.bills_list()) as ActionResult[A];
+    }
+
+    case "bills.create": {
+      const p = payload as { userId: string; periode: string; nominal?: number; actor_id?: string };
+      return (await repository.bills_create(p)) as ActionResult[A];
+    }
+
+    case "bills.claim": {
+      const billId = typeof payload.billId === "string" ? payload.billId : "";
+      const kode_konfirmasi = typeof payload.kode_konfirmasi === "string" ? payload.kode_konfirmasi : "";
+      const actor_id = typeof payload.actor_id === "string" ? payload.actor_id : "admin";
+      const waktu_klaim = typeof payload.waktu_klaim === "string" ? payload.waktu_klaim : new Date().toISOString();
+      return (await repository.bills_claim(billId, kode_konfirmasi, actor_id, waktu_klaim)) as ActionResult[A];
+    }
+
+    case "bills.verify": {
+      const billId = typeof payload.billId === "string" ? payload.billId : "";
+      const action2 = (payload as Record<string, unknown>).action as "approve" | "reject";
+      const actor_id = typeof payload.actor_id === "string" ? payload.actor_id : "admin";
+      return (await repository.bills_verify(billId, action2, actor_id)) as ActionResult[A];
+    }
+
+    case "bills.generate": {
+      const p = payload as { periode: string; actor_id: string };
+      return (await repository.bills_generate(p)) as ActionResult[A];
+    }
+
+    case "transactions.list": {
+      const params = payload as { tipe?: string; q?: string };
+      return (await repository.transactions_list(params)) as ActionResult[A];
+    }
+
+    case "transactions.create": {
+      const p = payload as {
+        tipe: "masuk" | "keluar";
+        kategori: string;
+        nominal: number;
+        tanggal_iso: string;
+        keterangan: string;
+        actor_id: string;
+      };
+      return (await repository.transactions_create(p)) as ActionResult[A];
+    }
+
+    case "transactions.remove": {
+      const id = typeof payload.id === "string" ? payload.id : "";
+      const actor_id = typeof payload.actor_id === "string" ? payload.actor_id : "admin";
+      return (await repository.transactions_remove(id, actor_id)) as ActionResult[A];
+    }
+
+    case "audit.list": {
+      return (await repository.audit_list()) as ActionResult[A];
+    }
+
+    case "summary.get": {
+      return (await repository.summary_get()) as ActionResult[A];
+    }
+
+      default: {
+        // Type exhaustiveness fallback
+        throw new Error(`Action tidak dikenal: ${action}`);
+      }
+    }
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "";
+    if (msg.includes("FIREBASE_PROJECT_ID") && msg.includes("FIREBASE_PRIVATE_KEY")) {
+      throw new ConfigError(msg);
+    }
+    throw e;
+  }
 }
 
 export function toMember(row: SheetUser): Member {
@@ -199,6 +331,8 @@ export const sheets = {
     }),
   verifyBill: (billId: string, action: "approve" | "reject", actorId: string) =>
     callAppsScript("bills.verify", { billId, action, actor_id: actorId }),
+  generateBills: (periode: string, actorId: string) =>
+    callAppsScript("bills.generate", { periode, actor_id: actorId }),
 
   listTransactions: (params: { tipe?: string; q?: string }) => callAppsScript("transactions.list", params),
   createTransaction: (p: {
