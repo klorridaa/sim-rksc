@@ -74,7 +74,7 @@ export type SheetSummary = {
 };
 
 export type DashboardData =
-  | { summary: SheetSummary; bills: SheetBill[]; settingsPublic: SheetPublicSettings }
+  | { summary: SheetSummary; bills: SheetBill[]; settingsPublic: SheetPublicSettings; recentTransactions: SheetTransaction[] }
   | { summary: SheetSummary; recentTransactions: SheetTransaction[]; pendingBillsCount: number };
 
 export type AppsScriptAction =

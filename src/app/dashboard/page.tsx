@@ -2,17 +2,40 @@
 
 import * as React from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 
 import { AuthGate } from "@/components/app/AuthGate";
+import { KasOverviewCards } from "@/components/app/KasOverviewCards";
 import { MemberPaymentPanel } from "@/components/app/MemberPaymentPanel";
 import { LoadingSkeleton } from "@/components/app/LoadingSkeleton";
 import { StatusBadge } from "@/components/app/StatusBadge";
 
 import { apiGetDashboard, apiGetMe } from "@/lib/api-client";
-import type { Bill, Settings } from "@/lib/app-types";
+import type { Bill, Settings, Transaction } from "@/lib/app-types";
 import { formatRupiah } from "@/lib/format";
 import { computeWeeklyRecap } from "@/lib/weekly-bills";
 import { formatPeriodeShortLabel, getPeriodeKodeIni, listMingguKodeTerakhir, normalizePeriodeCode, parsePeriode } from "@/lib/period";
+
+const CashflowChart = dynamic(() => import("@/components/app/CashflowChart").then((m) => m.CashflowChart), {
+  ssr: false,
+  loading: () => (
+    <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 md:p-5">
+      <div className="h-5 w-40 animate-pulse rounded bg-[#E8E8EC]" />
+      <div className="mt-4 h-[260px] animate-pulse rounded-[8px] bg-[#F3F3F5]" />
+    </div>
+  ),
+});
+
+type DateRange = { from: string; to: string };
+const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
+
+function parseIsoDateToMs(dateStr: string, endOfDay: boolean) {
+  if (!dateStr) return null;
+  const [y, m, d] = dateStr.split("-").map((x) => Number(x));
+  if (!y || !m || !d) return null;
+  const startOfDayWibUtcMs = Date.UTC(y, m - 1, d, 0, 0, 0, 0) - WIB_OFFSET_MS;
+  return endOfDay ? startOfDayWibUtcMs + 24 * 60 * 60 * 1000 - 1 : startOfDayWibUtcMs;
+}
 
 export default function DashboardPage() {
   return (
@@ -28,6 +51,8 @@ function DashboardInner() {
 
   const [bills, setBills] = React.useState<Bill[]>([]);
   const [settings, setSettings] = React.useState<Settings | null>(null);
+  const [transactions, setTransactions] = React.useState<Transaction[]>([]);
+  const [range, setRange] = React.useState<DateRange>({ from: "", to: "" });
 
   React.useEffect(() => {
     let mounted = true;
@@ -48,6 +73,7 @@ function DashboardInner() {
         if ("bills" in dash.data) {
           setBills(dash.data.bills);
           setSettings(dash.data.settings);
+          setTransactions(dash.data.recentTransactions ?? []);
         }
       } finally {
         if (mounted) setLoading(false);
@@ -59,6 +85,28 @@ function DashboardInner() {
       mounted = false;
     };
   }, []);
+
+  const filtered = React.useMemo(() => {
+    const fromMs = parseIsoDateToMs(range.from, false);
+    const toMs = parseIsoDateToMs(range.to, true);
+    return transactions.filter((t) => {
+      const ms = t.tanggalISO ? new Date(t.tanggalISO).getTime() : NaN;
+      if (!Number.isFinite(ms)) return true;
+      if (fromMs !== null && ms < fromMs) return false;
+      if (toMs !== null && ms > toMs) return false;
+      return true;
+    });
+  }, [range.from, range.to, transactions]);
+
+  const filteredKpi = React.useMemo(() => {
+    let totalMasuk = 0;
+    let totalKeluar = 0;
+    for (const t of filtered) {
+      if (t.tipe === "masuk") totalMasuk += t.nominal;
+      if (t.tipe === "keluar") totalKeluar += t.nominal;
+    }
+    return { saldo: totalMasuk - totalKeluar, totalMasuk, totalKeluar };
+  }, [filtered]);
 
   const alreadyPaid = bills.filter((b) => b.status === "lunas").reduce((acc, b) => acc + b.nominal, 0);
 
@@ -145,6 +193,26 @@ function DashboardInner() {
           </Link>
         </div>
       </div>
+
+      <section className="space-y-4">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6B6B6B]">Transparansi</p>
+          <h2 className="mt-2 text-lg font-bold tracking-[-0.02em] text-[#0F1432]" style={{ fontFamily: "var(--font-display)" }}>Ringkasan Kas Kelas</h2>
+          <p className="mt-1 text-sm text-[#6B6B6B]">Saldo dan arus kas kelas (agregat, tanpa data pribadi anggota lain).</p>
+        </div>
+
+        <KasOverviewCards
+          saldo={filteredKpi.saldo}
+          totalMasuk={filteredKpi.totalMasuk}
+          totalKeluar={filteredKpi.totalKeluar}
+        />
+
+        <CashflowChart
+          transactions={filtered}
+          range={range}
+          onRangeChange={(next) => setRange(next)}
+        />
+      </section>
     </div>
   );
 }

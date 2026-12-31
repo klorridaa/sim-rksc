@@ -63,7 +63,7 @@ export type QrisResponse = {
 export type ClaimResponse = { bill: Bill; kodeKonfirmasi: string; waLink: string };
 
 export type DashboardResponse =
-  | { summary: Summary; bills: Bill[]; settings: Settings }
+  | { summary: Summary; bills: Bill[]; settings: Settings; recentTransactions: Transaction[] }
   | { summary: Summary; recentTransactions: Transaction[]; pendingBillsCount: number };
 
 export function apiGetMe(): Promise<ApiResult<MeResponse>> {

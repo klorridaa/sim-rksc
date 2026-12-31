@@ -647,15 +647,17 @@ export const repository = {
     await this.ensureCurrentPeriodBills("system");
 
     if (userId) {
-      const [settingsPublic, summary, billsSnap] = await Promise.all([
+      const [settingsPublic, summary, billsSnap, txSnap] = await Promise.all([
         this.settings_getPublic(),
         this.summary_get(),
         getDb().collection(COL.bills).where("user_id", "==", String(userId)).get(),
+        getDb().collection(COL.transactions).orderBy("tanggal_iso", "desc").limit(50).get(),
       ]);
       return {
         summary,
         bills: billsSnap.docs.map(mapBillDoc),
         settingsPublic,
+        recentTransactions: txSnap.docs.map(mapTxDoc),
       };
     }
 

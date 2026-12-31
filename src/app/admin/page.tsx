@@ -4,15 +4,15 @@ import * as React from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
-import { ArrowDownLeft, ArrowUpRight, Inbox, Plus, Wallet } from "lucide-react";
+import { Inbox, Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import { AuthGate } from "@/components/app/AuthGate";
-import { KpiCard } from "@/components/app/Admin/KpiCard";
+import { KasOverviewCards } from "@/components/app/KasOverviewCards";
 import { EmptyState } from "@/components/app/EmptyState";
 import { exportAdminTransactionsCsv, exportAdminTransactionsExcel, exportAdminTransactionsPdf } from "@/lib/adminExports";
 
-const CashflowChart = dynamic(() => import("@/components/CashflowChart").then((m) => m.CashflowChart), {
+const CashflowChart = dynamic(() => import("@/components/app/CashflowChart").then((m) => m.CashflowChart), {
   ssr: false,
   loading: () => (
     <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 md:p-5">
@@ -178,34 +178,11 @@ function AdminOverviewInner() {
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
-        <div className="md:col-span-2 md:row-span-2">
-          <KpiCard
-            label="Saldo Berjalan"
-            value={formatRupiah(filteredKpi.saldo)}
-            tone="orange"
-            hero
-            icon={<Wallet className="size-4" aria-hidden="true" />}
-            right={
-              <span className="inline-flex items-center rounded-full bg-[#FFAA01]/12 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8A5200]">
-                Fokus utama
-              </span>
-            }
-          />
-        </div>
-        <KpiCard
-          label="Total Masuk"
-          value={formatRupiah(filteredKpi.totalMasuk)}
-          tone="green"
-          icon={<ArrowUpRight className="size-4" aria-hidden="true" />}
-        />
-        <KpiCard
-          label="Total Keluar"
-          value={formatRupiah(filteredKpi.totalKeluar)}
-          tone="red"
-          icon={<ArrowDownLeft className="size-4" aria-hidden="true" />}
-        />
-      </div>
+      <KasOverviewCards
+        saldo={filteredKpi.saldo}
+        totalMasuk={filteredKpi.totalMasuk}
+        totalKeluar={filteredKpi.totalKeluar}
+      />
 
       <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 md:p-5">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">

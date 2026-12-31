@@ -271,7 +271,7 @@ export function toSummary(s: SheetSummary): Summary {
 }
 
 export type DashboardResult =
-  | { summary: Summary; bills: Bill[]; settings: Settings }
+  | { summary: Summary; bills: Bill[]; settings: Settings; recentTransactions: Transaction[] }
   | { summary: Summary; recentTransactions: Transaction[]; pendingBillsCount: number };
 
 export function toDashboard(data: DashboardData): DashboardResult {
@@ -280,6 +280,7 @@ export function toDashboard(data: DashboardData): DashboardResult {
       summary: toSummary(data.summary),
       bills: data.bills.map(toBill).sort((a, b) => b.periode.label.localeCompare(a.periode.label)),
       settings: toSettings(data.settingsPublic),
+      recentTransactions: (data.recentTransactions ?? []).map(toTransaction),
     };
   }
   return {
