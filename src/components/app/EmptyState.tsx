@@ -10,11 +10,11 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-[140px] flex-col items-center justify-center rounded-xl border border-dashed border-[#E8E8F0] bg-[#F6F6FB]/60 px-5 py-6 text-center">
-      <div className="mx-auto max-w-sm">
+    <div className="flex flex-col items-center justify-center gap-3 rounded-[6px] border border-[1px] border-slate-200/60 bg-white p-4">
+      <div>
         <h3 className="text-sm font-bold text-[#0F1432]">{title}</h3>
-        {description ? <p className="mt-1.5 text-xs font-semibold text-[#6B6B7F]">{description}</p> : null}
-        {action ? <div className="mt-4">{action}</div> : null}
+        {description ? <p className="text-xs text-[#6B6B6B]">{description}</p> : null}
+        {action ? <div className="mt-3">{action}</div> : null}
       </div>
     </div>
   );
