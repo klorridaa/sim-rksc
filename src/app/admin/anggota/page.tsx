@@ -134,7 +134,7 @@ function AdminAnggotaInner() {
                 <thead>
                   <tr className="text-left cipher-th">
                     <th className="min-w-[220px]">Nama</th>
-                    <th className="min-w-[140px]">NIM</th>
+                    <th className="min-w-[200px]">Email</th>
                     <th className="min-w-[160px]">Nominal override</th>
                     <th className="min-w-[180px]">Status</th>
                     <th className="min-w-[220px]">Aksi</th>
@@ -144,7 +144,7 @@ function AdminAnggotaInner() {
                   {list.map((u) => (
                     <tr key={u.id} className="border-t">
                       <td className="py-3 text-sm font-semibold text-[#0F1432]">{u.namaLengkap}</td>
-                      <td className="py-3 text-sm font-semibold text-[#6B6B7F]">{u.nim}</td>
+                      <td className="py-3 text-sm font-semibold text-[#6B6B7F]">{u.email}</td>
                       <td className="py-3">
                         <div className="flex items-center gap-2">
                           <Input
@@ -200,7 +200,7 @@ function AdminAnggotaInner() {
                 <thead>
                   <tr className="text-left cipher-th">
                     <th className="min-w-[220px]">Nama</th>
-                    <th className="min-w-[140px]">NIM</th>
+                    <th className="min-w-[200px]">Email</th>
                     <th className="min-w-[160px]">Nominal override</th>
                     <th className="min-w-[180px]">Status</th>
                     <th className="min-w-[220px]">Aksi</th>
@@ -210,7 +210,7 @@ function AdminAnggotaInner() {
                   {list.map((u) => (
                     <tr key={u.id} className="border-t">
                       <td className="py-3 text-sm font-semibold text-[#0F1432]">{u.namaLengkap}</td>
-                      <td className="py-3 text-sm font-semibold text-[#6B6B7F]">{u.nim}</td>
+                      <td className="py-3 text-sm font-semibold text-[#6B6B7F]">{u.email}</td>
                       <td className="py-3">
                         <Input
                           type="number"

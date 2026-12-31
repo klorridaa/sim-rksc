@@ -9,7 +9,7 @@ export async function GET() {
     return {
       id: session.sub,
       role: session.role,
-      nim: session.nim ?? row?.nim ?? "",
+      email: session.email ?? row?.email ?? "",
       namaLengkap: row?.nama ?? "",
       nomorWa: row?.nomor_wa ?? "",
       member: session.role === "member" && row ? toMember(row) : null,

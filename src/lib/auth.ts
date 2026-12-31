@@ -6,7 +6,7 @@ export type SessionRole = "member" | "admin";
 export type Session = {
   sub: string;
   role: SessionRole;
-  nim?: string;
+  email?: string;
   iat: number;
   exp: number;
 };
@@ -73,12 +73,12 @@ async function hmacKey(): Promise<CryptoKey> {
   ]);
 }
 
-export async function hashPin(pin: string, saltHex?: string): Promise<{ hash: string; salt: string }> {
+export async function hashPassword(password: string, saltHex?: string): Promise<{ hash: string; salt: string }> {
   const saltBytes: Uint8Array<ArrayBuffer> = saltHex
     ? fromHex(saltHex)
     : crypto.getRandomValues(new Uint8Array(16));
-  if (saltBytes.length !== 16) throw new Error("Salt PIN tidak valid");
-  const key = await crypto.subtle.importKey("raw", encoder.encode(pin), "PBKDF2", false, ["deriveBits"]);
+  if (saltBytes.length !== 16) throw new Error("Salt tidak valid");
+  const key = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]);
   const bits = await crypto.subtle.deriveBits(
     { name: "PBKDF2", salt: saltBytes, iterations: PBKDF2_ITERATIONS, hash: "SHA-256" },
     key,
@@ -87,13 +87,13 @@ export async function hashPin(pin: string, saltHex?: string): Promise<{ hash: st
   return { hash: toHex(bits), salt: toHex(saltBytes.buffer) };
 }
 
-export async function verifyPin(pin: string, hash: string, salt: string): Promise<boolean> {
-  const candidate = await hashPin(pin, salt);
+export async function verifyPassword(password: string, hash: string, salt: string): Promise<boolean> {
+  const candidate = await hashPassword(password, salt);
   return timingSafeEqualBytes(fromHex(candidate.hash), fromHex(hash));
 }
 
 export async function createSessionToken(
-  data: { sub: string; role: SessionRole; nim?: string },
+  data: { sub: string; role: SessionRole; email?: string },
   ttlSeconds = DEFAULT_TTL_SECONDS
 ): Promise<string> {
   const now = Math.floor(Date.now() / 1000);

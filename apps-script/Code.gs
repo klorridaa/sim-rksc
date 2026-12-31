@@ -6,7 +6,7 @@
  */
 
 var HEADERS = {
-  Users: ["id", "nim", "nama", "pin_hash", "salt", "role", "status", "nomor_wa", "nominal_override", "created_at"],
+  Users: ["id", "nim", "nama", "pin_hash", "salt", "role", "status", "nomor_wa", "nominal_override", "created_at", "email", "password_hash"],
   Bills: ["id", "user_id", "periode", "nominal", "status", "kode_konfirmasi", "waktu_klaim", "created_at"],
   Transactions: ["id", "tipe", "kategori", "nominal", "tanggal_iso", "keterangan", "created_at"],
   Settings: ["key", "value"],
@@ -59,7 +59,21 @@ function getSheet_(name) {
     sheet = ss.insertSheet(name);
     sheet.appendRow(HEADERS[name]);
     sheet.setFrozenRows(1);
+    return sheet;
   }
+
+  // Pastikan kolom header sesuai HEADERS[name] tanpa mengubah urutan kolom lama.
+  var needed = HEADERS[name].length;
+  var lastCol = sheet.getLastColumn();
+  if (!lastCol || lastCol < needed) {
+    sheet.insertColumnsAfter(lastCol || 1, needed - (lastCol || 1));
+  }
+
+  // Header baris 1: isi ulang sesuai urutan HEADERS.
+  // Catatan: ini hanya aman kalau kolom lama persis prefix HEADERS.
+  var headerRange = sheet.getRange(1, 1, 1, needed);
+  headerRange.setValues([HEADERS[name]]);
+
   return sheet;
 }
 
@@ -190,15 +204,23 @@ function requireOne_(list, message) {
 function dispatch_(action, p) {
   switch (action) {
     case "users.create": {
-      if (!p.nim || !p.nama || !p.pin_hash || !p.salt) throw new Error("NIM, nama, pin_hash, salt wajib diisi");
-      if (readRows_("Users").some(function (u) { return String(u.nim) === String(p.nim); })) {
+      var email = String(p.email || "").trim().toLowerCase();
+      if (!p.nama || !email || !p.password_hash || !p.salt) {
+        throw new Error("nama, email, password_hash, salt wajib diisi");
+      }
+      if (readRows_("Users").some(function (u) { return String(u.email).trim().toLowerCase() === email; })) {
+        throw new Error("Email sudah terdaftar");
+      }
+      if (p.nim && readRows_("Users").some(function (u) { return String(u.nim) === String(p.nim); })) {
         throw new Error("NIM sudah terdaftar");
       }
       var user = {
         id: uid_("u"),
-        nim: String(p.nim),
+        nim: String(p.nim || ""),
         nama: String(p.nama),
-        pin_hash: String(p.pin_hash),
+        email: email,
+        pin_hash: String(p.pin_hash || ""),
+        password_hash: String(p.password_hash),
         salt: String(p.salt),
         role: p.role === "admin" ? "admin" : "anggota",
         status: "pending",
@@ -207,11 +229,15 @@ function dispatch_(action, p) {
         created_at: nowIso_()
       };
       appendRow_("Users", user);
-      audit_(user.id, "users.create", user.id, "Register " + user.nim);
+      audit_(user.id, "users.create", user.id, "Register " + user.email);
       return user;
     }
     case "users.getByNim":
       return readRows_("Users").filter(function (u) { return String(u.nim) === String(p.nim); })[0] || null;
+    case "users.getByEmail": {
+      var q = String(p.email || "").trim().toLowerCase();
+      return readRows_("Users").filter(function (u) { return String(u.email).trim().toLowerCase() === q; })[0] || null;
+    }
     case "users.getById":
       return readRows_("Users").filter(function (u) { return String(u.id) === String(p.id); })[0] || null;
     case "users.list":

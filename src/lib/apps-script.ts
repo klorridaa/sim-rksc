@@ -24,6 +24,7 @@ export class ConfigError extends Error {
 type ActionResult = {
   "users.create": SheetUser;
   "users.getByNim": SheetUser | null;
+  "users.getByEmail": SheetUser | null;
   "users.getById": SheetUser | null;
   "users.list": SheetUser[];
   "users.setStatus": SheetUser;
@@ -77,7 +78,7 @@ export function toMember(row: SheetUser): Member {
   return {
     id: String(row.id),
     role: "member",
-    nim: String(row.nim),
+    email: String(row.email),
     namaLengkap: String(row.nama),
     statusAdmin: row.status === "aktif" ? "active" : row.status === "ditolak" ? "rejected" : "pending",
     nomorWa: row.nomor_wa ? String(row.nomor_wa) : undefined,
@@ -146,10 +147,17 @@ export const sheets = {
     callAppsScript("settings.update", { ...patch, actor_id: actorId }),
 
   getUserByNim: (nim: string) => callAppsScript("users.getByNim", { nim }),
+  getUserByEmail: (email: string) => callAppsScript("users.getByEmail", { email }),
   getUserById: (id: string) => callAppsScript("users.getById", { id }),
   listUsers: () => callAppsScript("users.list"),
-  createUser: (p: { nim: string; nama: string; pin_hash: string; salt: string; role?: "anggota" | "admin" }) =>
-    callAppsScript("users.create", p),
+  createUser: (p: {
+    nim?: string;
+    nama: string;
+    email: string;
+    password_hash: string;
+    salt: string;
+    role?: "anggota" | "admin";
+  }) => callAppsScript("users.create", p),
   setUserStatus: (id: string, status: SheetUserStatus, actorId: string) =>
     callAppsScript("users.setStatus", { id, status, actor_id: actorId }),
   setUserNominal: (id: string, nominalOverride: number | null, actorId: string) =>

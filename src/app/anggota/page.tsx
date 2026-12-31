@@ -17,7 +17,7 @@ export default function AnggotaPage() {
 
 function AnggotaInner() {
   const [loading, setLoading] = React.useState(true);
-  const [members, setMembers] = React.useState<Array<{ id: string; namaLengkap: string; nim: string; statusBayar: string }>>([]);
+  const [members, setMembers] = React.useState<Array<{ id: string; namaLengkap: string; email: string; statusBayar: string }>>([]);
 
   React.useEffect(() => {
     let mounted = true;
@@ -47,7 +47,7 @@ function AnggotaInner() {
             <thead>
               <tr className="text-left cipher-th">
                 <th className="py-3 pr-4">Nama</th>
-                <th className="py-3 pr-4">NIM</th>
+                <th className="py-3 pr-4">Email</th>
                 <th className="py-3 pr-4">Status</th>
               </tr>
             </thead>
@@ -56,7 +56,7 @@ function AnggotaInner() {
                 <tr key={m.id} className="border-t">
                   <td className="py-3 pr-4 text-sm font-semibold text-[#0F1432]">{m.namaLengkap}</td>
                   <td className="py-3 pr-4 text-sm font-semibold text-[#6B6B7F]">
-                    <span className="cipher-num">{m.nim}</span>
+                    <span>{m.email}</span>
                   </td>
                   <td className="py-3 pr-4">
                     <StatusBadge status={m.statusBayar as "belum_bayar" | "menunggu_verifikasi" | "lunas" | "ditolak"} />

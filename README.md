@@ -21,10 +21,11 @@
 
 ## Fitur Utama
 
-### Autentikasi Custom (NIM + PIN)
-- Self-register: status awal `pending`.
-- Login: PIN di-hash dengan Web Crypto PBKDF2, lalu session cookie `HttpOnly` signed (HMAC-SHA256).
+### Autentikasi Custom (Email + Password)
+- Self-register: status awal `pending`, email lowercase+trim, password minimal 8 karakter + konfirmasi.
+- Login: password di-hash dengan Web Crypto PBKDF2 (210.000 iterasi, salt 16 byte), lalu session cookie `HttpOnly` signed (HMAC-SHA256).
 - Role: `member` dan `admin`.
+- Migrasi non-destructif: sheet `Users` mempertahankan kolom lama `nim`/`pin_hash` bersama `email`/`password_hash`/`salt`.
 
 ### QRIS Statis → Dinamis
 - QRIS dinamis dibuat server-side.

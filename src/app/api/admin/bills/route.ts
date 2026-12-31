@@ -14,7 +14,7 @@ export async function GET() {
       const u = usersById.get(String(b.user_id));
       if (u) {
         bill.namaLengkap = String(u.nama);
-        bill.nim = String(u.nim);
+        bill.email = String(u.email);
       }
       return bill;
     });

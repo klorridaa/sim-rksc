@@ -8,7 +8,7 @@ import { toast } from "sonner";
 
 import { CipherLogoBlock } from "@/components/app/CipherLogoBlock";
 import { LabeledInput } from "@/components/app/forms/LabeledInput";
-import { PinInput } from "@/components/app/forms/PinInput";
+import { PasswordInput } from "@/components/app/forms/PasswordInput";
 
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/app/StatusBadge";
@@ -16,10 +16,10 @@ import { StatusBadge } from "@/components/app/StatusBadge";
 export default function RegisterPage() {
   const router = useRouter();
 
-  const [nim, setNim] = React.useState("");
   const [namaLengkap, setNamaLengkap] = React.useState("");
-  const [pin, setPin] = React.useState("");
-  const [konfirmasiPin, setKonfirmasiPin] = React.useState("");
+  const [email, setEmail] = React.useState("");
+  const [password, setPassword] = React.useState("");
+  const [confirmPassword, setConfirmPassword] = React.useState("");
 
   const [busy, setBusy] = React.useState(false);
   const [globalError, setGlobalError] = React.useState<string | null>(null);
@@ -27,12 +27,11 @@ export default function RegisterPage() {
   const [submitted, setSubmitted] = React.useState(false);
 
   function validate() {
-    if (!nim.trim()) return "NIM wajib diisi";
-    if (!/^\d{9,}$/.test(nim.trim())) return "NIM harus angka (min 9 digit)";
     if (!namaLengkap.trim()) return "Nama wajib diisi";
-    if (!pin.trim()) return "PIN wajib diisi";
-    if (!/^\d{4,6}$/.test(pin.trim())) return "PIN minimal 4 digit";
-    if (pin.trim() !== konfirmasiPin.trim()) return "Konfirmasi PIN tidak sama";
+    if (!email.trim()) return "Email wajib diisi";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return "Format email tidak valid";
+    if (password.length < 8) return "Password minimal 8 karakter";
+    if (password !== confirmPassword) return "Konfirmasi password tidak sama";
     return null;
   }
 
@@ -48,7 +47,12 @@ export default function RegisterPage() {
 
     try {
       setBusy(true);
-      const res = await apiRegisterMember({ nim: nim.trim(), namaLengkap: namaLengkap.trim(), pin: pin.trim() });
+      const res = await apiRegisterMember({
+        namaLengkap: namaLengkap.trim(),
+        email: email.trim(),
+        password,
+        confirmPassword,
+      });
       if (!res.ok) {
         setGlobalError(res.error);
         toast.error(res.error);
@@ -119,23 +123,36 @@ export default function RegisterPage() {
 
       <form className="mt-6 space-y-4" onSubmit={onSubmit}>
         <LabeledInput
-          id="nim"
-          label="NIM"
-          value={nim}
-          onChange={(e) => setNim(e.target.value)}
-          error={null}
-        />
-
-        <LabeledInput
           id="nama"
           label="Nama Lengkap"
           value={namaLengkap}
           onChange={(e) => setNamaLengkap(e.target.value)}
-          error={null}
+          autoComplete="name"
         />
 
-        <PinInput id="pin" value={pin} onChange={(v) => setPin(v)} error={null} />
-        <PinInput id="konfirmasi-pin" value={konfirmasiPin} onChange={(v) => setKonfirmasiPin(v)} error={null} />
+        <LabeledInput
+          id="email"
+          label="Email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          autoComplete="email"
+        />
+
+        <PasswordInput
+          id="password"
+          label="Password (min 8 karakter)"
+          value={password}
+          onChange={setPassword}
+          autoComplete="new-password"
+        />
+        <PasswordInput
+          id="confirm-password"
+          label="Konfirmasi Password"
+          value={confirmPassword}
+          onChange={setConfirmPassword}
+          autoComplete="new-password"
+        />
 
         {globalError ? (
           <div className="rounded-xl border border-[#FF0020]/30 bg-[#FF0020]/10 p-3 text-xs font-semibold text-[#FF0020]">

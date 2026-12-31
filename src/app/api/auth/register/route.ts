@@ -1,19 +1,27 @@
 import { sheets, toMember } from "@/lib/apps-script";
 import { runRoute, str } from "@/lib/api-response";
-import { hashPin } from "@/lib/auth";
+import { hashPassword } from "@/lib/auth";
+
+function validateEmail(email: string) {
+  // RFC-ish, not perfect, enough for policy check
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
 
 export async function POST(req: Request) {
   return runRoute(async () => {
     const body = await req.json().catch(() => ({}));
-    const nim = str(body?.nim);
     const nama = str(body?.namaLengkap);
-    const pin = str(body?.pin);
-    if (!/^\d{9,}$/.test(nim)) throw new Error("NIM harus angka (min 9 digit)");
-    if (!nama) throw new Error("Nama wajib diisi");
-    if (!/^\d{4,6}$/.test(pin)) throw new Error("PIN harus 4-6 digit angka");
+    const email = str(body?.email).trim().toLowerCase();
+    const password = str(body?.password);
+    const confirmPassword = str(body?.confirmPassword);
 
-    const { hash, salt } = await hashPin(pin);
-    const created = await sheets.createUser({ nim, nama, pin_hash: hash, salt });
+    if (!nama) throw new Error("Nama wajib diisi");
+    if (!validateEmail(email)) throw new Error("Email tidak valid");
+    if (password.length < 8) throw new Error("Password minimal 8 karakter");
+    if (password !== confirmPassword) throw new Error("Konfirmasi password tidak sama");
+
+    const { hash, salt } = await hashPassword(password);
+    const created = await sheets.createUser({ nama, email, password_hash: hash, salt });
     return toMember(created);
   }, 201);
 }

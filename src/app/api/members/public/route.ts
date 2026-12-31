@@ -22,7 +22,7 @@ export async function GET() {
           : userBills[0];
         return {
           id: String(u.id),
-          nim: String(u.nim),
+          email: String(u.email),
           namaLengkap: String(u.nama),
           statusBayar: (bill?.status ?? "belum_bayar") as BillStatus,
         };

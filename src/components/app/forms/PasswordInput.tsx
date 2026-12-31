@@ -5,16 +5,20 @@ import * as React from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
-export function PinInput({
+export function PasswordInput({
   id,
+  label = "Password",
   value,
   onChange,
   error,
+  autoComplete = "current-password",
 }: {
   id: string;
+  label?: string;
   value: string;
   onChange: (v: string) => void;
   error?: string | null;
+  autoComplete?: string;
 }) {
   const [show, setShow] = React.useState(false);
 
@@ -22,7 +26,7 @@ export function PinInput({
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-3">
         <label htmlFor={id} className="text-xs font-semibold text-[#0F1432]">
-          PIN
+          {label}
         </label>
         <Button
           type="button"
@@ -35,21 +39,15 @@ export function PinInput({
         </Button>
       </div>
 
-      <div className="flex items-center gap-2">
-        <Input
-          id={id}
-          value={value}
-          onChange={(e) => {
-            const next = e.target.value.replace(/\D/g, "");
-            onChange(next);
-          }}
-          inputMode="numeric"
-          placeholder="••••"
-          type={show ? "text" : "password"}
-          className="h-11"
-          autoComplete="off"
-        />
-      </div>
+      <Input
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder="••••••••"
+        type={show ? "text" : "password"}
+        className="h-11"
+        autoComplete={autoComplete}
+      />
       {error ? <div className="text-xs font-semibold text-[#FF0020]">{error}</div> : null}
     </div>
   );

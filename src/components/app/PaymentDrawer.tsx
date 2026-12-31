@@ -13,7 +13,7 @@ type Step = 1 | 2 | 3;
 export function PaymentDrawer({
   nominal,
   memberName,
-  nim,
+  email,
   status,
   waNumber,
   qrisDataUrl,
@@ -21,7 +21,7 @@ export function PaymentDrawer({
 }: {
   nominal: number;
   memberName: string;
-  nim: string;
+  email: string;
   status: "belum_bayar" | "menunggu_verifikasi" | "lunas" | "ditolak";
   waNumber: string;
   qrisDataUrl?: string;
@@ -45,13 +45,13 @@ export function PaymentDrawer({
   const waText = React.useMemo(() => {
     return encodeURIComponent(
       [
-        `Halo Admin, saya ${memberName} (${nim}).`,
+        `Halo Admin, saya ${memberName} (${email}).`,
         `Nominal tagihan: Rp ${nominal.toLocaleString("id-ID")}`,
         `Kode konfirmasi: ${kode.trim().toUpperCase() || "(tersedia di sistem)"}`,
         "Mohon dicek pembayaran saya. (Bukti transfer saya lampirkan manual di chat WhatsApp) ",
       ].join("\n")
     );
-  }, [kode, memberName, nim, nominal]);
+  }, [kode, memberName, email, nominal]);
 
   async function handleSubmitKonfirmasi() {
     setError(null);
@@ -89,7 +89,7 @@ export function PaymentDrawer({
             <div className="mt-2 text-2xl font-black text-[#0F1432] cipher-num">
               Rp {nominal.toLocaleString("id-ID")}
             </div>
-            <div className="mt-1 text-xs text-[#6B6B7F]">Untuk {memberName} ({nim})</div>
+            <div className="mt-1 text-xs text-[#6B6B7F]">Untuk {memberName} ({email})</div>
           </div>
 
           <QrisPreview amount={nominal} dataUrl={qrisDataUrl} />

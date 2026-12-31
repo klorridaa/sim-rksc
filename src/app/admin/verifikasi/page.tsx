@@ -57,9 +57,9 @@ function AdminVerifikasiInner() {
     if (!qq) return base;
     return base.filter((b) => {
       const name = (b.namaLengkap ?? "").toLowerCase();
-      const nim = (b.nim ?? "").toLowerCase();
+      const email = (b.email ?? "").toLowerCase();
       const kode = (b.kodeKonfirmasi ?? "").toLowerCase();
-      return name.includes(qq) || nim.includes(qq) || kode.includes(qq) || b.periode.label.toLowerCase().includes(qq);
+      return name.includes(qq) || email.includes(qq) || kode.includes(qq) || b.periode.label.toLowerCase().includes(qq);
     });
   }, [bills, q]);
 
@@ -108,7 +108,7 @@ function AdminVerifikasiInner() {
 
           <div className="flex w-full flex-col gap-2 md:w-auto md:flex-row md:items-center">
             <div className="w-full md:w-[320px]">
-              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama/NIM/kode/periode" />
+              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama/email/kode/periode" />
             </div>
             <div className="text-xs font-semibold text-[#6B6B7F]">{pending.length} item</div>
           </div>
@@ -125,7 +125,7 @@ function AdminVerifikasiInner() {
             <thead>
               <tr className="text-left cipher-th">
                 <th className="min-w-[220px]">Nama</th>
-                <th className="min-w-[120px]">NIM</th>
+                <th className="min-w-[200px]">Email</th>
                 <th className="min-w-[160px]">Periode</th>
                 <th className="min-w-[150px]">Nominal</th>
                 <th className="min-w-[160px]">Kode Konfirmasi</th>
@@ -137,7 +137,7 @@ function AdminVerifikasiInner() {
               {pending.map((b) => (
                 <tr key={b.id} className="border-t">
                   <td className="py-3 text-sm font-semibold text-[#0F1432]">{b.namaLengkap ?? "-"}</td>
-                  <td className="py-3 text-sm font-semibold text-[#6B6B7F]">{b.nim ?? "-"}</td>
+                  <td className="py-3 text-sm font-semibold text-[#6B6B7F]">{b.email ?? "-"}</td>
                   <td className="py-3 text-sm font-semibold text-[#0F1432]">{b.periode.label}</td>
                   <td className="py-3 text-sm font-semibold text-[#0F1432]">{formatRupiah(b.nominal)}</td>
                   <td className="py-3 text-sm font-semibold">

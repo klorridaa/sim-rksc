@@ -9,8 +9,13 @@ export type SheetUser = {
   id: string;
   nim: string;
   nama: string;
+  email: string;
+  // Legacy PIN auth fields (non-destructive)
   pin_hash: string;
+  // Password auth salt (PBKDF2) — reuse existing salt column
   salt: string;
+  // New password auth field
+  password_hash: string;
   role: SheetRole;
   status: SheetUserStatus;
   nomor_wa: string;
@@ -71,6 +76,7 @@ export type SheetSummary = {
 export type AppsScriptAction =
   | "users.create"
   | "users.getByNim"
+  | "users.getByEmail"
   | "users.getById"
   | "users.list"
   | "users.setStatus"
@@ -99,7 +105,7 @@ export type AppsScriptRequest<A extends AppsScriptAction = AppsScriptAction> = {
 export type AppsScriptResponse<T> = { ok: true; data: T } | { ok: false; error: string };
 
 export const SHEET_HEADERS = {
-  Users: ["id", "nim", "nama", "pin_hash", "salt", "role", "status", "nomor_wa", "nominal_override", "created_at"],
+  Users: ["id", "nim", "nama", "pin_hash", "salt", "role", "status", "nomor_wa", "nominal_override", "created_at", "email", "password_hash"],
   Bills: ["id", "user_id", "periode", "nominal", "status", "kode_konfirmasi", "waktu_klaim", "created_at"],
   Transactions: ["id", "tipe", "kategori", "nominal", "tanggal_iso", "keterangan", "created_at"],
   Settings: ["key", "value"],

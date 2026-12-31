@@ -14,7 +14,7 @@ import type { SheetSettings, SheetUserStatus } from "@/lib/sheets-contract";
 export type MeResponse = {
   id: string;
   role: "member" | "admin";
-  nim: string;
+  email: string;
   namaLengkap: string;
   nomorWa: string;
   member: Member | null;
@@ -34,14 +34,15 @@ export function apiGetMe(): Promise<ApiResult<MeResponse>> {
   return apiFetch<MeResponse>("/api/auth/me");
 }
 
-export function apiLoginMember(nim: string, pin: string): Promise<ApiResult<LoginResponse>> {
-  return apiFetch<LoginResponse>("/api/auth/login", { method: "POST", body: { nim, pin } });
+export function apiLoginMember(email: string, password: string): Promise<ApiResult<LoginResponse>> {
+  return apiFetch<LoginResponse>("/api/auth/login", { method: "POST", body: { email, password } });
 }
 
 export function apiRegisterMember(payload: {
-  nim: string;
   namaLengkap: string;
-  pin: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
 }): Promise<ApiResult<Member>> {
   return apiFetch<Member>("/api/auth/register", { method: "POST", body: payload });
 }

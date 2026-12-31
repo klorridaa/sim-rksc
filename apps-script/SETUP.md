@@ -15,7 +15,7 @@
    - `APPS_SCRIPT_URL` = URL web app Google Apps Script (`.../exec`).
    - `APPS_SCRIPT_SECRET` = Script Property `APPS_SCRIPT_SECRET` di Apps Script.
    - `SESSION_SECRET` = secret HMAC untuk cookie session.
-8. Buat akun admin pertama: panggil `users.create` dengan `role: "admin"`, lalu set `status: "aktif"` lewat `users.setStatus` (PIN di-hash PBKDF2 di sisi Next.js sebelum dikirim).
+8. Buat akun admin pertama saat runtime (jangan simpan email/password admin di repo): panggil `users.create` dengan `role: "admin"`, `email`, `password_hash`, `salt`, lalu set `status: "aktif"` lewat `users.setStatus`. `password_hash` dihitung PBKDF2-SHA256 (210.000 iterasi, salt 16 byte hex) dari password minimal 8 karakter di sisi Next.js sebelum dikirim.
 
 ## Keamanan
 - `APPS_SCRIPT_URL` dan `APPS_SCRIPT_SECRET` hanya di server Next.js (tanpa prefix `NEXT_PUBLIC_`).

@@ -19,7 +19,7 @@ export async function POST(_req: Request, ctx: { params: Promise<{ id: string }>
       sheets.getUserById(session.sub),
     ]);
     const text = [
-      `Halo Admin, saya ${user?.nama ?? session.nim} (${session.nim}).`,
+      `Halo Admin, saya ${user?.nama ?? ""} (${user?.email ?? session.email}).`,
       `Periode: ${own.periode}`,
       `Nominal tagihan: Rp ${Number(own.nominal).toLocaleString("id-ID")}`,
       `Kode konfirmasi: ${kodeKonfirmasi}`,

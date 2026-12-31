@@ -88,7 +88,7 @@ export function MemberPaymentPanel() {
       <PaymentDrawer
         nominal={activeBill?.nominal ?? 0}
         memberName={memberName}
-        nim={me?.nim ?? ""}
+        email={me?.email ?? ""}
         status={status}
         waNumber={waNumber}
         qrisDataUrl={qris?.dataUrl}

@@ -5,7 +5,7 @@ export type BillStatus = "belum_bayar" | "menunggu_verifikasi" | "lunas" | "dito
 export type Member = {
   id: string;
   role: "member";
-  nim: string;
+  email: string;
   namaLengkap: string;
   statusAdmin: AuthStatus;
   nomorWa?: string;
@@ -23,7 +23,7 @@ export type Bill = {
   waktuKlaimISO?: string;
   // admin join fields
   namaLengkap?: string;
-  nim?: string;
+  email?: string;
 };
 
 export type WaNumber = {
@@ -56,7 +56,7 @@ export type Transaction = {
 
 export type PublicMember = {
   id: string;
-  nim: string;
+  email: string;
   namaLengkap: string;
   statusBayar: BillStatus;
 };
