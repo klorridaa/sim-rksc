@@ -141,7 +141,9 @@ function AdminWhatsappInner() {
         <div className="cipher-card p-4 text-sm font-semibold text-[#FF0020]">{error}</div>
       ) : (
         <div className="cipher-card p-4 md:p-5">
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="cipher-title uppercase">Kelola WhatsApp</div>
+          <div className="mt-1 cipher-sub">Maksimal 3 nomor. Pilih 1 sebagai aktif/utama.</div>
+          <div className="grid gap-3 md:grid-cols-3">
             {displayEntries.map((e, idx) => (
               <div key={idx} className="space-y-2 rounded-xl border bg-[#F6F6FB] p-4">
                 <div className="flex items-center justify-between">
