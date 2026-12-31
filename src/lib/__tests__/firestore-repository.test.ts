@@ -9,6 +9,7 @@ const state = vi.hoisted(() => {
     sets: [] as { col: string; id: string; data: Record<string, unknown>; merge?: boolean }[],
     updates: [] as { col: string; id: string; data: Record<string, unknown> }[],
     deletes: [] as { col: string; id: string }[],
+    gets: [] as string[],
     batches: [] as Array<{ ops: Array<{ type: string; ref: unknown; data?: Record<string, unknown> }>; committed: boolean }>,
   };
 });
@@ -32,6 +33,7 @@ function resetState() {
   state.sets = [];
   state.updates = [];
   state.deletes = [];
+  state.gets = [];
   state.batches = [];
 }
 
@@ -67,7 +69,7 @@ function makeQuery(col: string): QueryChain {
     },
     orderBy() { return q; },
     limit() { return q; },
-    async get() { return makeQuerySnap(rows); },
+    async get() { state.gets.push(col); return makeQuerySnap(rows); },
   };
   return q;
 }
@@ -75,7 +77,7 @@ function makeQuery(col: string): QueryChain {
 function makeDocRef(col: string, id: string) {
   return {
     id,
-    async get() { return makeDocSnap(col, id); },
+    async get() { state.gets.push(col); return makeDocSnap(col, id); },
     async set(data: Record<string, unknown>, opts?: { merge?: boolean }) {
       state.sets.push({ col, id, data, merge: opts?.merge });
       const arr = state.collections.get(col) ?? [];
@@ -150,13 +152,16 @@ vi.mock("@/lib/firestore", () => {
   return { getDb: () => db };
 });
 
-import { repository } from "@/lib/repository";
+import { repository, resetEnsureMarker } from "@/lib/repository";
 import { toMember, toBill, toSettings, toSummary, toDashboard } from "@/lib/apps-script";
 import { chunkArray, chunkBatches } from "@/lib/firestore-batch";
+import { clearServerCache } from "@/lib/server-cache";
 import type { SheetBill, SheetSettings, SheetSummary, SheetUser } from "@/lib/sheets-contract";
 
 beforeEach(() => {
   resetState();
+  clearServerCache();
+  resetEnsureMarker();
 });
 
 const summary: SheetSummary = {
@@ -333,5 +338,41 @@ describe("periode aktif otomatis (WIB)", () => {
     // idempotent: panggil lagi tidak bikin dobel
     const again = await repository.ensureCurrentPeriodBills("system");
     expect(again.created).toBe(0);
+  });
+
+  it("getSettings di-cache dalam TTL (settings hanya dibaca sekali)", async () => {
+    await repository.settings_getPublic();
+    const afterFirst = state.gets.filter((c) => c === "settings").length;
+    await repository.settings_getPublic();
+    const afterSecond = state.gets.filter((c) => c === "settings").length;
+    expect(afterFirst).toBe(1);
+    expect(afterSecond).toBe(1);
+  });
+
+  it("settings_update meng-invalidate cache settings", async () => {
+    const before = await repository.settings_getPublic();
+    expect(before.nominal_default).toBe(2000);
+
+    await repository.settings_update({ nominal_default: 5000 }, "admin");
+
+    // Cache harus di-invalidate → getPublic membaca nilai baru (bukan stale 2000).
+    const pub = await repository.settings_getPublic();
+    expect(pub.nominal_default).toBe(5000);
+  });
+
+  it("ensureCurrentPeriodBills fast-path: panggilan ke-2 tidak scan users lagi", async () => {
+    state.collections.set("users", [
+      { id: "u1", data: { id: "u1", role: "anggota", status: "aktif", email: "a@x.com", nama: "A", nominal_override: 0 } },
+    ]);
+    state.collections.set("bills", []);
+
+    const first = await repository.ensureCurrentPeriodBills("system");
+    expect(first.created).toBe(1);
+    const usersGetsAfterFirst = state.gets.filter((c) => c === "users").length;
+
+    const second = await repository.ensureCurrentPeriodBills("system");
+    expect(second.created).toBe(0);
+    const usersGetsAfterSecond = state.gets.filter((c) => c === "users").length;
+    expect(usersGetsAfterSecond).toBe(usersGetsAfterFirst);
   });
 });

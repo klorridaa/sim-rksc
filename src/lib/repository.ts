@@ -13,6 +13,16 @@ import type {
 
 import { v4 as uuidv4 } from "uuid";
 import { chunkArray } from "@/lib/firestore-batch";
+import { cached, invalidateKey } from "@/lib/server-cache";
+
+// Fast-path marker: periode -> timestamp terakhir bills_generate dijalankan.
+// Hindari scan users+bills penuh di setiap request.
+const lastEnsuredPeriod = new Map<string, number>();
+const ENSURE_TTL_MS = 60_000;
+
+export function resetEnsureMarker(): void {
+  lastEnsuredPeriod.clear();
+}
 
 
 const COL = {
@@ -126,13 +136,15 @@ function mapAuditDoc(doc: FirebaseFirestore.QueryDocumentSnapshot): SheetAudit {
 }
 
 async function getSettings(): Promise<SheetSettings> {
-  const ref = getDb().collection(COL.settings).doc("app");
-  const snap = await ref.get();
-  if (!snap.exists) {
-    await ref.set(DEFAULT_SETTINGS);
-    return DEFAULT_SETTINGS;
-  }
-  return mapSettingsDoc(snap);
+  return cached("settings:app", 10_000, async () => {
+    const ref = getDb().collection(COL.settings).doc("app");
+    const snap = await ref.get();
+    if (!snap.exists) {
+      await ref.set(DEFAULT_SETTINGS);
+      return DEFAULT_SETTINGS;
+    }
+    return mapSettingsDoc(snap);
+  });
 }
 
 export function computeSummary(params: {
@@ -234,6 +246,8 @@ export const repository = {
 
   async users_setStatus(id: string, status: SheetUser["status"], actor_id: string): Promise<SheetUser> {
     await getDb().collection(COL.users).doc(id).update({ status, updated_at: nowIso() });
+    // User baru aktif → periode berikutnya perlu di-ensure ulang (buat tagihan).
+    lastEnsuredPeriod.clear();
 
     await getDb().collection(COL.audit).add({
       id: uid("a"),
@@ -567,6 +581,7 @@ export const repository = {
 
   async settings_update(patch: Partial<SheetSettings>, actor_id: string): Promise<SheetSettings> {
     await getDb().collection(COL.settings).doc("app").set(patch, { merge: true });
+    invalidateKey("settings:app");
 
     await getDb().collection(COL.audit).add({
       id: uid("a"),
@@ -598,9 +613,18 @@ export const repository = {
     // Sinkronkan periode_aktif agar selalu mengikuti periode berjalan (WIB).
     if (settings.periode_aktif !== periode) {
       await getDb().collection(COL.settings).doc("app").set({ periode_aktif: periode }, { merge: true });
+      invalidateKey("settings:app");
     }
 
-    return this.bills_generate({ periode, actor_id });
+    // Fast-path: periode ini sudah di-ensure belum lama → skip scan users+bills.
+    const last = lastEnsuredPeriod.get(periode);
+    if (last && Date.now() - last < ENSURE_TTL_MS) {
+      return { created: 0, periode };
+    }
+
+    const res = await this.bills_generate({ periode, actor_id });
+    lastEnsuredPeriod.set(periode, Date.now());
+    return res;
   },
 
   // ---------- SUMMARY & DASHBOARD ----------
