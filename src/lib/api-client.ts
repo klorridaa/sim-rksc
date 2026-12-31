@@ -1,6 +1,5 @@
 import type {
   Bill,
-  BillStatus,
   Member,
   PublicMember,
   Settings,
@@ -59,14 +58,6 @@ export function apiLogout(): Promise<ApiResult<{ loggedOut: boolean }>> {
   return apiFetch<{ loggedOut: boolean }>("/api/auth/logout", { method: "POST" });
 }
 
-export function apiGetSettings(): Promise<ApiResult<Settings>> {
-  return apiFetch<Settings>("/api/settings");
-}
-
-export function apiGetSummary(): Promise<ApiResult<Summary>> {
-  return apiFetch<Summary>("/api/summary");
-}
-
 export function apiGetBillsMe(): Promise<ApiResult<Bill[]>> {
   return apiFetch<Bill[]>("/api/bills/me");
 }
@@ -114,13 +105,6 @@ export function apiAdminGetBills(): Promise<ApiResult<Bill[]>> {
   return apiFetch<Bill[]>("/api/admin/bills");
 }
 
-export function apiAdminGenerateBills(tanggalISO: string, periode?: string): Promise<ApiResult<{ created: number; periode: string }>> {
-  return apiFetch<{ created: number; periode: string }>("/api/admin/bills/generate", {
-    method: "POST",
-    body: { tanggalISO, ...(periode ? { periode } : {}) },
-  });
-}
-
 export function apiAdminVerifyBill(
   billId: string,
   action: "approve" | "reject"
@@ -166,16 +150,4 @@ export function apiAdminUpdateSettings(
   patch: Partial<SheetSettings>
 ): Promise<ApiResult<SheetSettings>> {
   return apiFetch<SheetSettings>("/api/admin/settings", { method: "PATCH", body: patch });
-}
-
-export function apiAdminGetAudit(): Promise<ApiResult<Array<Record<string, string>>>> {
-  return apiFetch<Array<Record<string, string>>>("/api/admin/audit");
-}
-
-export function activeBillOf(bills: Bill[]): Bill | null {
-  return bills[0] ?? null;
-}
-
-export function statusOf(bills: Bill[], fallback: BillStatus = "belum_bayar"): BillStatus {
-  return activeBillOf(bills)?.status ?? fallback;
 }

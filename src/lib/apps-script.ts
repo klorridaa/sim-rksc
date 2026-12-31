@@ -52,7 +52,7 @@ export async function callAppsScript<A extends AppsScriptAction>(
   action: A,
   payload: Record<string, unknown> = {}
 ): Promise<ActionResult[A]> {
-  // Server-only facade swap: Apps Script → Firestore repository.
+  // Server-only facade: action dispatch → Firestore repository.
   // Kontrak action + payload tetap sama.
   try {
     switch (action) {
@@ -301,7 +301,6 @@ export const sheets = {
   updateSettings: (patch: Partial<SheetSettings>, actorId: string) =>
     callAppsScript("settings.update", { ...patch, actor_id: actorId }),
 
-  getUserByNim: (nim: string) => callAppsScript("users.getByNim", { nim }),
   getUserByEmail: (email: string) => callAppsScript("users.getByEmail", { email }),
   getUserById: (id: string) => callAppsScript("users.getById", { id }),
   listUsers: () => callAppsScript("users.list"),
@@ -319,10 +318,7 @@ export const sheets = {
     callAppsScript("users.setNominal", { id, nominal_override: nominalOverride, actor_id: actorId }),
 
   getBillsByUser: (userId: string) => callAppsScript("bills.getByUser", { userId }),
-  getActiveBill: (userId: string) => callAppsScript("bills.getActive", { userId }),
   listBills: () => callAppsScript("bills.list"),
-  createBill: (p: { userId: string; periode: string; nominal?: number; actor_id?: string }) =>
-    callAppsScript("bills.create", p),
   claimBill: (billId: string, kodeKonfirmasi: string, actorId: string) =>
     callAppsScript("bills.claim", {
       billId,

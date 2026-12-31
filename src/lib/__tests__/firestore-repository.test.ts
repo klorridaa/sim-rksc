@@ -304,6 +304,16 @@ describe("periode aktif otomatis (WIB)", () => {
     expect(pub.periode_aktif).toMatch(/^\d{4}\/\d{2}$/);
   });
 
+  it("settings_getAdmin hitung periode_aktif walau field Firestore basi", async () => {
+    state.collections.set("settings", [
+      { id: "app", data: { periode_tagihan: "mingguan", nominal_default: 2000, periode_aktif: "2020-W01", qris_static: "", wa_aktif: "", wa_numbers_json: "[]" } },
+    ]);
+
+    const admin = await repository.settings_getAdmin();
+    expect(admin.periode_aktif).toMatch(/^\d{4}-W\d{2}$/);
+    expect(admin.periode_aktif).not.toBe("2020-W01");
+  });
+
   it("ensureCurrentPeriodBills sinkronkan periode_aktif lalu buat tagihan periode berjalan", async () => {
     state.collections.set("settings", [
       { id: "app", data: { periode_tagihan: "mingguan", nominal_default: 2000, periode_aktif: "", qris_static: "", wa_aktif: "", wa_numbers_json: "[]" } },

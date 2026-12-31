@@ -3,15 +3,6 @@ import { readJson, runRoute, READ_CACHE_CONTROL } from "@/lib/api-response";
 import { requireAdmin } from "@/lib/auth";
 import type { SheetSettings } from "@/lib/sheets-contract";
 
-const EDITABLE_KEYS: Array<keyof SheetSettings> = [
-  "periode_tagihan",
-  "nominal_default",
-  "qris_static",
-  "wa_aktif",
-  "periode_aktif",
-  "wa_numbers_json",
-];
-
 export async function GET() {
   return runRoute(async () => {
     await requireAdmin();
@@ -19,16 +10,41 @@ export async function GET() {
   }, 200, READ_CACHE_CONTROL);
 }
 
+function validatePatch(body: Record<string, unknown>): Partial<SheetSettings> {
+  const patch: Partial<SheetSettings> = {};
+
+  if (body.periode_tagihan !== undefined) {
+    const v = String(body.periode_tagihan);
+    if (v !== "mingguan" && v !== "bulanan") throw new Error("periode_tagihan tidak valid");
+    patch.periode_tagihan = v;
+  }
+  if (body.nominal_default !== undefined) {
+    const n = Number(body.nominal_default);
+    if (!Number.isFinite(n) || n < 0) throw new Error("nominal_default tidak valid");
+    patch.nominal_default = n;
+  }
+  if (body.qris_static !== undefined) patch.qris_static = String(body.qris_static);
+  if (body.wa_aktif !== undefined) patch.wa_aktif = String(body.wa_aktif);
+  if (body.periode_aktif !== undefined) patch.periode_aktif = String(body.periode_aktif);
+  if (body.wa_numbers_json !== undefined) {
+    const v = typeof body.wa_numbers_json === "string" ? body.wa_numbers_json : JSON.stringify(body.wa_numbers_json);
+    try {
+      const parsed = JSON.parse(v);
+      if (!Array.isArray(parsed)) throw new Error("bukan array");
+    } catch {
+      throw new Error("wa_numbers_json tidak valid");
+    }
+    patch.wa_numbers_json = v;
+  }
+
+  return patch;
+}
+
 export async function PATCH(req: Request) {
   return runRoute(async () => {
     const admin = await requireAdmin();
     const body = await readJson(req);
-    const patch: Partial<SheetSettings> = {};
-    for (const key of EDITABLE_KEYS) {
-      if (body[key] !== undefined) {
-        (patch as Record<string, unknown>)[key] = body[key];
-      }
-    }
+    const patch = validatePatch(body);
     if (Object.keys(patch).length === 0) throw new Error("Tidak ada setting yang diubah");
     return sheets.updateSettings(patch, admin.sub);
   });

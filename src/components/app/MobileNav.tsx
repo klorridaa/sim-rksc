@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import * as React from "react";
 import { LayoutDashboard, LogOut, ReceiptText, Users } from "lucide-react";
 
 import { cn } from "cn";

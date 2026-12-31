@@ -1,4 +1,3 @@
-import * as React from "react";
 
 import { formatRupiah } from "@/lib/format";
 

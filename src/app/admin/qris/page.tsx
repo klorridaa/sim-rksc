@@ -101,10 +101,14 @@ function AdminQrisInner() {
         <p className="mt-2 text-sm text-[#6B6B6B]">Set qris_static admin + preview QRIS dinamis</p>
       </div>
 
-      {loading || !settings ? (
+      {loading ? (
         <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 md:p-5">Memuat…</div>
       ) : error ? (
         <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 text-sm font-semibold text-[#FF0020]">{error}</div>
+      ) : !settings ? (
+        <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 text-sm font-semibold text-[#FF0020]">
+          Gagal memuat setting QRIS. Coba muat ulang halaman.
+        </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 md:gap-6">
           <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 md:p-5">

@@ -187,10 +187,14 @@ function AdminTagihanInner() {
         <p className="mt-2 text-sm text-[#6B6B6B]">Generate tagihan, lalu rekap kas mingguan</p>
       </div>
 
-      {loading || !settings ? (
+      {loading ? (
         <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 md:p-5">Memuat…</div>
       ) : error ? (
         <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 text-sm font-semibold text-[#FF0020]">{error}</div>
+      ) : !settings ? (
+        <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 text-sm font-semibold text-[#FF0020]">
+          Gagal memuat setting tagihan. Coba muat ulang halaman.
+        </div>
       ) : (
         <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 md:p-5 space-y-6">
           <div className="grid gap-4 md:grid-cols-2">

@@ -4,8 +4,8 @@ import { getFirestore, type Firestore } from "firebase-admin/firestore";
 let cachedApp: App | null = null;
 let cachedDb: Firestore | null = null;
 
-function init(): [App, Firestore] {
-  if (cachedApp && cachedDb) return [cachedApp, cachedDb];
+function init(): Firestore {
+  if (cachedApp && cachedDb) return cachedDb;
 
   const projectId = process.env.FIREBASE_PROJECT_ID;
   const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
@@ -29,15 +29,9 @@ function init(): [App, Firestore] {
   }
 
   cachedDb = getFirestore(cachedApp);
-  return [cachedApp, cachedDb];
+  return cachedDb;
 }
 
-export function getAdminApp() {
-  const [app] = init();
-  return app;
-}
-
-export function getDb() {
-  const [, database] = init();
-  return database;
+export function getDb(): Firestore {
+  return init();
 }

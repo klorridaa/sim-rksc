@@ -32,12 +32,15 @@ import { formatRupiah } from "@/lib/format";
 
 type DateRange = { from: string; to: string };
 
+// Filter tanggal memakai batas hari WIB (Asia/Jakarta, UTC+7), bukan timezone browser.
+const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
+
 function parseIsoDateToMs(dateStr: string, endOfDay: boolean) {
   if (!dateStr) return null;
   const [y, m, d] = dateStr.split("-").map((x) => Number(x));
   if (!y || !m || !d) return null;
-  const dt = new Date(y, m - 1, d, endOfDay ? 23 : 0, endOfDay ? 59 : 0, endOfDay ? 59 : 0, endOfDay ? 999 : 0);
-  return dt.getTime();
+  const startOfDayWibUtcMs = Date.UTC(y, m - 1, d, 0, 0, 0, 0) - WIB_OFFSET_MS;
+  return endOfDay ? startOfDayWibUtcMs + 24 * 60 * 60 * 1000 - 1 : startOfDayWibUtcMs;
 }
 
 export default function AdminOverviewPage() {

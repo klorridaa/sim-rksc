@@ -16,7 +16,7 @@
 - Next.js 16 (App Router)
 - TypeScript
 - Tailwind CSS v4
-- Google Sheets + Google Apps Script (`Code.gs`)
+- Cloud Firestore (Firebase Admin SDK, server-side)
 - Vercel deployment (Node.js runtime)
 
 ## Fitur Utama
@@ -25,7 +25,7 @@
 - Self-register: status awal `pending`, email lowercase+trim, password minimal 8 karakter + konfirmasi.
 - Login: password di-hash dengan Web Crypto PBKDF2 (210.000 iterasi, salt 16 byte), lalu session cookie `HttpOnly` signed (HMAC-SHA256).
 - Role: `member` dan `admin`.
-- Migrasi non-destructif: sheet `Users` mempertahankan kolom lama `nim`/`pin_hash` bersama `email`/`password_hash`/`salt`.
+- Migrasi non-destructif: dokumen `users` mempertahankan field lama `nim`/`pin_hash` bersama `email`/`password_hash`/`salt`.
 
 ### QRIS Statis → Dinamis
 - QRIS dinamis dibuat server-side.
@@ -64,8 +64,7 @@
 - Next.js App Router
 - Next.js Route Handlers (`src/app/api/**/route.ts`)
 - Vercel Node.js runtime
-- Google Spreadsheets sebagai datastore
-- Google Apps Script (`apps-script/Code.gs`) sebagai backend web app
+- Cloud Firestore sebagai datastore (Firebase Admin SDK, server-side)
 - Vitest (unit test)
 
 ### Diagram Alur Singkat
@@ -73,8 +72,8 @@
 ```text
 Browser
   → Next.js Route Handler (API / server actions)
-    → Google Apps Script Code.gs (doPost dispatch)
-      → Google Sheets (Users, Bills, Transactions, Settings, Audit)
+    → apps-script.ts facade (action dispatch)
+      → repository.ts (Firestore: users, bills, transactions, settings, audit)
         → Response → UI
 ```
 
@@ -93,14 +92,16 @@ src/
     app/                # UI building blocks (layout, sidebar, modals)
     ui/                 # shadcn/ui (Table, Tabs, Input, etc.)
   lib/
-    apps-script.ts      # typed client ke Code.gs
+    apps-script.ts      # facade action dispatch (server-only)
+    repository.ts       # implementasi Firestore (CRUD + billing)
+    firestore.ts        # init Firebase Admin (singleton)
     auth.ts              # HMAC signed cookie + session
     qris.ts              # QRIS TLV + CRC16
     adminExports.ts     # export CSV/PDF/Excel (client) + route server for Excel
     sheets-contract.ts  # contract types
-apps-script/
-  Code.gs                # Apps Script backend web app
-  SETUP.md               # panduan setup
+scripts/
+  seed-admin.mjs        # seed admin pertama (one-shot)
+  seed-members.mjs      # seed anggota (one-shot)
 ```
 
 ### Ringkas Endpoint API

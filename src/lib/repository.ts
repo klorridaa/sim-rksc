@@ -544,7 +544,11 @@ export const repository = {
 
   // ---------- SETTINGS ----------
   async settings_getAdmin(): Promise<SheetSettings> {
-    return getSettings();
+    const admin = await getSettings();
+    // periode_aktif dihitung ulang (WIB) agar konsisten dengan settings_getPublic
+    // dan tidak bergantung pada field yang mungkin basi di Firestore.
+    const periodeAktif = getPeriodeKodeIni(admin.periode_tagihan, new Date()) || admin.periode_aktif;
+    return { ...admin, periode_aktif: periodeAktif };
   },
 
   async settings_getPublic(): Promise<SheetPublicSettings> {

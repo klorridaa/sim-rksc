@@ -10,16 +10,23 @@ export function apiOk<T>(data: T, status = 200, cacheControl?: string) {
   );
 }
 
+const CLIENT_ERROR_PATTERN = /tidak valid|wajib|tidak ditemukan|sudah terdaftar|tidak bisa|ditolak|harus/i;
+
 export function apiErr(error: unknown) {
   if (error instanceof AuthError) {
     return Response.json({ ok: false, error: error.message }, { status: error.status });
   }
   if (error instanceof ConfigError) {
-    return Response.json({ ok: false, error: error.message }, { status: 503 });
+    return Response.json({ ok: false, error: "Konfigurasi server belum lengkap" }, { status: 503 });
   }
-  const message = error instanceof Error ? error.message : "Terjadi kesalahan server";
-  const status = /tidak valid|wajib|tidak ditemukan|sudah terdaftar|tidak bisa|ditolak|harus/i.test(message) ? 400 : 500;
-  return Response.json({ ok: false, error: message }, { status });
+  const message = error instanceof Error ? error.message : "";
+  const isClientError = CLIENT_ERROR_PATTERN.test(message);
+  if (!isClientError) {
+    // Jangan bocorkan detail error internal (Firestore, stack, dsb) ke client.
+    console.error("[api] unexpected error:", error);
+    return Response.json({ ok: false, error: "Terjadi kesalahan server" }, { status: 500 });
+  }
+  return Response.json({ ok: false, error: message }, { status: 400 });
 }
 
 export async function runRoute<T>(fn: () => Promise<T>, status = 200, cacheControl?: string) {

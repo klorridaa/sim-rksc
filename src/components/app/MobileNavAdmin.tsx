@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import * as React from "react";
 import { ArrowLeftRight, LayoutDashboard, Menu, ShieldCheck, Users } from "lucide-react";
 
 import { cn } from "cn";

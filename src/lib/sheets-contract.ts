@@ -1,5 +1,5 @@
-// Kontrak bersama Next.js Route Handlers ↔ Google Apps Script (Code.gs).
-// Semua field memakai snake_case sesuai header sheet.
+// Kontrak data bersama antara Route Handlers dan repository (Firestore).
+// Semua field memakai snake_case sesuai dokumen Firestore.
 
 export type SheetRole = "anggota" | "admin";
 export type SheetUserStatus = "pending" | "aktif" | "ditolak";
@@ -109,11 +109,3 @@ export type AppsScriptRequest<A extends AppsScriptAction = AppsScriptAction> = {
 };
 
 export type AppsScriptResponse<T> = { ok: true; data: T } | { ok: false; error: string };
-
-export const SHEET_HEADERS = {
-  Users: ["id", "nim", "nama", "pin_hash", "salt", "role", "status", "nomor_wa", "nominal_override", "created_at", "email", "password_hash"],
-  Bills: ["id", "user_id", "periode", "nominal", "status", "kode_konfirmasi", "waktu_klaim", "created_at"],
-  Transactions: ["id", "tipe", "kategori", "nominal", "tanggal_iso", "keterangan", "created_at"],
-  Settings: ["key", "value"],
-  Audit: ["id", "waktu_iso", "actor_id", "action", "target", "detail"],
-} as const;
