@@ -8,6 +8,12 @@ import { cn } from "cn";
 import { LogoutButton } from "@/components/app/LogoutButton";
 import { ADMIN_NAV, hasNotification, type AdminNotifications } from "@/components/app/Admin/admin-nav";
 
+const GROUPS: Array<{ label: string; hrefs: string[] }> = [
+  { label: "Ringkasan", hrefs: ["/admin"] },
+  { label: "Operasional", hrefs: ["/admin/verifikasi", "/admin/transaksi", "/admin/tagihan"] },
+  { label: "Pengaturan", hrefs: ["/admin/anggota", "/admin/qris", "/admin/whatsapp"] },
+];
+
 export function AdminMenuDrawer({
   open,
   onClose,
@@ -54,35 +60,41 @@ export function AdminMenuDrawer({
           </button>
         </div>
 
-        <nav className="grid gap-1 p-3">
-          {ADMIN_NAV.map((item) => {
-            const active = activeHref === item.href;
-            const Icon = item.icon;
-            const dot = hasNotification(item.href, notifications);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={onClose}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex min-h-[46px] items-center gap-3 rounded-[6px] px-4 text-sm font-semibold",
-                  active ? "bg-[#FFAA01]/15 text-[#0F1432]" : "text-[#6B6B6B] hover:bg-[#FAFAFA] hover:text-[#0F1432]"
-                )}
-              >
-                <Icon className="size-5 shrink-0" aria-hidden="true" />
-                <span className="flex-1">{item.label}</span>
-                {dot ? (
-                  <span
-                    className="inline-flex size-2.5 rounded-full bg-[#FF0020]"
-                    aria-label="Ada item baru"
-                  />
-                ) : null}
-              </Link>
-            );
-          })}
+        <nav className="grid gap-4 p-3">
+          {GROUPS.map((group) => (
+            <div key={group.label}>
+              <div className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#6B6B6B]">{group.label}</div>
+              <div className="grid gap-1">
+                {ADMIN_NAV.filter((item) => group.hrefs.includes(item.href)).map((item) => {
+                  const active = activeHref === item.href;
+                  const Icon = item.icon;
+                  const dot = hasNotification(item.href, notifications);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={onClose}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "flex min-h-[46px] items-center gap-3 rounded-[8px] px-4 text-sm font-semibold",
+                        active
+                          ? "bg-[#FFAA01]/10 text-[#0F1432] shadow-[inset_3px_0_0_#FFAA01]"
+                          : "text-[#6B6B6B] hover:bg-[#FAFAFA] hover:text-[#0F1432]"
+                      )}
+                    >
+                      <Icon className={cn("size-5 shrink-0", active ? "text-[#B86A00]" : "")} aria-hidden="true" />
+                      <span className="flex-1">{item.label}</span>
+                      {dot ? (
+                        <span className="inline-flex size-2.5 rounded-full bg-[#FF0020]" aria-label="Ada item baru" />
+                      ) : null}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
 
-          <div className="mt-2 border-t pt-1">
+          <div className="border-t pt-2">
             <LogoutButton className="min-h-[46px] w-full text-sm text-[#FF0020]" />
           </div>
         </nav>

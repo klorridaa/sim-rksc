@@ -1,14 +1,26 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
+import { ArrowDownLeft, ArrowUpRight, Inbox, Plus, Wallet } from "lucide-react";
 import { toast } from "sonner";
 
 import { AuthGate } from "@/components/app/AuthGate";
 import { KpiCard } from "@/components/app/Admin/KpiCard";
-import { CashflowChart } from "@/components/CashflowChart";
 import { EmptyState } from "@/components/app/EmptyState";
 import { exportAdminTransactionsCsv, exportAdminTransactionsExcel, exportAdminTransactionsPdf } from "@/lib/adminExports";
+
+const CashflowChart = dynamic(() => import("@/components/CashflowChart").then((m) => m.CashflowChart), {
+  ssr: false,
+  loading: () => (
+    <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 md:p-5">
+      <div className="h-5 w-40 animate-pulse rounded bg-[#E8E8EC]" />
+      <div className="mt-4 h-[260px] animate-pulse rounded-[8px] bg-[#F3F3F5]" />
+    </div>
+  ),
+});
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -123,13 +135,14 @@ function AdminOverviewInner() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold tracking-[-0.03em] text-[#0F1432]" style={{ fontFamily: "var(--font-display)" }}>Admin Overview</h1>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6B6B6B]">Dashboard</p>
+          <h1 className="mt-2 text-2xl font-bold tracking-[-0.03em] text-[#0F1432]" style={{ fontFamily: "var(--font-display)" }}>Admin Overview</h1>
           <p className="mt-2 text-sm text-[#6B6B6B]">Ringkasan transaksi dan kas</p>
         </div>
         <div className="grid gap-4 md:grid-cols-3">
-          <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-5" />
-          <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-5" />
-          <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-5" />
+          <div className="h-[120px] rounded-[12px] border border-[#E8E8EC] bg-white md:col-span-2 md:row-span-2 md:h-auto" />
+          <div className="h-[100px] rounded-[12px] border border-[#E8E8EC] bg-white" />
+          <div className="h-[100px] rounded-[12px] border border-[#E8E8EC] bg-white" />
         </div>
       </div>
     );
@@ -137,57 +150,95 @@ function AdminOverviewInner() {
 
   if (error || !summary) {
     return (
-      <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-5 text-sm font-semibold text-[#FF0020]">{error ?? "Gagal memuat data"}</div>
+      <div className="rounded-[12px] border border-[#FF0020]/20 bg-[#FF0020]/5 p-5 text-sm font-semibold text-[#FF0020]">{error ?? "Gagal memuat data"}</div>
     );
   }
 
-  const secondaryBtn = "h-10 rounded-[6px] border border-[#E8E8EC] bg-transparent text-[#0F1432] hover:bg-[#FAFAFA]";
+  const secondaryBtn = "h-10 rounded-[6px] border border-[#E8E8EC] bg-white text-[#0F1432] hover:bg-[#FAFAFA]";
+  const primaryBtn = "h-10 rounded-[6px] bg-[#FFAA01] px-4 font-semibold text-[#0F1432] hover:bg-[#F2A000]";
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-[-0.03em] text-[#0F1432]" style={{ fontFamily: "var(--font-display)" }}>Admin Overview</h1>
-        <p className="mt-2 text-sm text-[#6B6B6B]">Ringkasan transaksi dan kas</p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6B6B6B]">Dashboard</p>
+          <div className="mt-2 flex items-center gap-3">
+            <span className="h-7 w-1 rounded-full bg-[#FFAA01]" aria-hidden="true" />
+            <h1 className="text-2xl font-bold tracking-[-0.03em] text-[#0F1432] sm:text-[28px]" style={{ fontFamily: "var(--font-display)" }}>
+              Admin Overview
+            </h1>
+          </div>
+          <p className="mt-2 pl-4 text-sm text-[#6B6B6B]">Ringkasan transaksi dan kas</p>
+        </div>
+        <div className="pl-4 text-xs text-[#6B6B6B] sm:pl-0 sm:text-right">
+          <span className="font-medium text-[#0F1432]">{filtered.length}</span> transaksi ditampilkan
+        </div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
-        <KpiCard label="Saldo Berjalan" value={formatRupiah(filteredKpi.saldo)} />
-        <KpiCard label="Total Masuk" value={formatRupiah(filteredKpi.totalMasuk)} />
-        <KpiCard label="Total Keluar" value={formatRupiah(filteredKpi.totalKeluar)} />
+        <div className="md:col-span-2 md:row-span-2">
+          <KpiCard
+            label="Saldo Berjalan"
+            value={formatRupiah(filteredKpi.saldo)}
+            tone="orange"
+            hero
+            icon={<Wallet className="size-4" aria-hidden="true" />}
+            right={
+              <span className="inline-flex items-center rounded-full bg-[#FFAA01]/12 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8A5200]">
+                Fokus utama
+              </span>
+            }
+          />
+        </div>
+        <KpiCard
+          label="Total Masuk"
+          value={formatRupiah(filteredKpi.totalMasuk)}
+          tone="green"
+          icon={<ArrowUpRight className="size-4" aria-hidden="true" />}
+        />
+        <KpiCard
+          label="Total Keluar"
+          value={formatRupiah(filteredKpi.totalKeluar)}
+          tone="red"
+          icon={<ArrowDownLeft className="size-4" aria-hidden="true" />}
+        />
       </div>
 
       <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 md:p-5">
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div className="space-y-1">
-            <div className="text-sm font-bold text-[#0F1432]">Filter rentang tanggal</div>
-            <div className="text-xs text-[#6B6B6B]">Mempengaruhi grafik + ekspor</div>
+        <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+          <div className="min-w-0">
+            <div className="text-sm font-bold text-[#0F1432]">Filter & Ekspor</div>
+            <div className="mt-1 text-xs text-[#6B6B6B]">Atur rentang tanggal, lalu ekspor data terfilter.</div>
           </div>
 
-          <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-end">
-            <div className="grid w-full grid-cols-2 gap-3 md:flex">
-              <div className="min-w-0 space-y-1 md:w-[160px]">
-                <div className="text-xs font-semibold text-[#6B6B6B]">Dari</div>
-                <Input type="date" className="w-full rounded-[6px] border-[#E8E8EC]" value={range.from} onChange={(e) => setRange((r) => ({ ...r, from: e.target.value }))} />
-              </div>
-              <div className="min-w-0 space-y-1 md:w-[160px]">
-                <div className="text-xs font-semibold text-[#6B6B6B]">Sampai</div>
-                <Input type="date" className="w-full rounded-[6px] border-[#E8E8EC]" value={range.to} onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))} />
-              </div>
-            </div>
-
-            <div className="grid w-full grid-cols-2 gap-2 md:flex md:flex-wrap">
+          <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-end">
+            <div className="grid grid-cols-2 gap-3 sm:flex sm:items-end">
+              <label className="min-w-0 space-y-1 sm:w-[170px]">
+                <span className="text-xs font-semibold text-[#6B6B6B]">Dari</span>
+                <Input type="date" className="w-full rounded-[6px] border-[#E8E8EC] bg-[#FAFAFA]" value={range.from} onChange={(e) => setRange((r) => ({ ...r, from: e.target.value }))} />
+              </label>
+              <label className="min-w-0 space-y-1 sm:w-[170px]">
+                <span className="text-xs font-semibold text-[#6B6B6B]">Sampai</span>
+                <Input type="date" className="w-full rounded-[6px] border-[#E8E8EC] bg-[#FAFAFA]" value={range.to} onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))} />
+              </label>
               <Button variant="outline" className={secondaryBtn} onClick={() => setRange({ from: "", to: "" })}>
                 Reset
               </Button>
-              <Button variant="outline" className={secondaryBtn} onClick={() => doExport("pdf")}>
-                Ekspor PDF
-              </Button>
-              <Button variant="outline" className={secondaryBtn} onClick={() => doExport("excel")}>
-                Ekspor Excel
-              </Button>
-              <Button variant="outline" className={secondaryBtn} onClick={() => doExport("csv")}>
-                Ekspor CSV
-              </Button>
+            </div>
+
+            <div className="flex items-center gap-2 sm:gap-3 lg:pl-3 lg:border-l lg:border-[#E8E8EC]">
+              <span className="hidden text-[11px] font-semibold uppercase tracking-[0.1em] text-[#6B6B6B] sm:inline">Ekspor</span>
+              <div className="grid w-full grid-cols-3 gap-2 sm:flex">
+                <Button className={primaryBtn} onClick={() => doExport("excel")}>
+                  Ekspor Excel
+                </Button>
+                <Button variant="outline" className={secondaryBtn} onClick={() => doExport("pdf")}>
+                  Ekspor PDF
+                </Button>
+                <Button variant="outline" className={secondaryBtn} onClick={() => doExport("csv")}>
+                  Ekspor CSV
+                </Button>
+              </div>
             </div>
           </div>
         </div>
@@ -210,8 +261,18 @@ function AdminOverviewInner() {
         <div className="mt-4">
           {filtered.length === 0 ? (
             <EmptyState
+              icon={<Inbox className="size-5" aria-hidden="true" />}
               title="Belum ada transaksi"
-              description="Tidak ada transaksi pada rentang tanggal yang dipilih."
+              description="Tidak ada transaksi pada rentang tanggal yang dipilih. Coba ubah filter atau tambah transaksi baru."
+              action={
+                <Link
+                  href="/admin/transaksi"
+                  className="inline-flex h-9 items-center gap-2 rounded-[6px] bg-[#FFAA01] px-4 text-sm font-semibold text-[#0F1432] hover:bg-[#F2A000]"
+                >
+                  <Plus className="size-4" aria-hidden="true" />
+                  Tambah Transaksi
+                </Link>
+              }
             />
           ) : (
             <>

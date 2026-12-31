@@ -55,10 +55,11 @@ export default function AdminTopLayout({ children }: { children: React.ReactNode
                 </button>
                 <div className="relative hidden h-[32px] w-[32px] md:block">
                   <Image
-                    src="/assets/brand/CIPHER_Main-Logo_On-Navy.png"
+                    src="/assets/brand/CIPHER_LogoIcon_On-Navy.png"
                     alt="CIPHER"
                     fill
                     className="object-contain"
+                    sizes="32px"
                   />
                 </div>
                 <div className="min-w-0">

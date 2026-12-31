@@ -31,6 +31,19 @@ export function AuthGate({ children, role }: { children: React.ReactNode; role?:
     };
   }, [router, pathname, role]);
 
-  if (!ready) return null;
+  if (!ready) {
+    return (
+      <div className="space-y-4" aria-busy="true" aria-label="Memuat halaman">
+        <div className="h-8 w-48 animate-pulse rounded bg-[#E8E8EC]" />
+        <div className="h-4 w-72 max-w-full animate-pulse rounded bg-[#ECECF0]" />
+        <div className="grid gap-4 md:grid-cols-3">
+          <div className="h-28 animate-pulse rounded-[12px] border border-[#E8E8EC] bg-white" />
+          <div className="h-28 animate-pulse rounded-[12px] border border-[#E8E8EC] bg-white" />
+          <div className="h-28 animate-pulse rounded-[12px] border border-[#E8E8EC] bg-white" />
+        </div>
+        <div className="h-40 animate-pulse rounded-[12px] border border-[#E8E8EC] bg-white" />
+      </div>
+    );
+  }
   return <>{children}</>;
 }
