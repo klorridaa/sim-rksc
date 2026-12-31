@@ -11,6 +11,7 @@ import type {
 } from "@/lib/sheets-contract";
 
 import { v4 as uuidv4 } from "uuid";
+import { chunkArray } from "@/lib/firestore-batch";
 
 
 const COL = {
@@ -34,14 +35,14 @@ const nowIso = () => new Date().toISOString();
 const normalizeEmail = (email: string) => String(email || "").trim().toLowerCase();
 
 
-function mapUserStatus(v: unknown): "pending" | "aktif" | "ditolak" {
+export function mapUserStatus(v: unknown): "pending" | "aktif" | "ditolak" {
   const s = String(v || "");
   if (s === "aktif") return "aktif";
   if (s === "ditolak") return "ditolak";
   return "pending";
 }
 
-function mapBillStatus(v: unknown): "belum_bayar" | "menunggu_verifikasi" | "lunas" | "ditolak" {
+export function mapBillStatus(v: unknown): "belum_bayar" | "menunggu_verifikasi" | "lunas" | "ditolak" {
   const s = String(v || "");
   if (s === "belum_bayar") return "belum_bayar";
   if (s === "menunggu_verifikasi") return "menunggu_verifikasi";
@@ -133,7 +134,7 @@ async function getSettings(): Promise<SheetSettings> {
   return mapSettingsDoc(snap);
 }
 
-function computeSummary(params: {
+export function computeSummary(params: {
   users: SheetUser[];
   bills: SheetBill[];
   transactions: SheetTransaction[];
@@ -417,6 +418,57 @@ export const repository = {
     const snap2 = await ref.get();
     if (!snap2.exists) throw new Error("Tagihan tidak ditemukan");
     return mapBillDoc(snap2 as unknown as FirebaseFirestore.QueryDocumentSnapshot);
+  },
+
+  async bills_generate(p: { periode: string; actor_id: string }): Promise<{ created: number; periode: string }> {
+    const periode = String(p.periode || "").trim();
+    if (!periode) throw new Error("Periode wajib diisi");
+
+    const [usersSnap, billsSnap, settings] = await Promise.all([
+      getDb().collection(COL.users).get(),
+      getDb().collection(COL.bills).where("periode", "==", periode).get(),
+      getSettings(),
+    ]);
+
+    const users = usersSnap.docs.map(mapUserDoc);
+    const existing = new Set(billsSnap.docs.map((d) => String((d.data() as FirebaseFirestore.DocumentData).user_id ?? "")));
+
+    const toCreate = users
+      .filter((u) => u.role === "anggota" && u.status === "aktif" && !existing.has(String(u.id)))
+      .map((u) => {
+        const id = uid("b");
+        return {
+          id,
+          user_id: String(u.id),
+          periode,
+          nominal: Number(u.nominal_override || settings.nominal_default) || 0,
+          status: "belum_bayar" as const,
+          kode_konfirmasi: "",
+          waktu_klaim: "",
+          created_at: nowIso(),
+        };
+      });
+
+    for (const batchItems of chunkArray(toCreate, 500)) {
+      const batch = getDb().batch();
+      for (const bill of batchItems) {
+        batch.set(getDb().collection(COL.bills).doc(bill.id), bill);
+      }
+      await batch.commit();
+    }
+
+    if (toCreate.length > 0) {
+      await getDb().collection(COL.audit).add({
+        id: uid("a"),
+        waktu_iso: nowIso(),
+        actor_id: p.actor_id || "admin",
+        action: "bills.generate",
+        target: periode,
+        detail: `created=${toCreate.length}`,
+      });
+    }
+
+    return { created: toCreate.length, periode };
   },
 
   // ---------- TRANSACTIONS ----------

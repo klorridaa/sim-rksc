@@ -1,0 +1,281 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+type Doc = { id: string; data: Record<string, unknown> };
+
+const state = vi.hoisted(() => {
+  return {
+    collections: new Map<string, Doc[]>(),
+    adds: [] as { col: string; data: Record<string, unknown> }[],
+    sets: [] as { col: string; id: string; data: Record<string, unknown>; merge?: boolean }[],
+    updates: [] as { col: string; id: string; data: Record<string, unknown> }[],
+    deletes: [] as { col: string; id: string }[],
+    batches: [] as Array<{ ops: Array<{ type: string; ref: unknown; data?: Record<string, unknown> }>; committed: boolean }>,
+  };
+});
+
+function resetState() {
+  state.collections = new Map<string, Doc[]>([
+    ["users", []],
+    ["bills", []],
+    ["transactions", []],
+    ["audit", []],
+    ["settings", [{ id: "app", data: {
+      periode_tagihan: "mingguan",
+      nominal_default: 2000,
+      qris_static: "SECRET_QRIS",
+      wa_aktif: "6281234500000",
+      periode_aktif: "2026-W53",
+      wa_numbers_json: "[]",
+    } }]],
+  ]);
+  state.adds = [];
+  state.sets = [];
+  state.updates = [];
+  state.deletes = [];
+  state.batches = [];
+}
+
+function makeDocSnap(col: string, id: string) {
+  const row = (state.collections.get(col) ?? []).find((d) => d.id === id);
+  return {
+    id,
+    exists: !!row,
+    data: () => row?.data,
+  };
+}
+
+function makeQuerySnap(rows: Doc[]) {
+  return {
+    empty: rows.length === 0,
+    docs: rows.map((r) => ({ id: r.id, data: () => r.data })),
+  };
+}
+
+type QueryChain = {
+  where: (field: string, _op: string, value: unknown) => QueryChain;
+  orderBy: (..._args: unknown[]) => QueryChain;
+  limit: (_n: number) => QueryChain;
+  get: () => Promise<ReturnType<typeof makeQuerySnap>>;
+};
+
+function makeQuery(col: string): QueryChain {
+  let rows = [...(state.collections.get(col) ?? [])];
+  const q: QueryChain = {
+    where(field: string, _op: string, value: unknown) {
+      rows = rows.filter((r) => String((r.data as Record<string, unknown>)[field] ?? "") === String(value));
+      return q;
+    },
+    orderBy() { return q; },
+    limit() { return q; },
+    async get() { return makeQuerySnap(rows); },
+  };
+  return q;
+}
+
+function makeDocRef(col: string, id: string) {
+  return {
+    id,
+    async get() { return makeDocSnap(col, id); },
+    async set(data: Record<string, unknown>, opts?: { merge?: boolean }) {
+      state.sets.push({ col, id, data, merge: opts?.merge });
+      const arr = state.collections.get(col) ?? [];
+      const idx = arr.findIndex((d) => d.id === id);
+      if (idx >= 0) arr[idx] = { id, data: opts?.merge ? { ...arr[idx].data, ...data } : data };
+      else arr.push({ id, data });
+      state.collections.set(col, arr);
+    },
+    async update(data: Record<string, unknown>) {
+      state.updates.push({ col, id, data });
+      const arr = state.collections.get(col) ?? [];
+      const idx = arr.findIndex((d) => d.id === id);
+      if (idx >= 0) arr[idx] = { id, data: { ...arr[idx].data, ...data } };
+    },
+    async delete() {
+      state.deletes.push({ col, id });
+      const arr = (state.collections.get(col) ?? []).filter((d) => d.id !== id);
+      state.collections.set(col, arr);
+    },
+  };
+}
+
+vi.mock("@/lib/firestore", () => {
+  const makeCollection = (col: string) => ({
+    doc(id: string) {
+      const ref = makeDocRef(col, id) as ReturnType<typeof makeDocRef> & { __col: string };
+      ref.__col = col;
+      return ref;
+    },
+    where(field: string, op: string, value: unknown) { return makeQuery(col).where(field, op, value); },
+    orderBy(..._args: unknown[]) { return makeQuery(col).orderBy(..._args); },
+    limit(n: number) { return makeQuery(col).limit(n); },
+    async get() { return makeQuerySnap([...(state.collections.get(col) ?? [])]); },
+    async add(data: Record<string, unknown>) {
+      state.adds.push({ col, data });
+      const arr = state.collections.get(col) ?? [];
+      const id = String((data as Record<string, unknown>).id ?? `auto_${arr.length + 1}`);
+      arr.push({ id, data });
+      state.collections.set(col, arr);
+      return { id };
+    },
+  });
+
+  const db = {
+    collection: (col: string) => makeCollection(col),
+    batch() {
+      const b = { ops: [] as Array<{ type: string; ref: unknown; data?: Record<string, unknown> }>, committed: false };
+      state.batches.push(b);
+      return {
+        set(ref: unknown, data: Record<string, unknown>) {
+          b.ops.push({ type: "set", ref, data });
+        },
+        async commit() { b.committed = true; },
+      };
+    },
+  };
+
+  return { getDb: () => db };
+});
+
+import { repository } from "@/lib/repository";
+import { toMember, toBill, toSettings, toSummary, toDashboard } from "@/lib/apps-script";
+import { chunkArray, chunkBatches } from "@/lib/firestore-batch";
+import type { SheetBill, SheetSettings, SheetSummary, SheetUser } from "@/lib/sheets-contract";
+
+beforeEach(() => {
+  resetState();
+});
+
+const summary: SheetSummary = {
+  saldo: 5000,
+  total_masuk: 8000,
+  total_keluar: 3000,
+  periode_aktif: "2026-W53",
+  pending_verifikasi: 1,
+  total_anggota: 2,
+};
+
+const settings: SheetSettings = {
+  periode_tagihan: "mingguan",
+  nominal_default: 2000,
+  qris_static: "000201SEALED",
+  wa_aktif: "6281234500000",
+  periode_aktif: "2026-W53",
+  wa_numbers_json: "[]",
+};
+
+describe("mapper", () => {
+  it("toMember map status aktif dan tidak bocorkan hash", () => {
+    const row: SheetUser = {
+      id: "u1", nim: "260109011", nama: "Fachri", email: "a@b.com",
+      pin_hash: "", salt: "abc", password_hash: "secret_hash", role: "anggota",
+      status: "aktif", nomor_wa: "62812345", nominal_override: 5000, created_at: "",
+    };
+    const mapped = toMember(row);
+    expect(mapped.statusAdmin).toBe("active");
+    expect(mapped.nominalOverride).toBe(5000);
+    expect(JSON.stringify(mapped)).not.toContain("secret_hash");
+  });
+
+  it("toBill map periode + kode konfirmasi", () => {
+    const row: SheetBill = {
+      id: "b1", user_id: "u1", periode: "2026-W53", nominal: 2000,
+      status: "menunggu_verifikasi", kode_konfirmasi: "KODE1",
+      waktu_klaim: "2026-12-31T00:00:00Z", created_at: "",
+    };
+    expect(toBill(row)).toMatchObject({
+      id: "b1", memberId: "u1", nominal: 2000, status: "menunggu_verifikasi", kodeKonfirmasi: "KODE1",
+    });
+  });
+
+  it("toSettings/toSummary/toDashboard tidak bocorkan qris_static", () => {
+    expect(JSON.stringify(toSettings(settings))).not.toContain("000201SEALED");
+    expect(toSummary(summary).saldo).toBe(5000);
+
+    const member = toDashboard({
+      summary,
+      bills: [{ id: "b1", user_id: "u1", periode: "2026/12", nominal: 2000, status: "lunas", kode_konfirmasi: "", waktu_klaim: "", created_at: "" }],
+      settingsPublic: { periode_tagihan: "bulanan", nominal_default: 2000, wa_aktif: "6281234500000", periode_aktif: "2026/12", wa_numbers_json: "[]" },
+    });
+    expect(JSON.stringify(member)).not.toContain("qris_static");
+
+    const admin = toDashboard({
+      summary,
+      recentTransactions: [{ id: "t1", tipe: "masuk", kategori: "Iuran", nominal: 2000, tanggal_iso: "2026-12-31T00:00:00Z", keterangan: "", created_at: "" }],
+      pendingBillsCount: 1,
+    });
+    expect("pendingBillsCount" in admin && admin.pendingBillsCount).toBe(1);
+  });
+});
+
+describe("agregasi", () => {
+  it("summary_get hitung saldo masuk-keluar dan anggota aktif", async () => {
+    state.collections.set("users", [
+      { id: "u1", data: { role: "anggota", status: "aktif", email: "a@a.com", nama: "A" } },
+      { id: "u2", data: { role: "anggota", status: "pending", email: "b@b.com", nama: "B" } },
+      { id: "u3", data: { role: "admin", status: "aktif", email: "c@c.com", nama: "C" } },
+    ]);
+    state.collections.set("bills", [
+      { id: "b1", data: { status: "menunggu_verifikasi" } },
+      { id: "b2", data: { status: "lunas" } },
+    ]);
+    state.collections.set("transactions", [
+      { id: "t1", data: { tipe: "masuk", nominal: 10000 } },
+      { id: "t2", data: { tipe: "keluar", nominal: 3500 } },
+      { id: "t3", data: { tipe: "masuk", nominal: 500 } },
+    ]);
+
+    const result = await repository.summary_get();
+    expect(result.saldo).toBe(7000);
+    expect(result.total_masuk).toBe(10500);
+    expect(result.total_keluar).toBe(3500);
+    expect(result.pending_verifikasi).toBe(1);
+    expect(result.total_anggota).toBe(1);
+  });
+});
+
+describe("validasi & audit", () => {
+  it("users_setStatus tulis audit tanpa password/hash", async () => {
+    state.collections.set("users", [
+      { id: "u1", data: { id: "u1", role: "anggota", status: "pending", email: "a@a.com", nama: "A", password_hash: "SECRET_HASH", salt: "SECRET_SALT" } },
+    ]);
+
+    await repository.users_setStatus("u1", "aktif", "admin-1");
+    expect(state.adds.length).toBe(1);
+    const audit = state.adds[0].data;
+    expect(audit.action).toBe("users.setStatus");
+    expect(String(audit.detail)).not.toContain("SECRET_HASH");
+    expect(String(audit.detail)).not.toContain("SECRET_SALT");
+    expect(JSON.stringify(audit)).not.toContain("SECRET_HASH");
+  });
+
+  it("users_setNominal tolak nominal negatif", async () => {
+    await expect(repository.users_setNominal("u1", -1, "admin-1")).rejects.toThrow("tidak valid");
+    expect(state.updates.length).toBe(0);
+    expect(state.adds.length).toBe(0);
+  });
+});
+
+describe("batch bills.generate (500/commit)", () => {
+  it("chunk helper pecah 1200 jadi 500/500/200", () => {
+    expect(chunkBatches(1200, 500)).toEqual([500, 500, 200]);
+    expect(chunkArray(Array.from({ length: 3 }, (_, i) => i), 2)).toEqual([[0, 1], [2]]);
+  });
+
+  it("bills_generate commit per 500 doc", async () => {
+    const users: Doc[] = [];
+    for (let i = 0; i < 1200; i++) {
+      users.push({ id: `u${i}`, data: { id: `u${i}`, role: "anggota", status: "aktif", email: `u${i}@x.com`, nama: `U${i}`, nominal_override: 0 } });
+    }
+    state.collections.set("users", users);
+    state.collections.set("bills", []);
+
+    const res = await repository.bills_generate({ periode: "2026-W53", actor_id: "admin-1" });
+    expect(res.created).toBe(1200);
+    expect(state.batches.length).toBe(3);
+    expect(state.batches.map((b) => b.ops.length)).toEqual([500, 500, 200]);
+    expect(state.batches.every((b) => b.committed)).toBe(true);
+
+    const audit = state.adds.find((a) => a.data.action === "bills.generate");
+    expect(audit?.data.detail).toBe("created=1200");
+  });
+});
