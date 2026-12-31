@@ -1,4 +1,5 @@
 import { getDb } from "@/lib/firestore";
+import { getPeriodeKodeIni } from "@/lib/period";
 import type {
   DashboardData,
   SheetAudit,
@@ -569,6 +570,13 @@ export const repository = {
       detail: Object.keys(patch || {}).join(","),
     });
 
+    const settings = await getSettings();
+    const periode = getPeriodeKodeIni(settings.periode_tagihan, new Date());
+    if (periode && settings.periode_aktif !== periode) {
+      await getDb().collection(COL.settings).doc("app").set({ periode_aktif: periode }, { merge: true });
+    }
+    await this.ensureCurrentPeriodBills(actor_id || "admin");
+
     return getSettings();
   },
 
@@ -576,6 +584,14 @@ export const repository = {
   async audit_list(limit = 200): Promise<SheetAudit[]> {
     const snap = await getDb().collection(COL.audit).orderBy("waktu_iso", "desc").limit(limit).get();
     return snap.docs.map(mapAuditDoc);
+  },
+
+  // ---------- AUTO BILLING ----------
+  async ensureCurrentPeriodBills(actor_id = "system"): Promise<{ created: number; periode: string }> {
+    const settings = await getSettings();
+    const periode = getPeriodeKodeIni(settings.periode_tagihan, new Date());
+    if (!periode) return { created: 0, periode: "" };
+    return this.bills_generate({ periode, actor_id });
   },
 
   // ---------- SUMMARY & DASHBOARD ----------
@@ -595,6 +611,7 @@ export const repository = {
   },
 
   async dashboard_get(userId?: string): Promise<DashboardData> {
+    await this.ensureCurrentPeriodBills("system");
     const settingsPublic = await this.settings_getPublic();
     const summary = await this.summary_get();
 

@@ -3,7 +3,6 @@
 import * as React from "react";
 
 import { AuthGate } from "@/components/app/AuthGate";
-import { ConfirmModal } from "@/components/app/ConfirmModal";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,7 +10,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 
 import {
-  apiAdminGenerateBills,
   apiAdminGetBills,
   apiAdminGetSettings,
   apiAdminGetUsers,
@@ -22,11 +20,8 @@ import { StatusBadge } from "@/components/app/StatusBadge";
 import { formatRupiah } from "@/lib/format";
 import type { SheetSettings } from "@/lib/sheets-contract";
 import {
-  formatPeriodeLabel,
   formatPeriodeShortLabel,
-  getPeriodeKodeIni,
   listMingguKodeTerakhir,
-  parsePeriode,
 } from "@/lib/period";
 import { computeWeeklyRecap, formatWaPenunggak } from "@/lib/weekly-bills";
 
@@ -72,10 +67,8 @@ function AdminTagihanInner() {
   const [users, setUsers] = React.useState<Member[]>([]);
 
   const [saveBusy, setSaveBusy] = React.useState(false);
-  const [genBusy, setGenBusy] = React.useState(false);
 
   const [filter, setFilter] = React.useState<WeeklyFilter>("semua");
-  const [modalOpen, setModalOpen] = React.useState(false);
 
   async function loadAll() {
     setLoading(true);
@@ -101,23 +94,11 @@ function AdminTagihanInner() {
   }, []);
 
   const isMingguan = settings?.periode_tagihan === "mingguan";
-  const periodeForApi = React.useMemo(() => {
-    if (!settings) return "";
-    return getPeriodeKodeIni(settings.periode_tagihan, new Date());
-  }, [settings]);
-
-  const parsedPeriode = React.useMemo(() => {
-    if (!periodeForApi) return null;
-    const parsed = parsePeriode(periodeForApi);
-    return parsed.kind === "unknown" ? null : parsed;
-  }, [periodeForApi]);
-
-  const mingguIniCode = isMingguan && parsedPeriode?.kind === "weekly" ? parsedPeriode.code : "";
+  const mingguIniCode = isMingguan ? (settings?.periode_aktif ?? "") : "";
   const weekCodes = React.useMemo(
     () => (mingguIniCode ? listMingguKodeTerakhir(mingguIniCode, 6) : []),
     [mingguIniCode]
   );
-  const periodeLabel = periodeForApi ? formatPeriodeLabel(periodeForApi) : "-";
 
 
   async function onSave() {
@@ -127,7 +108,6 @@ function AdminTagihanInner() {
       const patch: Partial<SheetSettings> = {
         periode_tagihan: settings.periode_tagihan,
         nominal_default: settings.nominal_default,
-        periode_aktif: periodeForApi,
       };
       const res = await apiAdminUpdateSettings(patch);
       if (!res.ok) throw new Error(res.error);
@@ -137,31 +117,6 @@ function AdminTagihanInner() {
       toast.error(e instanceof Error ? e.message : "Gagal menyimpan settings");
     } finally {
       setSaveBusy(false);
-    }
-  }
-
-  async function onGenerate() {
-    if (!settings) return;
-    if (!periodeForApi || !parsedPeriode) {
-      toast.error("Periode otomatis tidak valid");
-      return;
-    }
-
-    try {
-      setGenBusy(true);
-      const patchRes = await apiAdminUpdateSettings({ periode_aktif: periodeForApi });
-      if (!patchRes.ok) throw new Error(patchRes.error);
-
-      const res = await apiAdminGenerateBills(new Date().toISOString(), periodeForApi);
-      if (!res.ok) throw new Error(res.error);
-
-      toast.success(`Tagihan digenerate: ${res.data.created} anggota`);
-      setModalOpen(false);
-      await loadAll();
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Gagal generate tagihan");
-    } finally {
-      setGenBusy(false);
     }
   }
 
@@ -263,23 +218,9 @@ function AdminTagihanInner() {
 
           </div>
 
-          <div className="rounded-[10px] border border-[#E8E8EC] bg-[#FAFAFA] px-4 py-3">
-            <div className="text-xs font-semibold text-[#6B6B6B]">Periode otomatis saat ini</div>
-            <div className="mt-1 text-sm font-bold text-[#0F1432]">{periodeLabel}</div>
-            <div className="mt-1 text-xs text-[#6B6B6B]">Kode: <span className="cipher-num">{periodeForApi || "-"}</span> (WIB)</div>
-          </div>
-
-          <div className="mt-2 grid gap-3 md:flex md:items-center md:justify-between">
+          <div className="mt-2">
             <Button variant="outline" className="h-10 w-full rounded-[6px] border-[#E8E8EC] bg-transparent text-[#0F1432] hover:bg-[#FAFAFA] md:w-auto" onClick={onSave} disabled={saveBusy}>
               {saveBusy ? "Menyimpan…" : "Simpan setting"}
-            </Button>
-
-            <Button
-              className="h-10 w-full rounded-[6px] bg-[#FFAA01] text-[#0F1432] hover:bg-[#E59900] md:w-auto"
-              onClick={() => setModalOpen(true)}
-              disabled={!periodeForApi || genBusy}
-            >
-              Generate Tagihan Periode Ini
             </Button>
           </div>
 
@@ -361,17 +302,6 @@ function AdminTagihanInner() {
           ) : null}
         </div>
       )}
-
-      <ConfirmModal
-        open={modalOpen}
-        title="Generate tagihan"
-        description={periodeForApi ? `Periode: ${periodeForApi}. Nominal default: ${settings?.nominal_default ?? 0}.` : "Periode invalid"}
-        confirmLabel={genBusy ? "Memproses…" : "Generate"}
-        confirmVariant="default"
-        cancelLabel="Batal"
-        onOpenChange={(open) => setModalOpen(open)}
-        onConfirm={onGenerate}
-      />
     </div>
   );
 }

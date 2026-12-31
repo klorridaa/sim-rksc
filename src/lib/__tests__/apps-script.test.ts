@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/repository", () => {
   return {
     repository: {
+      ensureCurrentPeriodBills: vi.fn(async () => ({ created: 0, periode: "2026-W53" })),
       summary_get: vi.fn(async () => ({
         saldo: 12500,
         total_masuk: 0,

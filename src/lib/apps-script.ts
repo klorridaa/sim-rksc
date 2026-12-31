@@ -191,6 +191,7 @@ export async function callAppsScript<A extends AppsScriptAction>(
     }
 
     case "summary.get": {
+      await repository.ensureCurrentPeriodBills("system");
       return (await repository.summary_get()) as ActionResult[A];
     }
 
