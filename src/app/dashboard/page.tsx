@@ -5,13 +5,15 @@ import { useRouter } from "next/navigation";
 
 import { AuthGate } from "@/components/app/AuthGate";
 import { MemberPaymentPanel } from "@/components/app/MemberPaymentPanel";
-
 import { LoadingSkeleton } from "@/components/app/LoadingSkeleton";
+import { StatusBadge } from "@/components/app/StatusBadge";
 import { Button } from "@/components/ui/button";
 
 import { apiGetDashboard, apiGetMe } from "@/lib/api-client";
-import type { Bill } from "@/lib/app-types";
+import type { Bill, Settings } from "@/lib/app-types";
 import { formatRupiah } from "@/lib/format";
+import { computeWeeklyRecap } from "@/lib/weekly-bills";
+import { formatPeriodeShortLabel, listMingguKodeTerakhir, normalizePeriodeCode, parsePeriode } from "@/lib/period";
 
 export default function DashboardPage() {
   return (
@@ -26,8 +28,8 @@ function DashboardInner() {
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
 
-  const [saldo, setSaldo] = React.useState(0);
   const [bills, setBills] = React.useState<Bill[]>([]);
+  const [settings, setSettings] = React.useState<Settings | null>(null);
 
   React.useEffect(() => {
     let mounted = true;
@@ -46,8 +48,8 @@ function DashboardInner() {
           return;
         }
         if ("bills" in dash.data) {
-          setSaldo(dash.data.summary.saldo);
           setBills(dash.data.bills);
+          setSettings(dash.data.settings);
         }
       } finally {
         if (mounted) setLoading(false);
@@ -61,6 +63,26 @@ function DashboardInner() {
   }, []);
 
   const alreadyPaid = bills.filter((b) => b.status === "lunas").reduce((acc, b) => acc + b.nominal, 0);
+
+  const weeklyView = React.useMemo(() => {
+    if (!settings) return null;
+    if (settings.period.periodeTagihan !== "mingguan") return null;
+
+    const mingguIniCode = normalizePeriodeCode(settings.periodeAktif);
+    const parsed = parsePeriode(mingguIniCode);
+    if (parsed.kind !== "weekly") return null;
+
+    const weekCodes = listMingguKodeTerakhir(mingguIniCode, 6);
+    const recap = computeWeeklyRecap({
+      bills,
+      weekCodes,
+      mingguIniCode,
+      nominalDefault: settings.period.nominalDefault,
+    });
+
+    const mingguIniCell = recap.cells.find((c) => c.periodeCode === mingguIniCode);
+    return { recap, mingguIniCode, mingguIniCell };
+  }, [bills, settings]);
 
   if (loading) {
     return (
@@ -76,14 +98,45 @@ function DashboardInner() {
 
   return (
     <div className="space-y-6">
-      <div className="cipher-hero cipher-card relative bg-[#0F1432] p-4 text-white md:p-5">
-        <div className="cipher-binary absolute inset-0" />
-        <div className="relative">
-          <div className="cipher-th text-white/70">Saldo Kas Kelas</div>
-          <div className="mt-2 cipher-num text-2xl font-black sm:text-3xl">{formatRupiah(saldo)}</div>
-          <div className="mt-2 text-xs font-semibold text-white/70">Saldo berjalan dari transaksi terverifikasi</div>
+      {weeklyView ? (
+        <div className="cipher-card p-4 md:p-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0">
+              <div className="cipher-th">Tagihan Minggu Ini</div>
+              <div className="mt-2 text-2xl font-black text-[#0F1432] cipher-num">
+                {formatRupiah(weeklyView.mingguIniCell?.nominal ?? 0)}
+              </div>
+              <div className="mt-2">
+                <StatusBadge status={weeklyView.mingguIniCell?.status ?? "belum_bayar"} />
+              </div>
+            </div>
+
+            <div className="min-w-0 sm:text-right">
+              <div className="cipher-th">Total Tunggakan</div>
+              <div className="mt-2 text-2xl font-black text-[#0F1432] cipher-num">
+                {formatRupiah(weeklyView.recap.tunggakanTotal)}
+              </div>
+              <div className="mt-2 text-xs font-semibold text-[#6B6B7F]">
+                dari {weeklyView.recap.tunggakanMinggu} minggu lalu
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-5">
+            <div className="text-xs font-semibold text-[#6B6B7F]">Riwayat 6 minggu</div>
+            <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
+              {weeklyView.recap.cells.map((c) => (
+                <div key={c.periodeCode} className="min-w-[86px] rounded-xl border bg-[#F6F6FB]/40 p-3">
+                  <div className="text-[10px] font-bold text-[#0F1432]/70">{formatPeriodeShortLabel(c.periodeCode)}</div>
+                  <div className="mt-2">
+                    <StatusBadge status={c.status} className="justify-center w-full" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
-      </div>
+      ) : null}
 
       <MemberPaymentPanel />
 

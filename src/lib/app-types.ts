@@ -59,6 +59,7 @@ export type PublicMember = {
   email: string;
   namaLengkap: string;
   statusBayar: BillStatus;
+  mingguan?: Array<{ periodeCode: string; status: BillStatus; nominal: number }>;
 };
 
 export type Summary = {

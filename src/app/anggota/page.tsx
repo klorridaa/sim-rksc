@@ -18,7 +18,10 @@ export default function AnggotaPage() {
 
 function AnggotaInner() {
   const [loading, setLoading] = React.useState(true);
-  const [members, setMembers] = React.useState<Array<{ id: string; namaLengkap: string; email: string; statusBayar: string }>>([]);
+  const [members, setMembers] = React.useState<
+    Array<{ id: string; namaLengkap: string; email: string; statusBayar: string; mingguan?: unknown[] }>
+  >([]);
+
 
   React.useEffect(() => {
     let mounted = true;
@@ -27,7 +30,9 @@ function AnggotaInner() {
         setLoading(true);
         const res = await apiGetMembersPublic();
         if (!mounted) return;
-        if (res.ok) setMembers(res.data);
+        if (res.ok) {
+          setMembers(res.data.members);
+        }
       } finally {
         if (mounted) setLoading(false);
       }

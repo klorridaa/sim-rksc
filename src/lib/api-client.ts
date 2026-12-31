@@ -85,8 +85,8 @@ export function apiClaimBill(billId: string): Promise<ApiResult<ClaimResponse>> 
   return apiFetch<ClaimResponse>(`/api/bills/${encodeURIComponent(billId)}/claim`, { method: "POST" });
 }
 
-export function apiGetMembersPublic(): Promise<ApiResult<PublicMember[]>> {
-  return apiFetch<PublicMember[]>("/api/members/public");
+export function apiGetMembersPublic(): Promise<ApiResult<{ weekCodes: string[]; members: PublicMember[] }>> {
+  return apiFetch<{ weekCodes: string[]; members: PublicMember[] }>("/api/members/public");
 }
 
 export function apiAdminGetUsers(): Promise<ApiResult<Member[]>> {

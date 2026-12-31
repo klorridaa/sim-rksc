@@ -17,6 +17,8 @@ import type { Bill } from "@/lib/app-types";
 
 import { Button } from "@/components/ui/button";
 
+import { formatPeriodeLabel as formatPeriodeLabelHuman } from "@/lib/period";
+
 function digitsOnly(s: string) {
   return String(s || "").replace(/\D/g, "");
 }
@@ -24,17 +26,7 @@ function digitsOnly(s: string) {
 function formatPeriodeLabel(raw?: string) {
   const s = String(raw ?? "").trim();
   if (!s) return "-";
-
-  if (/^\d{4}[-/]\d{2}$/.test(s)) return s.replace("/", "-");
-
-  const d = new Date(s);
-  if (Number.isNaN(d.getTime())) return s;
-
-  return d.toLocaleDateString("id-ID", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
+  return formatPeriodeLabelHuman(s);
 }
 
 function buildWaLink({
@@ -100,7 +92,13 @@ export function MemberPaymentPanel() {
         if ("settings" in dashRes.data) {
           const wa = dashRes.data.settings.waNumbers.find((w) => w.isActive)?.nomor ?? "";
           setWaNumber(wa);
-          setActiveBill(dashRes.data.bills[0] ?? null);
+
+          const activeCode = String(dashRes.data.settings.periodeAktif || "");
+          const active = activeCode
+            ? dashRes.data.bills.find((b) => String(b.periode?.label) === activeCode)
+            : null;
+
+          setActiveBill(active ?? dashRes.data.bills[0] ?? null);
         }
       } finally {
         if (mounted) setLoading(false);
