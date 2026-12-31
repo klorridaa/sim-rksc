@@ -1,13 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 import { AuthGate } from "@/components/app/AuthGate";
 import { MemberPaymentPanel } from "@/components/app/MemberPaymentPanel";
 import { LoadingSkeleton } from "@/components/app/LoadingSkeleton";
 import { StatusBadge } from "@/components/app/StatusBadge";
-import { Button } from "@/components/ui/button";
 
 import { apiGetDashboard, apiGetMe } from "@/lib/api-client";
 import type { Bill, Settings } from "@/lib/app-types";
@@ -24,7 +23,6 @@ export default function DashboardPage() {
 }
 
 function DashboardInner() {
-  const router = useRouter();
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -142,9 +140,9 @@ function DashboardInner() {
             <div className="text-xs font-semibold uppercase tracking-wider text-[#6B6B6B]">Total Sudah Dibayar</div>
             <div className="mt-2 text-2xl font-bold text-[#0F1432] cipher-num">{formatRupiah(alreadyPaid)}</div>
           </div>
-          <Button variant="outline" className="h-10 w-full rounded-[6px] border-[#E8E8EC] bg-transparent text-[#0F1432] hover:bg-[#FAFAFA] sm:w-auto" onClick={() => router.push("/riwayat")}>
+          <Link href="/riwayat" className="inline-flex h-10 w-full items-center justify-center rounded-[6px] border border-[#E8E8EC] bg-transparent px-4 text-sm font-semibold text-[#0F1432] hover:bg-[#FAFAFA] sm:w-auto">
             Lihat Riwayat
-          </Button>
+          </Link>
         </div>
       </div>
     </div>
