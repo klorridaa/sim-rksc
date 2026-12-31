@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import { AuthGate } from "@/components/app/AuthGate";
+import { EmptyState } from "@/components/app/EmptyState";
 import { StatusBadge } from "@/components/app/StatusBadge";
 
 import { Button } from "@/components/ui/button";
@@ -105,10 +106,141 @@ function AdminAnggotaInner() {
     }
   }
 
+  function renderList() {
+    if (list.length === 0) {
+      return (
+        <EmptyState
+          title={tab === "pending" ? "Tidak ada pendaftar pending" : "Belum ada anggota aktif"}
+          description={tab === "pending" ? "Pendaftaran baru akan muncul di sini untuk disetujui." : "Anggota yang disetujui akan tampil di sini."}
+        />
+      );
+    }
+
+    return (
+      <div className="cipher-card p-4 md:p-5">
+        <div className="space-y-3 sm:hidden">
+          {list.map((u) => (
+            <div key={u.id} className="rounded-xl border bg-[#F6F6FB]/50 p-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-sm font-bold text-[#0F1432] break-words">{u.namaLengkap}</div>
+                  <div className="mt-0.5 text-xs font-semibold text-[#6B6B7F] break-all">{u.email}</div>
+                </div>
+                <StatusBadge status={tab === "pending" ? "pending" : "aktif"} className="shrink-0" />
+              </div>
+              <div className="mt-3">
+                <div className="text-xs font-semibold text-[#6B6B7F]">Nominal override</div>
+                <div className="mt-1.5 flex gap-2">
+                  <Input
+                    type="number"
+                    className="min-w-0 flex-1"
+                    value={nominalDraft[u.id] ?? ""}
+                    onChange={(e) => setNominalDraft((d) => ({ ...d, [u.id]: e.target.value }))}
+                    placeholder="(kosong)"
+                  />
+                  <Button
+                    className="bg-[#0F1432] text-[#FFFFFF] hover:bg-[#0F1432]/90"
+                    onClick={() => onSaveNominal(u.id)}
+                    disabled={!!busyById[u.id]}
+                  >
+                    Simpan
+                  </Button>
+                </div>
+              </div>
+              {tab === "pending" ? (
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <Button
+                    className="bg-emerald-500/15 text-emerald-800 hover:bg-emerald-500/20"
+                    onClick={() => onSetStatus(u.id, "aktif")}
+                    disabled={!!busyById[u.id]}
+                  >
+                    Approve
+                  </Button>
+                  <Button
+                    className="border border-[#FF0020]/30 bg-[#FF0020]/10 text-[#FF0020] hover:bg-[#FF0020]/20"
+                    onClick={() => onSetStatus(u.id, "ditolak")}
+                    disabled={!!busyById[u.id]}
+                  >
+                    Tolak
+                  </Button>
+                </div>
+              ) : null}
+            </div>
+          ))}
+        </div>
+
+        <div className="hidden overflow-x-auto sm:block">
+          <Table>
+            <thead>
+              <tr className="text-left cipher-th">
+                <th className="min-w-[180px]">Nama</th>
+                <th className="min-w-[180px]">Email</th>
+                <th className="min-w-[200px]">Nominal override</th>
+                <th className="min-w-[160px]">Status</th>
+                <th className="min-w-[190px]">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {list.map((u) => (
+                <tr key={u.id} className="border-t">
+                  <td className="py-3 text-sm font-semibold text-[#0F1432]">{u.namaLengkap}</td>
+                  <td className="py-3 text-sm font-semibold text-[#6B6B7F]">{u.email}</td>
+                  <td className="py-3">
+                    <div className="flex items-center gap-2">
+                      <Input
+                        type="number"
+                        className="min-w-0 flex-1"
+                        value={nominalDraft[u.id] ?? ""}
+                        onChange={(e) => setNominalDraft((d) => ({ ...d, [u.id]: e.target.value }))}
+                        placeholder="(kosong)"
+                      />
+                      <Button
+                        className="bg-[#0F1432] text-[#FFFFFF] hover:bg-[#0F1432]/90"
+                        onClick={() => onSaveNominal(u.id)}
+                        disabled={!!busyById[u.id]}
+                      >
+                        Simpan
+                      </Button>
+                    </div>
+                  </td>
+                  <td className="py-3">
+                    <StatusBadge status={tab === "pending" ? "pending" : "aktif"} />
+                  </td>
+                  <td className="py-3">
+                    {tab === "pending" ? (
+                      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                        <Button
+                          className="bg-emerald-500/15 text-emerald-800 hover:bg-emerald-500/20"
+                          onClick={() => onSetStatus(u.id, "aktif")}
+                          disabled={!!busyById[u.id]}
+                        >
+                          Approve
+                        </Button>
+                        <Button
+                          className="border border-[#FF0020]/30 bg-[#FF0020]/10 text-[#FF0020] hover:bg-[#FF0020]/20"
+                          onClick={() => onSetStatus(u.id, "ditolak")}
+                          disabled={!!busyById[u.id]}
+                        >
+                          Tolak
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="text-xs font-semibold text-[#6B6B7F]">Aktif</div>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
-      <div className="cipher-card p-5">
-        <div className="flex items-end justify-between gap-4">
+      <div className="cipher-card p-4 md:p-5">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <div className="cipher-title uppercase">Kelola Anggota</div>
             <div className="mt-1 cipher-sub">Approve/Tolak + dispensasi nominal tagihan</div>
@@ -118,135 +250,19 @@ function AdminAnggotaInner() {
       </div>
 
       {loading ? (
-        <div className="cipher-card p-5">Memuat…</div>
+        <div className="cipher-card p-4 md:p-5">Memuat…</div>
       ) : error ? (
-        <div className="cipher-card p-5 text-sm font-semibold text-[#FF0020]">{error}</div>
+        <div className="cipher-card p-4 text-sm font-semibold text-[#FF0020]">{error}</div>
       ) : (
-        <div className="cipher-card p-5">
-          <Tabs value={tab} onValueChange={(v) => setTab(v as "pending" | "aktif")}>
-            <TabsList>
-              <TabsTrigger value="pending">Pending</TabsTrigger>
-              <TabsTrigger value="aktif">Aktif</TabsTrigger>
-            </TabsList>
+        <Tabs value={tab} onValueChange={(v) => setTab(v as "pending" | "aktif")}>
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="pending" className="min-h-[40px]">Pending</TabsTrigger>
+            <TabsTrigger value="aktif" className="min-h-[40px]">Aktif</TabsTrigger>
+          </TabsList>
 
-            <TabsContent value="pending">
-              <Table>
-                <thead>
-                  <tr className="text-left cipher-th">
-                    <th className="min-w-[220px]">Nama</th>
-                    <th className="min-w-[200px]">Email</th>
-                    <th className="min-w-[160px]">Nominal override</th>
-                    <th className="min-w-[180px]">Status</th>
-                    <th className="min-w-[220px]">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {list.map((u) => (
-                    <tr key={u.id} className="border-t">
-                      <td className="py-3 text-sm font-semibold text-[#0F1432]">{u.namaLengkap}</td>
-                      <td className="py-3 text-sm font-semibold text-[#6B6B7F]">{u.email}</td>
-                      <td className="py-3">
-                        <div className="flex items-center gap-2">
-                          <Input
-                            type="number"
-                            value={nominalDraft[u.id] ?? ""}
-                            onChange={(e) => setNominalDraft((d) => ({ ...d, [u.id]: e.target.value }))}
-                            placeholder="(kosong)"
-                          />
-                          <Button
-                            className="h-9 bg-[#0F1432] text-[#FFFFFF] hover:bg-[#0F1432]/90"
-                            onClick={() => onSaveNominal(u.id)}
-                            disabled={!!busyById[u.id]}
-                          >
-                            Simpan
-                          </Button>
-                        </div>
-                      </td>
-                      <td className="py-3">
-                        <StatusBadge status={u.statusAdmin === "pending" ? "pending" : "aktif"} />
-                      </td>
-                      <td className="py-3">
-                        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                          <Button
-                            className="h-9 bg-emerald-500/15 text-emerald-800 hover:bg-emerald-500/20"
-                            onClick={() => onSetStatus(u.id, "aktif")}
-                            disabled={!!busyById[u.id]}
-                          >
-                            Approve
-                          </Button>
-                          <Button
-                            className="h-9 border border-[#FF0020]/30 bg-[#FF0020]/10 text-[#FF0020] hover:bg-[#FF0020]/20"
-                            onClick={() => onSetStatus(u.id, "ditolak")}
-                            disabled={!!busyById[u.id]}
-                          >
-                            Tolak
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-
-                  {list.length === 0 ? (
-                    <tr>
-                      <td colSpan={5} className="py-10 text-center text-sm font-semibold text-[#6B6B7F]">Tidak ada pending</td>
-                    </tr>
-                  ) : null}
-                </tbody>
-              </Table>
-            </TabsContent>
-
-            <TabsContent value="aktif">
-              <Table>
-                <thead>
-                  <tr className="text-left cipher-th">
-                    <th className="min-w-[220px]">Nama</th>
-                    <th className="min-w-[200px]">Email</th>
-                    <th className="min-w-[160px]">Nominal override</th>
-                    <th className="min-w-[180px]">Status</th>
-                    <th className="min-w-[220px]">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {list.map((u) => (
-                    <tr key={u.id} className="border-t">
-                      <td className="py-3 text-sm font-semibold text-[#0F1432]">{u.namaLengkap}</td>
-                      <td className="py-3 text-sm font-semibold text-[#6B6B7F]">{u.email}</td>
-                      <td className="py-3">
-                        <Input
-                          type="number"
-                          value={nominalDraft[u.id] ?? ""}
-                          onChange={(e) => setNominalDraft((d) => ({ ...d, [u.id]: e.target.value }))}
-                          placeholder="(kosong)"
-                        />
-                        <div className="mt-2">
-                          <Button
-                            className="h-9 bg-[#0F1432] text-[#FFFFFF] hover:bg-[#0F1432]/90"
-                            onClick={() => onSaveNominal(u.id)}
-                            disabled={!!busyById[u.id]}
-                          >
-                            Simpan
-                          </Button>
-                        </div>
-                      </td>
-                      <td className="py-3">
-                        <StatusBadge status="aktif" />
-                      </td>
-                      <td className="py-3">
-                        <div className="text-xs font-semibold text-[#6B6B7F]">Aktif</div>
-                      </td>
-                    </tr>
-                  ))}
-
-                  {list.length === 0 ? (
-                    <tr>
-                      <td colSpan={5} className="py-10 text-center text-sm font-semibold text-[#6B6B7F]">Tidak ada anggota aktif</td>
-                    </tr>
-                  ) : null}
-                </tbody>
-              </Table>
-            </TabsContent>
-          </Tabs>
-        </div>
+          <TabsContent value="pending">{renderList()}</TabsContent>
+          <TabsContent value="aktif">{renderList()}</TabsContent>
+        </Tabs>
       )}
     </div>
   );

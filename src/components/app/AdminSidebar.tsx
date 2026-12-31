@@ -5,35 +5,15 @@ import * as React from "react";
 import Image from "next/image";
 import { cn } from "cn";
 
-import { apiAdminGetBills } from "@/lib/api-client";
+import { ADMIN_NAV, hasNotification, type AdminNotifications } from "@/components/app/Admin/admin-nav";
 
-const nav = [
-  { href: "/admin", label: "Overview" },
-  { href: "/admin/verifikasi", label: "Verifikasi" },
-  { href: "/admin/transaksi", label: "Transaksi" },
-  { href: "/admin/anggota", label: "Kelola Anggota" },
-  { href: "/admin/tagihan", label: "Kelola Tagihan" },
-  { href: "/admin/qris", label: "Kelola QRIS" },
-  { href: "/admin/whatsapp", label: "Kelola WhatsApp" },
-];
-
-export function AdminSidebar({ activeHref }: { activeHref?: string }) {
-  const [hasPendingVerif, setHasPendingVerif] = React.useState(false);
-
-  React.useEffect(() => {
-    let mounted = true;
-    async function run() {
-      const res = await apiAdminGetBills();
-      if (!mounted) return;
-      if (!res.ok) return;
-      setHasPendingVerif(res.data.some((b) => b.status === "menunggu_verifikasi"));
-    }
-    run();
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
+export function AdminSidebar({
+  activeHref,
+  notifications,
+}: {
+  activeHref?: string;
+  notifications: AdminNotifications;
+}) {
   return (
     <aside className="hidden w-[260px] shrink-0 border-r bg-[#0F1432] text-[#FFFFFF] md:block">
       <div className="flex h-full flex-col">
@@ -47,27 +27,29 @@ export function AdminSidebar({ activeHref }: { activeHref?: string }) {
         </div>
 
         <nav className="px-3 pb-6">
-          {nav.map((item) => {
+          {ADMIN_NAV.map((item) => {
             const active = activeHref === item.href;
-            const isVerif = item.href === "/admin/verifikasi";
+            const Icon = item.icon;
+            const dot = hasNotification(item.href, notifications);
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "mb-1 relative flex items-center rounded-full px-4 py-2 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-[#FFAA01] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F1432]",
+                  "mb-1 relative flex items-center gap-3 rounded-full px-4 py-2 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-[#FFAA01] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F1432]",
                   active
                     ? "bg-[#FFAA01] text-[#0F1432]"
                     : "text-white/85 hover:bg-white/10 hover:text-white"
                 )}
               >
-                {isVerif && hasPendingVerif ? (
+                <Icon className="size-4 shrink-0" aria-hidden="true" />
+                <span className="flex-1">{item.label}</span>
+                {dot ? (
                   <span
-                    className="mr-2 inline-flex h-2 w-2 rounded-full bg-[#FF0020]"
-                    aria-label="Ada klaim menunggu verifikasi"
+                    className="inline-flex size-2 rounded-full bg-[#FF0020]"
+                    aria-label="Ada item baru"
                   />
                 ) : null}
-                {item.label}
               </Link>
             );
           })}

@@ -96,7 +96,7 @@ function AdminQrisInner() {
 
   return (
     <div className="space-y-6">
-      <div className="cipher-card p-5">
+      <div className="cipher-card p-4 md:p-5">
         <div>
           <div className="cipher-title uppercase">Kelola QRIS</div>
           <div className="mt-1 cipher-sub">Set qris_static admin + preview QRIS dinamis</div>
@@ -104,12 +104,12 @@ function AdminQrisInner() {
       </div>
 
       {loading || !settings ? (
-        <div className="cipher-card p-5">Memuat…</div>
+        <div className="cipher-card p-4 md:p-5">Memuat…</div>
       ) : error ? (
-        <div className="cipher-card p-5 text-sm font-semibold text-[#FF0020]">{error}</div>
+        <div className="cipher-card p-4 text-sm font-semibold text-[#FF0020]">{error}</div>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2">
-          <div className="cipher-card p-5">
+        <div className="grid gap-4 md:grid-cols-2 md:gap-6">
+          <div className="cipher-card p-4 md:p-5">
             <div className="cipher-title">qris_static</div>
             <div className="mt-1 text-xs font-semibold text-[#FF0020]">
               Simpan aman. Jangan bagikan ke user.
@@ -119,7 +119,7 @@ function AdminQrisInner() {
               <div className="flex items-center justify-between gap-3">
                 <div className="text-xs font-semibold text-[#6B6B7F]">Nilai statis</div>
                 <Button
-                  className="h-8 bg-white text-[#0F1432] border border-[#0F1432]/20 hover:bg-[#0F1432]/5"
+                  className="bg-white text-[#0F1432] border border-[#0F1432]/20 hover:bg-[#0F1432]/5"
                   onClick={() => setShowStatic((s) => !s)}
                 >
                   {showStatic ? "Sembunyikan" : "Lihat"}
@@ -147,7 +147,7 @@ function AdminQrisInner() {
             </div>
           </div>
 
-          <div className="cipher-card p-5">
+          <div className="cipher-card p-4 md:p-5">
             <div className="cipher-title">Preview QRIS dinamis</div>
             <div className="mt-1 cipher-sub">Gunakan nominal uji (admin-only)</div>
 

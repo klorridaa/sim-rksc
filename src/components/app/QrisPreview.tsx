@@ -10,8 +10,7 @@ export function QrisPreview({ amount, dataUrl }: { amount: number; dataUrl?: str
         <div className="text-xs font-semibold text-[#0F1432]/80">Preview QRIS</div>
         <div
           aria-label={dataUrl ? "QRIS dinamis" : "QRIS belum tersedia"}
-          className="flex items-center justify-center rounded-lg bg-[#0F1432] text-white"
-          style={{ width: 180, height: 180 }}
+          className="flex aspect-square w-full max-w-[180px] items-center justify-center rounded-lg bg-[#0F1432] text-white"
         >
           {dataUrl ? (
             <Image src={dataUrl} alt="QRIS dinamis" width={180} height={180} unoptimized />

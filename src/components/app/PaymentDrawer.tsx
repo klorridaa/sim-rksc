@@ -71,9 +71,9 @@ export function PaymentDrawer({
   return (
     <div className="cipher-card p-4 md:p-6" aria-label="Alur Pembayaran QRIS">
       <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-        <div>
+        <div className="min-w-0">
           <div className="text-sm font-semibold text-[#0F1432]">Alur Pembayaran QRIS</div>
-          <div className="mt-1 text-xs text-[#6B6B7F]">
+          <div className="mt-1 text-xs text-[#6B6B7F] break-words">
             {alreadyVerified
               ? "Status sudah masuk proses verifikasi. Lanjut ke WhatsApp untuk kirim bukti."
               : "Mulai dari Scan QRIS, lalu klaim dengan kode konfirmasi."}
@@ -89,7 +89,7 @@ export function PaymentDrawer({
             <div className="mt-2 text-2xl font-black text-[#0F1432] cipher-num">
               Rp {nominal.toLocaleString("id-ID")}
             </div>
-            <div className="mt-1 text-xs text-[#6B6B7F]">Untuk {memberName} ({email})</div>
+            <div className="mt-1 text-xs text-[#6B6B7F] break-words">Untuk {memberName} ({email})</div>
           </div>
 
           <QrisPreview amount={nominal} dataUrl={qrisDataUrl} />

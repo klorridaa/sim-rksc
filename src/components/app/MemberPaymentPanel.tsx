@@ -70,14 +70,14 @@ export function MemberPaymentPanel() {
   const status = activeBill?.status ?? "belum_bayar";
   return (
     <div className="space-y-6">
-      <div className="cipher-card p-5">
-        <div className="flex items-start justify-between gap-4">
-          <div>
+      <div className="cipher-card p-4 md:p-5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
             <div className="text-xs font-semibold text-[#6B6B7F]">Status Tagihan Periode Aktif</div>
             <div className="mt-2 text-2xl font-black text-[#0F1432] cipher-num">{activeBill ? `Rp ${activeBill.nominal.toLocaleString("id-ID")}` : "-"}</div>
             <div className="mt-1 text-xs font-semibold text-[#6B6B7F]">Periode: {activeBill?.periode.label ?? "-"}</div>
           </div>
-          <StatusBadge status={status} />
+          <StatusBadge status={status} className="shrink-0" />
         </div>
       </div>
 

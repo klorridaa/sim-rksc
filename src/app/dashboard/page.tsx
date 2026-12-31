@@ -81,23 +81,23 @@ function DashboardInner() {
   return (
     <div className="space-y-6">
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="cipher-hero cipher-card relative bg-[#0F1432] p-5 text-white">
+        <div className="cipher-hero cipher-card relative bg-[#0F1432] p-4 text-white md:p-5">
           <div className="cipher-binary absolute inset-0" />
           <div className="relative">
             <div className="cipher-th text-white/70">Saldo Kas Kelas</div>
-            <div className="mt-2 cipher-num text-3xl font-black">{formatRupiah(saldo)}</div>
+            <div className="mt-2 cipher-num text-2xl font-black sm:text-3xl">{formatRupiah(saldo)}</div>
             <div className="mt-2 text-xs font-semibold text-white/70">Saldo berjalan dari transaksi terverifikasi</div>
           </div>
         </div>
 
-        <div className="cipher-card p-5">
-          <div className="flex items-start justify-between gap-4">
-            <div>
+        <div className="cipher-card p-4 md:p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
               <div className="cipher-th">Status Tagihan Periode Aktif</div>
               <div className="mt-2 text-2xl font-black text-[#0F1432] cipher-num">{formatRupiah(activeBill?.nominal ?? 0)}</div>
               <div className="mt-1 text-xs font-semibold text-[#6B6B7F]">Periode: {activeBill?.periode?.label ?? "-"}</div>
             </div>
-            <StatusBadge status={status} />
+            <StatusBadge status={status} className="shrink-0" />
           </div>
 
           <div className="mt-4">
@@ -112,13 +112,13 @@ function DashboardInner() {
 
       <MemberPaymentPanel />
 
-      <div className="cipher-card p-5">
-        <div className="flex items-start justify-between gap-4">
+      <div className="cipher-card p-4 md:p-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="cipher-th">Total Sudah Dibayar</div>
             <div className="mt-2 text-2xl font-black text-[#0F1432] cipher-num">{formatRupiah(alreadyPaid)}</div>
           </div>
-          <Button variant="outline" className="h-10 border-[#0F1432]/20" onClick={() => router.push("/riwayat")}>
+          <Button variant="outline" className="h-10 w-full border-[#0F1432]/20 sm:w-auto" onClick={() => router.push("/riwayat")}>
             Lihat Riwayat
           </Button>
         </div>

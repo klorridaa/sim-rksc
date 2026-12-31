@@ -65,7 +65,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-[420px] p-6">
+    <div className="mx-auto w-full max-w-[420px]">
       <div className="flex items-center gap-3">
         <CipherLogoBlock />
         <div>
@@ -74,7 +74,7 @@ export default function LoginPage() {
         </div>
       </div>
 
-      <form className="mt-6 space-y-4" onSubmit={onSubmit}>
+      <form className="mt-5 space-y-3.5" onSubmit={onSubmit}>
         <LabeledInput
           id="email"
           label="Email"
@@ -88,7 +88,7 @@ export default function LoginPage() {
         <PasswordInput id="password" value={password} onChange={setPassword} />
 
         {globalError ? (
-          <div className="rounded-xl border border-[#FF0020]/30 bg-[#FF0020]/10 p-3 text-xs font-semibold text-[#FF0020]">
+          <div role="alert" className="rounded-xl border border-[#FF0020]/30 bg-[#FF0020]/10 p-3 text-xs font-semibold break-words text-[#FF0020]">
             {globalError}
           </div>
         ) : null}

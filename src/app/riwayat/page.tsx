@@ -5,12 +5,21 @@ import * as React from "react";
 import { AuthGate } from "@/components/app/AuthGate";
 import { apiGetBillsMe } from "@/lib/api-client";
 import { CurrencyText } from "@/components/app/CurrencyText";
+import { EmptyState } from "@/components/app/EmptyState";
 import { StatusBadge } from "@/components/app/StatusBadge";
 import { LoadingSkeleton } from "@/components/app/LoadingSkeleton";
 import type { Bill } from "@/lib/app-types";
 
 import { Button } from "@/components/ui/button";
 import { Table } from "@/components/ui/table";
+
+const FILTERS = [
+  { key: "semua", label: "Semua" },
+  { key: "belum_bayar", label: "Belum bayar" },
+  { key: "menunggu_verifikasi", label: "Menunggu verifikasi" },
+  { key: "lunas", label: "Lunas" },
+  { key: "ditolak", label: "Ditolak" },
+] as const;
 
 export default function RiwayatPage() {
   return (
@@ -22,7 +31,7 @@ export default function RiwayatPage() {
 
 function RiwayatInner() {
   const [loading, setLoading] = React.useState(true);
-  const [filter, setFilter] = React.useState<"semua" | "belum_bayar" | "menunggu_verifikasi" | "lunas" | "ditolak">("semua");
+  const [filter, setFilter] = React.useState<(typeof FILTERS)[number]["key"]>("semua");
   const [bills, setBills] = React.useState<Bill[]>([]);
 
   React.useEffect(() => {
@@ -51,66 +60,82 @@ function RiwayatInner() {
   if (loading) return <LoadingSkeleton lines={8} />;
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap gap-2">
-        {[
-          "semua",
-          "belum_bayar",
-          "menunggu_verifikasi",
-          "lunas",
-          "ditolak",
-        ].map((k) => {
-          const active = filter === k;
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+        {FILTERS.map(({ key, label }) => {
+          const active = filter === key;
           return (
             <Button
-              key={k}
+              key={key}
               variant={active ? "default" : "outline"}
-              className={active ? "bg-[#FFAA01] text-[#0F1432]" : "border-[#0F1432]/20"}
-              onClick={() => setFilter(k as typeof filter)}
+              className={active ? "w-full bg-[#FFAA01] text-[#0F1432] sm:w-auto" : "w-full border-[#0F1432]/20 sm:w-auto"}
+              onClick={() => setFilter(key)}
             >
-              {k.replaceAll("_", " ")}
+              {label}
             </Button>
           );
         })}
       </div>
 
-      <div className="rounded-2xl border bg-white p-4">
-        <div className="overflow-x-auto">
-          <Table>
-            <thead>
-              <tr className="text-left cipher-th">
-                <th className="min-w-[140px]">Periode</th>
-                <th className="min-w-[120px]">Nominal</th>
-                <th className="min-w-[190px]">Status</th>
-                <th className="min-w-[220px]">Kode</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((b) => (
-                <tr key={b.id} className="border-t">
-                  <td className="py-3 text-sm font-semibold text-[#0F1432]">{b.periode?.label}</td>
-                  <td className="py-3 text-sm font-semibold text-[#0F1432]">
+      {filtered.length === 0 ? (
+        <EmptyState
+          title="Belum ada riwayat"
+          description={filter === "semua" ? "Tagihan akan tampil setelah periode aktif dibuat admin." : "Tidak ada tagihan dengan status ini."}
+        />
+      ) : (
+        <div className="cipher-card p-4">
+          <div className="space-y-3 sm:hidden">
+            {filtered.map((b) => (
+              <div key={b.id} className="rounded-xl border bg-[#F6F6FB]/50 p-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-[#6B6B7F]">Periode</div>
+                    <div className="text-sm font-bold text-[#0F1432]">{b.periode?.label}</div>
+                  </div>
+                  <StatusBadge status={b.status} />
+                </div>
+                <div className="mt-3 flex items-center justify-between gap-2 border-t pt-2.5">
+                  <div className="text-sm font-black text-[#0F1432] cipher-num">
                     <CurrencyText value={b.nominal} />
-                  </td>
-                  <td className="py-3">
-                    <StatusBadge status={b.status} />
-                  </td>
-                  <td className="py-3 text-sm font-semibold text-[#6B6B7F]">
-                    <span className="cipher-num">{b.kodeKonfirmasi ?? "-"}</span>
-                  </td>
+                  </div>
+                  <div className="text-xs font-semibold text-[#6B6B7F]">
+                    Kode: <span className="cipher-num text-[#0F1432]">{b.kodeKonfirmasi ?? "-"}</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden overflow-x-auto sm:block">
+            <Table>
+              <thead>
+                <tr className="text-left cipher-th">
+                  <th className="min-w-[120px]">Periode</th>
+                  <th className="min-w-[120px]">Nominal</th>
+                  <th className="min-w-[180px]">Status</th>
+                  <th className="min-w-[160px]">Kode</th>
                 </tr>
-              ))}
-              {filtered.length === 0 ? (
-                <tr>
-                  <td colSpan={4} className="py-5 text-center text-sm font-semibold text-[#6B6B7F]">
-                    Tidak ada data
-                  </td>
-                </tr>
-              ) : null}
-            </tbody>
-          </Table>
+              </thead>
+              <tbody>
+                {filtered.map((b) => (
+                  <tr key={b.id} className="border-t">
+                    <td className="py-3 text-sm font-semibold text-[#0F1432]">{b.periode?.label}</td>
+                    <td className="py-3 text-sm font-semibold text-[#0F1432]">
+                      <CurrencyText value={b.nominal} />
+                    </td>
+                    <td className="py-3">
+                      <StatusBadge status={b.status} />
+                    </td>
+                    <td className="py-3 text-sm font-semibold text-[#6B6B7F]">
+                      <span className="cipher-num">{b.kodeKonfirmasi ?? "-"}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

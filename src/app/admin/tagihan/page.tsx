@@ -113,7 +113,7 @@ function AdminTagihanInner() {
 
   return (
     <div className="space-y-6">
-      <div className="cipher-card p-5">
+      <div className="cipher-card p-4 md:p-5">
         <div>
           <div className="cipher-title uppercase">Kelola Tagihan</div>
           <div className="mt-1 cipher-sub">Set periode + nominal, lalu generate tagihan periode ini</div>
@@ -121,16 +121,16 @@ function AdminTagihanInner() {
       </div>
 
       {loading || !settings ? (
-        <div className="cipher-card p-5">Memuat…</div>
+        <div className="cipher-card p-4 md:p-5">Memuat…</div>
       ) : error ? (
-        <div className="cipher-card p-5 text-sm font-semibold text-[#FF0020]">{error}</div>
+        <div className="cipher-card p-4 text-sm font-semibold text-[#FF0020]">{error}</div>
       ) : (
-        <div className="cipher-card p-5">
-          <div className="grid gap-5 md:grid-cols-2">
+        <div className="cipher-card p-4 md:p-5">
+          <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-1">
               <div className="text-xs font-semibold text-[#6B6B7F]">Periode tagihan</div>
               <Select value={settings.periode_tagihan} onValueChange={(v) => setSettings((s) => (s ? { ...s, periode_tagihan: v as SheetSettings["periode_tagihan"] } : s))}>
-                <SelectTrigger>
+                <SelectTrigger className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -165,13 +165,13 @@ function AdminTagihanInner() {
             </div>
           </div>
 
-          <div className="mt-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <Button className="h-10 bg-[#0F1432] text-[#FFFFFF] hover:bg-[#0F1432]/90" onClick={onSave} disabled={saveBusy}>
+          <div className="mt-5 grid gap-3 md:flex md:items-center md:justify-between">
+            <Button className="h-10 w-full bg-[#0F1432] text-[#FFFFFF] hover:bg-[#0F1432]/90 md:w-auto" onClick={onSave} disabled={saveBusy}>
               {saveBusy ? "Menyimpan…" : "Simpan setting"}
             </Button>
 
             <Button
-              className="h-10 bg-[#FFAA01] text-[#0F1432] hover:bg-[#FFAA01]/90"
+              className="h-10 w-full bg-[#FFAA01] text-[#0F1432] hover:bg-[#FFAA01]/90 md:w-auto"
               onClick={() => setModalOpen(true)}
               disabled={!periodeForApi || genBusy}
             >

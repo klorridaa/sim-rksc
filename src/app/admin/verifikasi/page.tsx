@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import { AuthGate } from "@/components/app/AuthGate";
+import { EmptyState } from "@/components/app/EmptyState";
 import { StatusBadge } from "@/components/app/StatusBadge";
 import { ConfirmModal } from "@/components/app/ConfirmModal";
 
@@ -99,7 +100,7 @@ function AdminVerifikasiInner() {
 
   return (
     <div className="space-y-6">
-      <div className="cipher-card p-5">
+      <div className="cipher-card p-4 md:p-5">
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
             <div className="cipher-title uppercase">Verifikasi Pembayaran</div>
@@ -108,7 +109,7 @@ function AdminVerifikasiInner() {
 
           <div className="flex w-full flex-col gap-2 md:w-auto md:flex-row md:items-center">
             <div className="w-full md:w-[320px]">
-              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama/email/kode/periode" />
+              <Input className="w-full" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama/email/kode/periode" />
             </div>
             <div className="text-xs font-semibold text-[#6B6B7F]">{pending.length} item</div>
           </div>
@@ -116,77 +117,110 @@ function AdminVerifikasiInner() {
       </div>
 
       {loading ? (
-        <div className="cipher-card p-5">Memuat…</div>
+        <div className="cipher-card p-4 md:p-5">Memuat…</div>
       ) : error ? (
-        <div className="cipher-card p-5 text-sm font-semibold text-[#FF0020]">{error}</div>
+        <div className="cipher-card p-4 text-sm font-semibold text-[#FF0020]">{error}</div>
+      ) : pending.length === 0 ? (
+        <EmptyState
+          title="Tidak ada klaim menunggu verifikasi"
+          description={q ? "Coba kata kunci lain." : "Klaim pembayaran baru akan muncul di sini."}
+        />
       ) : (
-        <div className="cipher-card p-5">
-          <Table>
-            <thead>
-              <tr className="text-left cipher-th">
-                <th className="min-w-[220px]">Nama</th>
-                <th className="min-w-[200px]">Email</th>
-                <th className="min-w-[160px]">Periode</th>
-                <th className="min-w-[150px]">Nominal</th>
-                <th className="min-w-[160px]">Kode Konfirmasi</th>
-                <th className="min-w-[220px]">Waktu Klaim</th>
-                <th className="min-w-[240px]">Aksi</th>
-              </tr>
-            </thead>
-            <tbody>
-              {pending.map((b) => (
-                <tr key={b.id} className="border-t">
-                  <td className="py-3 text-sm font-semibold text-[#0F1432]">{b.namaLengkap ?? "-"}</td>
-                  <td className="py-3 text-sm font-semibold text-[#6B6B7F]">{b.email ?? "-"}</td>
-                  <td className="py-3 text-sm font-semibold text-[#0F1432]">{b.periode.label}</td>
-                  <td className="py-3 text-sm font-semibold text-[#0F1432]">{formatRupiah(b.nominal)}</td>
-                  <td className="py-3 text-sm font-semibold">
-                    <span className="cipher-num tracking-[0.3em]">{(b.kodeKonfirmasi ?? "").slice(0, 4)}</span>
-                  </td>
-                  <td className="py-3 text-sm font-semibold text-[#6B6B7F]">{formatDateTime(b.waktuKlaimISO)}</td>
-                  <td className="py-3">
-                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                      <div className="flex-1">
-                        <StatusBadge status={b.status} className="w-full justify-center" />
-                      </div>
-                      <Button
-                        className="h-9 bg-emerald-500/15 text-emerald-800 hover:bg-emerald-500/20"
-                        onClick={() =>
-                          setModal({
-                            open: true,
-                            billId: b.id,
-                            action: "approve",
-                          })
-                        }
-                      >
-                        Setujui
-                      </Button>
-                      <Button
-                        className="h-9 border border-[#FF0020]/30 bg-[#FF0020]/10 text-[#FF0020] hover:bg-[#FF0020]/20"
-                        onClick={() =>
-                          setModal({
-                            open: true,
-                            billId: b.id,
-                            action: "reject",
-                          })
-                        }
-                      >
-                        Tolak
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+        <div className="cipher-card p-4 md:p-5">
+          <div className="space-y-3 sm:hidden">
+            {pending.map((b) => (
+              <div key={b.id} className="rounded-xl border bg-[#F6F6FB]/50 p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold text-[#0F1432] break-words">{b.namaLengkap ?? "-"}</div>
+                    <div className="mt-0.5 text-xs font-semibold text-[#6B6B7F] break-all">{b.email ?? "-"}</div>
+                  </div>
+                  <StatusBadge status={b.status} className="shrink-0" />
+                </div>
+                <div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 text-xs">
+                  <div>
+                    <div className="cipher-th">Periode</div>
+                    <div className="mt-1 font-semibold text-[#0F1432]">{b.periode.label}</div>
+                  </div>
+                  <div>
+                    <div className="cipher-th">Nominal</div>
+                    <div className="mt-1 font-semibold text-[#0F1432] cipher-num">{formatRupiah(b.nominal)}</div>
+                  </div>
+                  <div>
+                    <div className="cipher-th">Kode</div>
+                    <div className="mt-1 font-semibold tracking-[0.2em] text-[#0F1432] cipher-num">{(b.kodeKonfirmasi ?? "").slice(0, 4)}</div>
+                  </div>
+                  <div>
+                    <div className="cipher-th">Waktu klaim</div>
+                    <div className="mt-1 font-semibold text-[#6B6B7F]">{formatDateTime(b.waktuKlaimISO)}</div>
+                  </div>
+                </div>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <Button
+                    className="bg-emerald-500/15 text-emerald-800 hover:bg-emerald-500/20"
+                    onClick={() => setModal({ open: true, billId: b.id, action: "approve" })}
+                  >
+                    Setujui
+                  </Button>
+                  <Button
+                    className="border border-[#FF0020]/30 bg-[#FF0020]/10 text-[#FF0020] hover:bg-[#FF0020]/20"
+                    onClick={() => setModal({ open: true, billId: b.id, action: "reject" })}
+                  >
+                    Tolak
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
 
-              {pending.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="py-10 text-center text-sm font-semibold text-[#6B6B7F]">
-                    Tidak ada klaim menunggu verifikasi
-                  </td>
+          <div className="hidden overflow-x-auto sm:block">
+            <Table>
+              <thead>
+                <tr className="text-left cipher-th">
+                  <th className="min-w-[180px]">Nama</th>
+                  <th className="min-w-[180px]">Email</th>
+                  <th className="min-w-[140px]">Periode</th>
+                  <th className="min-w-[140px]">Nominal</th>
+                  <th className="min-w-[150px]">Kode Konfirmasi</th>
+                  <th className="min-w-[190px]">Waktu Klaim</th>
+                  <th className="min-w-[210px]">Aksi</th>
                 </tr>
-              ) : null}
-            </tbody>
-          </Table>
+              </thead>
+              <tbody>
+                {pending.map((b) => (
+                  <tr key={b.id} className="border-t">
+                    <td className="py-3 text-sm font-semibold text-[#0F1432]">{b.namaLengkap ?? "-"}</td>
+                    <td className="py-3 text-sm font-semibold text-[#6B6B7F]">{b.email ?? "-"}</td>
+                    <td className="py-3 text-sm font-semibold text-[#0F1432]">{b.periode.label}</td>
+                    <td className="py-3 text-sm font-semibold text-[#0F1432]">{formatRupiah(b.nominal)}</td>
+                    <td className="py-3 text-sm font-semibold">
+                      <span className="cipher-num tracking-[0.3em]">{(b.kodeKonfirmasi ?? "").slice(0, 4)}</span>
+                    </td>
+                    <td className="py-3 text-sm font-semibold text-[#6B6B7F]">{formatDateTime(b.waktuKlaimISO)}</td>
+                    <td className="py-3">
+                      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                        <div className="flex-1">
+                          <StatusBadge status={b.status} className="w-full justify-center" />
+                        </div>
+                        <Button
+                          className="bg-emerald-500/15 text-emerald-800 hover:bg-emerald-500/20"
+                          onClick={() => setModal({ open: true, billId: b.id, action: "approve" })}
+                        >
+                          Setujui
+                        </Button>
+                        <Button
+                          className="border border-[#FF0020]/30 bg-[#FF0020]/10 text-[#FF0020] hover:bg-[#FF0020]/20"
+                          onClick={() => setModal({ open: true, billId: b.id, action: "reject" })}
+                        >
+                          Tolak
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          </div>
         </div>
       )}
 

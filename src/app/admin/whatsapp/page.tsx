@@ -128,7 +128,7 @@ function AdminWhatsappInner() {
 
   return (
     <div className="space-y-6">
-      <div className="cipher-card p-5">
+      <div className="cipher-card p-4 md:p-5">
         <div>
           <div className="cipher-title uppercase">Kelola WhatsApp</div>
           <div className="mt-1 cipher-sub">Maksimal 3 nomor. Pilih 1 sebagai aktif/utama.</div>
@@ -136,11 +136,11 @@ function AdminWhatsappInner() {
       </div>
 
       {loading || !settings ? (
-        <div className="cipher-card p-5">Memuat…</div>
+        <div className="cipher-card p-4 md:p-5">Memuat…</div>
       ) : error ? (
-        <div className="cipher-card p-5 text-sm font-semibold text-[#FF0020]">{error}</div>
+        <div className="cipher-card p-4 text-sm font-semibold text-[#FF0020]">{error}</div>
       ) : (
-        <div className="cipher-card p-5">
+        <div className="cipher-card p-4 md:p-5">
           <div className="grid gap-4 md:grid-cols-2">
             {displayEntries.map((e, idx) => (
               <div key={idx} className="space-y-2 rounded-xl border bg-[#F6F6FB] p-4">
@@ -172,7 +172,7 @@ function AdminWhatsappInner() {
           </div>
 
           <div className="mt-5 flex items-center justify-end">
-            <Button className="h-10 bg-[#FFAA01] text-[#0F1432] hover:bg-[#FFAA01]/90" onClick={onSave} disabled={saveBusy}>
+            <Button className="h-10 w-full bg-[#FFAA01] text-[#0F1432] hover:bg-[#FFAA01]/90 sm:w-auto" onClick={onSave} disabled={saveBusy}>
               {saveBusy ? "Menyimpan…" : "Simpan"}
             </Button>
           </div>
