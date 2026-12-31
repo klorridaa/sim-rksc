@@ -209,11 +209,3 @@ export function getBulanKodeIni(date = new Date()): string {
 export function getPeriodeKodeIni(periodeTagihan: "mingguan" | "bulanan", date = new Date()): string {
   return periodeTagihan === "bulanan" ? getBulanKodeIni(date) : getMingguKodeIni(date);
 }
-
-export function isStartOfPeriodeWIB(periodeTagihan: "mingguan" | "bulanan", date = new Date()): boolean {
-  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Jakarta", weekday: "short", day: "2-digit" }).formatToParts(date);
-  const weekday = parts.find((p) => p.type === "weekday")?.value ?? "";
-  const day = Number(parts.find((p) => p.type === "day")?.value ?? "0");
-  if (periodeTagihan === "bulanan") return day === 1;
-  return weekday === "Mon";
-}

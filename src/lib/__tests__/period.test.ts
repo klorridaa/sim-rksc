@@ -6,7 +6,6 @@ import {
   getBulanKodeIni,
   getMingguKodeOffsetWeeks,
   getPeriodeKodeIni,
-  isStartOfPeriodeWIB,
   normalizePeriodeCode,
   parsePeriode,
 } from "@/lib/period";
@@ -53,15 +52,5 @@ describe("period helper", () => {
     const d = new Date("2026-01-31T17:00:00Z");
     expect(getPeriodeKodeIni("bulanan", d)).toBe("2026/02");
     expect(getPeriodeKodeIni("mingguan", d)).toMatch(/^\d{4}-W\d{2}$/);
-  });
-
-  it("isStartOfPeriodeWIB deteksi Senin/tanggal 1", () => {
-    const mondayWib = new Date("2026-01-04T17:00:00Z"); // Mon 2026-01-05 00:00 WIB
-    const day1Wib = new Date("2026-01-31T17:00:00Z"); // 2026-02-01 00:00 WIB
-    const otherDay = new Date("2026-01-05T17:00:00Z"); // Tue 2026-01-06 WIB
-    expect(isStartOfPeriodeWIB("mingguan", mondayWib)).toBe(true);
-    expect(isStartOfPeriodeWIB("mingguan", otherDay)).toBe(false);
-    expect(isStartOfPeriodeWIB("bulanan", day1Wib)).toBe(true);
-    expect(isStartOfPeriodeWIB("bulanan", mondayWib)).toBe(false);
   });
 });

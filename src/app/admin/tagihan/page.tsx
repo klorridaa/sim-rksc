@@ -24,10 +24,8 @@ import type { SheetSettings } from "@/lib/sheets-contract";
 import {
   formatPeriodeLabel,
   formatPeriodeShortLabel,
-  getMingguKodeIni,
-  getMingguKodeOffsetWeeks,
+  getPeriodeKodeIni,
   listMingguKodeTerakhir,
-  normalizePeriodeCode,
   parsePeriode,
 } from "@/lib/period";
 import { computeWeeklyRecap, formatWaPenunggak } from "@/lib/weekly-bills";
@@ -102,9 +100,10 @@ function AdminTagihanInner() {
     void loadAll();
   }, []);
 
+  const isMingguan = settings?.periode_tagihan === "mingguan";
   const periodeForApi = React.useMemo(() => {
     if (!settings) return "";
-    return normalizePeriodeCode(settings.periode_aktif);
+    return getPeriodeKodeIni(settings.periode_tagihan, new Date());
   }, [settings]);
 
   const parsedPeriode = React.useMemo(() => {
@@ -113,12 +112,12 @@ function AdminTagihanInner() {
     return parsed.kind === "unknown" ? null : parsed;
   }, [periodeForApi]);
 
-  const isMingguan = settings?.periode_tagihan === "mingguan";
-  const mingguIniCode = isMingguan ? (parsedPeriode?.kind === "weekly" ? parsedPeriode.code : "") : "";
+  const mingguIniCode = isMingguan && parsedPeriode?.kind === "weekly" ? parsedPeriode.code : "";
   const weekCodes = React.useMemo(
     () => (mingguIniCode ? listMingguKodeTerakhir(mingguIniCode, 6) : []),
     [mingguIniCode]
   );
+  const periodeLabel = periodeForApi ? formatPeriodeLabel(periodeForApi) : "-";
 
 
   async function onSave() {
@@ -127,8 +126,8 @@ function AdminTagihanInner() {
       setSaveBusy(true);
       const patch: Partial<SheetSettings> = {
         periode_tagihan: settings.periode_tagihan,
-        periode_aktif: settings.periode_aktif,
         nominal_default: settings.nominal_default,
+        periode_aktif: periodeForApi,
       };
       const res = await apiAdminUpdateSettings(patch);
       if (!res.ok) throw new Error(res.error);
@@ -144,16 +143,7 @@ function AdminTagihanInner() {
   async function onGenerate() {
     if (!settings) return;
     if (!periodeForApi || !parsedPeriode) {
-      toast.error("periode_aktif harus format YYYY/MM atau YYYY-Www");
-      return;
-    }
-
-    if (isMingguan && parsedPeriode.kind !== "weekly") {
-      toast.error("Mode mingguan butuh periode_aktif format YYYY-Www");
-      return;
-    }
-    if (!isMingguan && parsedPeriode.kind !== "monthly") {
-      toast.error("Mode bulanan butuh periode_aktif format YYYY/MM (atau YYYY-MM)");
+      toast.error("Periode otomatis tidak valid");
       return;
     }
 
@@ -271,65 +261,12 @@ function AdminTagihanInner() {
               />
             </div>
 
-            <div className="space-y-1 md:col-span-2">
-              <div className="text-xs font-semibold text-[#6B6B6B]">Periode aktif</div>
-              <Input
-                value={settings.periode_aktif}
-                onChange={(e) => setSettings((s) => (s ? { ...s, periode_aktif: e.target.value } : s))}
-                placeholder={isMingguan ? "YYYY-Www (contoh: 2026-W53)" : "YYYY-MM (contoh: 2026-12)"}
-              />
+          </div>
 
-              {isMingguan ? (
-                <div className="mt-3 space-y-3">
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="h-9 rounded-[6px] border-[#E8E8EC] bg-transparent text-[#0F1432] hover:bg-[#FAFAFA]"
-                      onClick={() => setSettings((s) => (s ? { ...s, periode_aktif: getMingguKodeIni(new Date()) } : s))}
-                    >
-                      Minggu Ini
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="h-9 rounded-[6px] border-[#E8E8EC] bg-transparent text-[#0F1432] hover:bg-[#FAFAFA]"
-                      onClick={() => setSettings((s) => (s ? { ...s, periode_aktif: getMingguKodeOffsetWeeks(1, new Date()) } : s))}
-                    >
-                      Minggu Depan
-                    </Button>
-                  </div>
-
-                  <div className="grid gap-3 md:grid-cols-2">
-                    <div className="space-y-1">
-                      <div className="text-xs font-semibold text-[#6B6B6B]">Pilih tanggal (mengambil minggu ISO)</div>
-                      <Input
-                        type="date"
-                        className="rounded-[6px] border-[#E8E8EC]"
-                        onChange={(e) => {
-                          const v = e.target.value;
-                          if (!v) return;
-                          const d = new Date(v);
-                          const code = getMingguKodeIni(d);
-                          setSettings((s) => (s ? { ...s, periode_aktif: code } : s));
-                        }}
-                      />
-                    </div>
-
-                    <div className="space-y-1">
-                      <div className="text-xs font-semibold text-[#6B6B6B]">Periode terpilih</div>
-                      <div className="text-sm font-semibold text-[#0F1432]">
-                        {periodeForApi ? formatPeriodeLabel(periodeForApi) : "-"}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="mt-1 text-xs text-[#6B6B6B]">
-                  Untuk generate tagihan, butuh format YYYY/MM. Input YYYY-MM otomatis dikonversi.
-                </div>
-              )}
-            </div>
+          <div className="rounded-[10px] border border-[#E8E8EC] bg-[#FAFAFA] px-4 py-3">
+            <div className="text-xs font-semibold text-[#6B6B6B]">Periode otomatis saat ini</div>
+            <div className="mt-1 text-sm font-bold text-[#0F1432]">{periodeLabel}</div>
+            <div className="mt-1 text-xs text-[#6B6B6B]">Kode: <span className="cipher-num">{periodeForApi || "-"}</span> (WIB)</div>
           </div>
 
           <div className="mt-2 grid gap-3 md:flex md:items-center md:justify-between">
