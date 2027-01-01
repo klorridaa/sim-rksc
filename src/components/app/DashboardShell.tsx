@@ -34,18 +34,28 @@ export default function DashboardShell({ children }: { children: React.ReactNode
         <AdminSidebar activeHref={pathname} role={role} />
         <div className="min-h-screen lg:ml-[260px]">
           <main className="flex min-w-0 flex-1 flex-col">
-            <header className="sticky top-0 z-30 border-b border-border bg-white">
-              <div className="flex h-[52px] items-center justify-between gap-3 px-4 md:px-6">
-                <Link href="/dashboard" aria-label="Kembali ke Dashboard" className="flex min-w-0 items-center gap-3 transition-opacity hover:opacity-85 cursor-pointer">
-                  <div className="relative h-9 w-9 shrink-0 lg:hidden">
-                    <Image src="/assets/brand/CIPHER_LogoIcon_On-Navy.png" alt="CIPHER" fill className="object-contain" sizes="36px" />
+            <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
+              <div className="flex h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+                <Link href="/dashboard" aria-label="Kembali ke Dashboard" className="group flex min-w-0 items-center gap-3 rounded-lg transition-opacity hover:opacity-90">
+                  <div className="relative grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-slate-200/70 bg-slate-50/80 p-1 lg:hidden">
+                    <div className="relative h-full w-full">
+                      <Image src="/assets/brand/CIPHER_LogoIcon_On-Navy.png" alt="CIPHER" fill className="object-contain" sizes="36px" />
+                    </div>
                   </div>
                   <div className="min-w-0">
-                    <div className="cipher-title text-sm font-bold tracking-[-0.03em] text-primary">SIM Kas Kelas</div>
-                    <div className="cipher-sub text-sm text-muted-foreground">{isAdmin ? "Dashboard Admin" : "Dashboard Anggota"}</div>
+                    <div className="truncate text-base font-bold tracking-tight text-slate-900 sm:text-lg">SIM Kas Kelas</div>
+                    <div className="mt-0.5">
+                      <span className={isAdmin
+                        ? "inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-amber-700"
+                        : "inline-flex items-center rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-sky-700"}>
+                        {isAdmin ? "Admin" : "Anggota"}
+                      </span>
+                    </div>
                   </div>
                 </Link>
-                <LogoutButton />
+                <div className="shrink-0">
+                  <LogoutButton />
+                </div>
               </div>
             </header>
             <div className="flex-1 px-4 py-5 pb-24 md:px-6 lg:pb-0">
