@@ -31,12 +31,9 @@ export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
           <div>
             <h2 className="cipher-title text-base font-bold text-primary">Performa Kas</h2>
           </div>
-          <div className="mt-5 flex items-baseline gap-2">
-            <p className="cipher-num text-4xl font-bold text-primary">{snapshot.progressPercent}%</p>
-            <span className="text-sm text-muted-foreground">realisasi kas</span>
-          </div>
-          <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-muted">
-            <div className="h-full rounded-full bg-gradient-to-r from-primary via-accent to-emerald-500" style={{ width: `${snapshot.progressPercent}%` }} />
+          <div className="mt-5">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Total Saldo Kas</p>
+            <p className="cipher-num mt-2 text-4xl font-bold text-primary">{formatRupiahBulat(snapshot.saldoKas)}</p>
           </div>
           <div className="mt-6">
             <div className="flex items-center justify-between text-xs text-muted-foreground">
