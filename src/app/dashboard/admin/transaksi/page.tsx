@@ -15,6 +15,7 @@ import { apiAdminCreateTransaction, apiAdminDeleteTransaction, apiAdminGetTransa
 import type { Transaction } from "@/lib/app-types";
 import { toast } from "sonner";
 import { formatRupiah } from "@/lib/format";
+import { MemberPaymentPanel } from "@/components/app/MemberPaymentPanel";
 
 type Tipe = "masuk" | "keluar" | "semua";
 
@@ -144,6 +145,8 @@ function AdminTransaksiInner() {
 
   return (
     <div className="space-y-6">
+      <MemberPaymentPanel />
+
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-[-0.03em] text-primary" style={{ fontFamily: "var(--font-display)" }}>Transaksi</h1>

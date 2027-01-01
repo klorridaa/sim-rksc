@@ -18,7 +18,7 @@ export default function DashboardPage() {
 
 function DashboardInner() {
   const kaskelas = useKaskelas();
-  const [role, setRole] = React.useState<"member" | "admin">("member");
+  const [role, setRole] = React.useState<"member" | "admin" | null>(null);
 
   React.useEffect(() => {
     let mounted = true;
