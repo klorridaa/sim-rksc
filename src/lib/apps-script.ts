@@ -9,7 +9,6 @@ import type {
   SheetSummary,
   SheetTransaction,
   SheetUser,
-  SheetUserStatus,
 } from "@/lib/sheets-contract";
 import type { Bill, Member, Settings, Summary, Transaction } from "@/lib/app-types";
 import { repository } from "@/lib/repository";
@@ -25,12 +24,10 @@ export class ConfigError extends Error {
 
 type ActionResult = {
   "dashboard.get": DashboardData;
-  "users.create": SheetUser;
   "users.getByNim": SheetUser | null;
   "users.getByEmail": SheetUser | null;
   "users.getById": SheetUser | null;
   "users.list": SheetUser[];
-  "users.setStatus": SheetUser;
   "users.setNominal": SheetUser;
   "users.resetPassword": SheetUser;
   "users.setPassword": SheetUser;
@@ -96,25 +93,6 @@ export async function callAppsScript<A extends AppsScriptAction>(
 
     case "users.list": {
       return (await repository.users_list()) as ActionResult[A];
-    }
-
-    case "users.create": {
-      const p = payload as {
-        nama: string;
-        email: string;
-        password_hash: string;
-        salt: string;
-        role?: "admin" | "anggota";
-        nim?: string;
-      };
-      return (await repository.users_create(p)) as ActionResult[A];
-    }
-
-    case "users.setStatus": {
-      const id = typeof payload.id === "string" ? payload.id : "";
-      const status = (payload as Record<string, unknown>).status as SheetUser["status"];
-      const actor_id = typeof payload.actor_id === "string" ? payload.actor_id : "admin";
-      return (await repository.users_setStatus(id, status, actor_id)) as ActionResult[A];
     }
 
     case "users.setNominal": {
@@ -326,16 +304,6 @@ export const sheets = {
   getUserByEmail: (email: string) => callAppsScript("users.getByEmail", { email }),
   getUserById: (id: string) => callAppsScript("users.getById", { id }),
   listUsers: () => callAppsScript("users.list"),
-  createUser: (p: {
-    nim?: string;
-    nama: string;
-    email: string;
-    password_hash: string;
-    salt: string;
-    role?: "anggota" | "admin";
-  }) => callAppsScript("users.create", p),
-  setUserStatus: (id: string, status: SheetUserStatus, actorId: string) =>
-    callAppsScript("users.setStatus", { id, status, actor_id: actorId }),
   setUserNominal: (id: string, nominalOverride: number | null, actorId: string) =>
     callAppsScript("users.setNominal", { id, nominal_override: nominalOverride, actor_id: actorId }),
   resetUserPassword: (id: string, password_hash: string, salt: string, actorId: string) =>

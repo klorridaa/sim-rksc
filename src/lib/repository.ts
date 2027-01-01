@@ -204,66 +204,6 @@ export const repository = {
     return snap.docs.map(mapUserDoc);
   },
 
-  async users_create(p: { nama: string; email: string; password_hash: string; salt: string; role?: "admin" | "anggota"; nim?: string }): Promise<SheetUser> {
-    const email = normalizeEmail(p.email);
-    if (!p.nama || !email || !p.password_hash || !p.salt) throw new ValidationError("nama, email, password_hash, salt wajib diisi");
-
-    const existing = await getDb().collection(COL.users).where("email", "==", email).limit(1).get();
-    if (!existing.empty) throw new ValidationError("Email sudah terdaftar");
-
-    if (p.nim) {
-      const nimSnap = await getDb().collection(COL.users).where("nim", "==", String(p.nim)).limit(1).get();
-      if (!nimSnap.empty) throw new ValidationError("NIM sudah terdaftar");
-    }
-
-    const role = p.role === "admin" ? "admin" : "anggota";
-    const id = uid("u");
-
-    const doc: SheetUser = {
-      id,
-      nim: String(p.nim || ""),
-      nama: String(p.nama),
-      email,
-      pin_hash: "",
-      salt: String(p.salt),
-      password_hash: String(p.password_hash),
-      role,
-      status: "pending",
-      nomor_wa: "",
-      nominal_override: 0,
-      created_at: nowIso(),
-    };
-
-    await getDb().collection(COL.users).doc(id).set(doc);
-    await getDb().collection(COL.audit).add({
-      id: uid("a"),
-      waktu_iso: nowIso(),
-      actor_id: id,
-      action: "users.create",
-      target: id,
-      detail: `Register ${email}`,
-    });
-
-    return doc;
-  },
-
-  async users_setStatus(id: string, status: SheetUser["status"], actor_id: string): Promise<SheetUser> {
-    await getDb().collection(COL.users).doc(id).update({ status, updated_at: nowIso() });
-
-    await getDb().collection(COL.audit).add({
-      id: uid("a"),
-      waktu_iso: nowIso(),
-      actor_id: actor_id || "admin",
-      action: "users.setStatus",
-      target: id,
-      detail: `status:${status}`,
-    });
-
-    const snap = await getDb().collection(COL.users).doc(id).get();
-    if (!snap.exists) throw new ValidationError("Data user tidak ditemukan");
-    return mapUserDoc(snap as unknown as FirebaseFirestore.QueryDocumentSnapshot);
-  },
-
   async users_setNominal(id: string, nominal_override: number | null, actor_id: string): Promise<SheetUser> {
     const nominal = nominal_override === null ? 0 : Number(nominal_override);
     if (!Number.isFinite(nominal) || nominal < 0) throw new ValidationError("Nominal override tidak valid");

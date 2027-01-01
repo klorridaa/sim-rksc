@@ -102,12 +102,6 @@ export default function LoginPage() {
           {busy ? "Mohon tunggu…" : "Masuk"}
         </Button>
 
-        <div className="text-center text-sm text-muted-foreground">
-          Belum punya akun?{" "}
-          <a className="font-semibold text-primary underline underline-offset-4" href="/register">
-            Register
-          </a>
-        </div>
       </form>
     </div>
   );

@@ -85,12 +85,10 @@ export type DashboardData =
 
 export type AppsScriptAction =
   | "dashboard.get"
-  | "users.create"
   | "users.getByNim"
   | "users.getByEmail"
   | "users.getById"
   | "users.list"
-  | "users.setStatus"
   | "users.setNominal"
   | "users.resetPassword"
   | "users.setPassword"

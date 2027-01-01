@@ -8,7 +8,7 @@ import type {
 } from "@/lib/app-types";
 import type { ApiResult } from "@/lib/api-types";
 import { apiFetch } from "@/lib/api-http";
-import type { SheetSettings, SheetUserStatus } from "@/lib/sheets-contract";
+import type { SheetSettings } from "@/lib/sheets-contract";
 import { swrInvalidate, swrIsFresh, swrPeek, swrSet } from "@/lib/ttl-cache";
 
 const SWR_TTL_MS = 30_000;
@@ -80,15 +80,6 @@ export async function apiLoginMember(email: string, password: string): Promise<A
   return res;
 }
 
-export function apiRegisterMember(payload: {
-  namaLengkap: string;
-  email: string;
-  password: string;
-  confirmPassword: string;
-}): Promise<ApiResult<Member>> {
-  return apiFetch<Member>("/api/auth/register", { method: "POST", body: payload });
-}
-
 export async function apiLogout(): Promise<ApiResult<{ loggedOut: boolean }>> {
   const res = await apiFetch<{ loggedOut: boolean }>("/api/auth/logout", { method: "POST" });
   invalidateApiCache();
@@ -121,12 +112,6 @@ export function apiGetMembersPublic(): Promise<ApiResult<{ weekCodes: string[]; 
 
 export function apiAdminGetUsers(): Promise<ApiResult<Member[]>> {
   return cachedGet<Member[]>("GET /api/admin/users");
-}
-
-export async function apiAdminSetUserStatus(id: string, status: SheetUserStatus): Promise<ApiResult<Member>> {
-  const res = await apiFetch<Member>(`/api/admin/users/${encodeURIComponent(id)}/status`, { method: "PATCH", body: { status } });
-  if (res.ok) { swrInvalidate("GET /api/admin/users"); swrInvalidate("GET /api/admin/bills"); swrInvalidate("GET /api/members"); swrInvalidate("GET /api/dashboard"); }
-  return res;
 }
 
 export async function apiAdminSetUserNominal(id: string, nominalOverride: number | null): Promise<ApiResult<Member>> {

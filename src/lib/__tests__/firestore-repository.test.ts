@@ -262,20 +262,6 @@ describe("agregasi", () => {
 });
 
 describe("validasi & audit", () => {
-  it("users_setStatus tulis audit tanpa password/hash", async () => {
-    state.collections.set("users", [
-      { id: "u1", data: { id: "u1", role: "anggota", status: "pending", email: "a@a.com", nama: "A", password_hash: "SECRET_HASH", salt: "SECRET_SALT" } },
-    ]);
-
-    await repository.users_setStatus("u1", "aktif", "admin-1");
-    expect(state.adds.length).toBe(1);
-    const audit = state.adds[0].data;
-    expect(audit.action).toBe("users.setStatus");
-    expect(String(audit.detail)).not.toContain("SECRET_HASH");
-    expect(String(audit.detail)).not.toContain("SECRET_SALT");
-    expect(JSON.stringify(audit)).not.toContain("SECRET_HASH");
-  });
-
   it("users_setNominal tolak nominal negatif", async () => {
     await expect(repository.users_setNominal("u1", -1, "admin-1")).rejects.toThrow("tidak valid");
     expect(state.updates.length).toBe(0);
