@@ -24,7 +24,6 @@ function DashboardInner() {
           <span className="h-7 w-1 rounded-full bg-accent" aria-hidden="true" />
           <h1 className="cipher-title text-2xl font-bold tracking-[-0.03em] text-primary sm:text-[28px]">Ringkasan Kas Kelas</h1>
         </div>
-        <p className="cipher-sub mt-2 pl-4 text-sm text-muted-foreground">Tahun ajar {kaskelas.data?.settings.tahun_ajar ?? "-"} · Pembaruan realtime</p>
       </div>
 
       {kaskelas.error ? (
