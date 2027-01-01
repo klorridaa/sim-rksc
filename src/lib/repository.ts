@@ -85,16 +85,16 @@ function mapUserDoc(doc: FirebaseFirestore.QueryDocumentSnapshot): SheetUser {
 }
 
 function mapBillDoc(doc: FirebaseFirestore.QueryDocumentSnapshot): SheetBill {
-  const x = doc.data();
+  const x = doc.data() as FirebaseFirestore.DocumentData;
   return {
     id: String(doc.id),
-    user_id: String((x as FirebaseFirestore.DocumentData).user_id ?? ""),
-    periode: String((x as FirebaseFirestore.DocumentData).periode ?? ""),
-    nominal: Number((x as FirebaseFirestore.DocumentData).nominal ?? 0) || 0,
-    status: mapBillStatus((x as FirebaseFirestore.DocumentData).status),
-    kode_konfirmasi: String((x as FirebaseFirestore.DocumentData).kode_konfirmasi ?? ""),
-    waktu_klaim: String((x as FirebaseFirestore.DocumentData).waktu_klaim ?? ""),
-    created_at: String((x as FirebaseFirestore.DocumentData).created_at ?? ""),
+    user_id: String(x.user_id ?? ""),
+    periode: String(x.periode ?? ""),
+    nominal: Number(x.nominal ?? 0) || 0,
+    status: mapBillStatus(x.status),
+    kode_konfirmasi: String(x.kode_konfirmasi ?? ""),
+    waktu_klaim: String(x.waktu_klaim ?? ""),
+    created_at: String(x.created_at ?? ""),
   };
 }
 
@@ -131,14 +131,14 @@ function mapSettingsDoc(doc: FirebaseFirestore.DocumentSnapshot): SheetSettings 
 }
 
 function mapAuditDoc(doc: FirebaseFirestore.QueryDocumentSnapshot): SheetAudit {
-  const x = doc.data();
+  const x = doc.data() as FirebaseFirestore.DocumentData;
   return {
     id: String(doc.id),
-    waktu_iso: String((x as FirebaseFirestore.DocumentData).waktu_iso ?? ""),
-    actor_id: String((x as FirebaseFirestore.DocumentData).actor_id ?? ""),
-    action: String((x as FirebaseFirestore.DocumentData).action ?? ""),
-    target: String((x as FirebaseFirestore.DocumentData).target ?? ""),
-    detail: String((x as FirebaseFirestore.DocumentData).detail ?? ""),
+    waktu_iso: String(x.waktu_iso ?? ""),
+    actor_id: String(x.actor_id ?? ""),
+    action: String(x.action ?? ""),
+    target: String(x.target ?? ""),
+    detail: String(x.detail ?? ""),
   };
 }
 

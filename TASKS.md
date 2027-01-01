@@ -46,7 +46,7 @@ Turunan operasional dari `02_IMPROVEMENT_PROMPT.md`. Centang tiap item selesai. 
 
 - [x] **3.1a** Tulis RFC 1 halaman: pertahankan `apps-script.ts` vs hapus & panggil `repository` langsung. (Keputusan: pertahankan; lihat `RFC-3.1-apps-script-facade.md`.)
 - [x] **3.1b** (jika RFC memutuskan hapus) Migrasi route satu per satu, pindahkan mapper (`toMember`, dst) ke `src/lib/mappers.ts`, hapus `apps-script.ts`, update `ARCHITECTURE.md` diagram alur data. (SKIP: RFC memilih pertahankan facade.)
-- [ ] **3.2** Sederhanakan cast berulang di `mapUserDoc`/`mapBillDoc`/dst (`repository.ts`).
+- [x] **3.2** Sederhanakan cast berulang di `mapUserDoc`/`mapBillDoc`/dst (`repository.ts`).
 - [ ] **3.3** Tambah `toNumberOrZero()` di `format.ts`, ganti idiom `Number(x) || 0` tersebar.
 - [ ] **3.4** Ganti `CLIENT_ERROR_PATTERN` regex dengan `ValidationError` class eksplisit.
 - [ ] **3.5** Satukan `server-cache.ts` + `swr-cache.ts` jadi `ttl-cache.ts` generic.
@@ -98,3 +98,4 @@ Turunan operasional dari `02_IMPROVEMENT_PROMPT.md`. Centang tiap item selesai. 
 - 2026-01-01 — 2.3 (opsional) — Tidak tambah mekanisme baru; lockout progresif ditutup pragmatic oleh limiter berlapis existing (IP+email + email-saja). Catatan: progresif penuh butuh store persisten (Upstash/DB) agar konsisten antar instance.
 - 2026-01-01 — 2.x — Update `01_CODE_REVIEW_FINDINGS.md` status S6/S9/S11.
 - 2026-01-01 — 3.1 — RFC ditulis (`RFC-3.1-apps-script-facade.md`). Keputusan: pertahankan `apps-script.ts` sebagai facade/mapper contract; tidak migrasi hapus (biaya>manfaat, risiko regresi).
+- 2026-01-01 — 3.2 — Mapper Firestore (`mapUserDoc/BillDoc/TxDoc/AuditDoc`) pakai satu cast `DocumentData` lokal, hapus cast berulang.
