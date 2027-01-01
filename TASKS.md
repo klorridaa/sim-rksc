@@ -50,7 +50,7 @@ Turunan operasional dari `02_IMPROVEMENT_PROMPT.md`. Centang tiap item selesai. 
 - [x] **3.3** Tambah `toNumberOrZero()` di `format.ts`, ganti idiom `Number(x) || 0` tersebar.
 - [x] **3.4** Ganti `CLIENT_ERROR_PATTERN` regex dengan `ValidationError` class eksplisit.
 - [x] **3.5** Satukan `server-cache.ts` + `swr-cache.ts` jadi `ttl-cache.ts` generic.
-- [ ] Update `ARCHITECTURE.md` §3 & §6 sesuai hasil refactor aktual.
+- [x] Update `ARCHITECTURE.md` §3 & §6 sesuai hasil refactor aktual.
 
 ---
 
@@ -102,3 +102,4 @@ Turunan operasional dari `02_IMPROVEMENT_PROMPT.md`. Centang tiap item selesai. 
 - 2026-01-01 — 3.3 — Tambah `toNumberOrZero()` (`src/lib/format.ts`), ganti `Number(x)||0` di repository/apps-script/public members route/qris admin page.
 - 2026-01-01 — 3.4 — Tambah `ValidationError` (`src/lib/errors.ts`); `api-response` tangani eksplisit (bukan regex). Ganti throw client-facing di repository + route API ke `ValidationError`. Error tak dikenal tetap 500 generik.
 - 2026-01-01 — 3.5 — Satukan `server-cache.ts`+`swr-cache.ts` -> `ttl-cache.ts` (server async single-flight + client SWR). Update import & test.
+- 2026-01-01 — 3.6 — ARCHITECTURE.md diperbarui (struktur lib, keputusan facade 3.1, ttl-cache/errors, field must_change_password).

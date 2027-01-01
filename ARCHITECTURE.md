@@ -43,13 +43,13 @@ src/
     auth.ts          # Hash password, session token, requireAuth/requireAdmin, cookie
     firestore.ts     # Init Firebase Admin App + getDb()
     repository.ts    # Satu-satunya layer yang bicara ke Firestore (CRUD + business logic)
-    apps-script.ts   # Facade action-dispatch (peninggalan migrasi dari Google Apps Script — lihat catatan di bawah)
+    apps-script.ts   # Facade action-dispatch + mapper (dipertahankan, lihat RFC-3.1)
     qris.ts          # Parsing TLV EMVCo, CRC16-CCITT, convert statis→dinamis, generate image
     period.ts        # Perhitungan kode periode (ISO week / bulanan) di zona WIB
     weekly-bills.ts  # Helper rekap tunggakan mingguan (client-side logic)
-    server-cache.ts  # TTL cache in-memory per-instance (server)
-    swr-cache.ts     # TTL cache in-memory (client, stale-while-revalidate UX)
+    ttl-cache.ts     # TTL cache generic: server async single-flight + client SWR
     firestore-batch.ts
+    errors.ts        # ValidationError (client error eksplisit)
     api-response.ts  # runRoute/apiOk/apiErr — wrapper response standar semua route
     sheets-contract.ts # Tipe data Firestore (snake_case) — nama "sheets" = sisa migrasi dari Google Sheets
     app-types.ts     # Tipe data "presentational" (camelCase) untuk frontend, hasil mapping dari sheets-contract
@@ -76,7 +76,7 @@ repository.* (src/lib/repository.ts)      ← satu-satunya kode yang query Fires
 Firestore (via firebase-admin, server-only)
 ```
 
-**Catatan arsitektur penting:** layer `apps-script.ts` (action-dispatch `callAppsScript("x.y", payload)`) adalah **jejak migrasi** dari versi lama yang kemungkinan berbasis Google Apps Script + Google Sheets sebagai backend (terlihat dari penamaan `sheets-contract.ts`, `sheets`, `SheetUser`, dst). Di arsitektur saat ini (Next.js + Firestore penuh), layer ini menambah indirection tanpa manfaat integrasi eksternal lagi. Lihat `02_IMPROVEMENT_PROMPT.md` Fase 3.1 untuk rencana evaluasi penyederhanaan — **jangan hapus tanpa RFC**, karena ini juga berfungsi sebagai "contract layer" yang menstabilkan tipe antara route dan repository.
+**Catatan arsitektur (keputusan 3.1, 2026-01-01):** `apps-script.ts` dipertahankan sebagai facade/contract+mapper stabil antara route dan repository (lihat `RFC-3.1-apps-script-facade.md`). Bukan integrasi eksternal lagi; jangan tambah logic bisnis di sini. Penamaan `sheets-*` adalah sisa migrasi historis.
 
 ## 4. Skema Data (Firestore Collections)
 
@@ -96,6 +96,7 @@ Semua collection flat di root (bukan nested), field snake_case (kontrak di `shee
 | status | `"pending" \| "aktif" \| "ditolak"` | |
 | nomor_wa | string | |
 | nominal_override | number | 0 = pakai `nominal_default` settings |
+| must_change_password | boolean? | Opsional; true = paksa ganti password (reset admin). Default false. |
 | created_at | ISO string | |
 
 ### `bills`
