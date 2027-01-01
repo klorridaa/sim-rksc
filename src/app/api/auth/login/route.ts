@@ -2,6 +2,7 @@ import { sheets, toMember } from "@/lib/apps-script";
 import { runRoute, str } from "@/lib/api-response";
 import { DUMMY_HASH, DUMMY_SALT, createSessionToken, setSessionCookie, verifyPassword } from "@/lib/auth";
 import { assertRateLimit, clearRateLimit, getClientIp, hitRateLimit, rateLimitKey } from "@/lib/rate-limit";
+import { ValidationError } from "@/lib/errors";
 
 // Defense-in-depth: limiter email-saja lebih longgar (15/15 menit) untuk tahan
 // serangan terdistribusi banyak IP ke 1 akun; limiter IP+email tetap 5/15 menit.
@@ -12,7 +13,7 @@ export async function POST(req: Request) {
     const body = await req.json().catch(() => ({}));
     const email = str(body?.email).trim().toLowerCase();
     const password = str(body?.password);
-    if (!email || !password) throw new Error("email dan password wajib diisi");
+    if (!email || !password) throw new ValidationError("email dan password wajib diisi");
 
     const ipKey = rateLimitKey(getClientIp(req), email);
     const emailKey = `email:${email}`;
@@ -29,17 +30,17 @@ export async function POST(req: Request) {
     if (!row || !passwordOk) {
       hitRateLimit(ipKey);
       hitRateLimit(emailKey, EMAIL_LIMIT);
-      throw new Error("Email atau password salah");
+      throw new ValidationError("Email atau password salah");
     }
     if (row.status === "pending") {
       hitRateLimit(ipKey);
       hitRateLimit(emailKey, EMAIL_LIMIT);
-      throw new Error("Akun menunggu persetujuan admin");
+      throw new ValidationError("Akun menunggu persetujuan admin");
     }
     if (row.status !== "aktif") {
       hitRateLimit(ipKey);
       hitRateLimit(emailKey, EMAIL_LIMIT);
-      throw new Error("Akun ditolak");
+      throw new ValidationError("Akun ditolak");
     }
 
     clearRateLimit(ipKey);

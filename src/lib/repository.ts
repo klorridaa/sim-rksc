@@ -15,6 +15,7 @@ import { v4 as uuidv4 } from "uuid";
 import { chunkArray } from "@/lib/firestore-batch";
 import { cached, invalidateKey } from "@/lib/server-cache";
 import { toNumberOrZero } from "@/lib/format";
+import { ValidationError } from "@/lib/errors";
 
 // Fast-path marker: periode -> timestamp terakhir bills_generate dijalankan.
 // Hindari scan users+bills penuh di setiap request.
@@ -211,14 +212,14 @@ export const repository = {
 
   async users_create(p: { nama: string; email: string; password_hash: string; salt: string; role?: "admin" | "anggota"; nim?: string }): Promise<SheetUser> {
     const email = normalizeEmail(p.email);
-    if (!p.nama || !email || !p.password_hash || !p.salt) throw new Error("nama, email, password_hash, salt wajib diisi");
+    if (!p.nama || !email || !p.password_hash || !p.salt) throw new ValidationError("nama, email, password_hash, salt wajib diisi");
 
     const existing = await getDb().collection(COL.users).where("email", "==", email).limit(1).get();
-    if (!existing.empty) throw new Error("Email sudah terdaftar");
+    if (!existing.empty) throw new ValidationError("Email sudah terdaftar");
 
     if (p.nim) {
       const nimSnap = await getDb().collection(COL.users).where("nim", "==", String(p.nim)).limit(1).get();
-      if (!nimSnap.empty) throw new Error("NIM sudah terdaftar");
+      if (!nimSnap.empty) throw new ValidationError("NIM sudah terdaftar");
     }
 
     const role = p.role === "admin" ? "admin" : "anggota";
@@ -267,13 +268,13 @@ export const repository = {
     });
 
     const snap = await getDb().collection(COL.users).doc(id).get();
-    if (!snap.exists) throw new Error("Data user tidak ditemukan");
+    if (!snap.exists) throw new ValidationError("Data user tidak ditemukan");
     return mapUserDoc(snap as unknown as FirebaseFirestore.QueryDocumentSnapshot);
   },
 
   async users_setNominal(id: string, nominal_override: number | null, actor_id: string): Promise<SheetUser> {
     const nominal = nominal_override === null ? 0 : Number(nominal_override);
-    if (!Number.isFinite(nominal) || nominal < 0) throw new Error("Nominal override tidak valid");
+    if (!Number.isFinite(nominal) || nominal < 0) throw new ValidationError("Nominal override tidak valid");
 
     await getDb().collection(COL.users).doc(id).update({ nominal_override: nominal, updated_at: nowIso() });
 
@@ -287,7 +288,7 @@ export const repository = {
     });
 
     const snap = await getDb().collection(COL.users).doc(id).get();
-    if (!snap.exists) throw new Error("Data user tidak ditemukan");
+    if (!snap.exists) throw new ValidationError("Data user tidak ditemukan");
     return mapUserDoc(snap as unknown as FirebaseFirestore.QueryDocumentSnapshot);
   },
 
@@ -297,7 +298,7 @@ export const repository = {
     // exp token; cocok untuk "lupa password", BUKAN respons insiden akun diambil alih.
     const ref = getDb().collection(COL.users).doc(id);
     const snap = await ref.get();
-    if (!snap.exists) throw new Error("Data user tidak ditemukan");
+    if (!snap.exists) throw new ValidationError("Data user tidak ditemukan");
     await ref.update({
       password_hash,
       salt,
@@ -321,7 +322,7 @@ export const repository = {
   async users_setPassword(id: string, password_hash: string, salt: string, actor_id: string): Promise<SheetUser> {
     const ref = getDb().collection(COL.users).doc(id);
     const snap = await ref.get();
-    if (!snap.exists) throw new Error("Data user tidak ditemukan");
+    if (!snap.exists) throw new ValidationError("Data user tidak ditemukan");
     await ref.update({
       password_hash,
       salt,
@@ -367,7 +368,7 @@ export const repository = {
   },
 
   async bills_create(p: { userId: string; periode: string; nominal?: number; actor_id?: string }): Promise<SheetBill> {
-    if (!p.userId || !p.periode) throw new Error("userId dan periode wajib diisi");
+    if (!p.userId || !p.periode) throw new ValidationError("userId dan periode wajib diisi");
 
     const existing = await getDb().collection(COL.bills)
       .where("user_id", "==", String(p.userId))
@@ -375,11 +376,11 @@ export const repository = {
       .limit(1)
       .get();
 
-    if (!existing.empty) throw new Error(`Tagihan periode ${p.periode} sudah ada untuk user ini`);
+    if (!existing.empty) throw new ValidationError(`Tagihan periode ${p.periode} sudah ada untuk user ini`);
 
     const settings = await getSettings();
     const user = await this.users_getById(p.userId);
-    if (!user) throw new Error("User tidak ditemukan");
+    if (!user) throw new ValidationError("User tidak ditemukan");
 
     const nominal = toNumberOrZero(p.nominal ?? user.nominal_override ?? settings.nominal_default);
     const id = uid("b");
@@ -412,11 +413,11 @@ export const repository = {
   async bills_claim(billId: string, kode_konfirmasi: string, actor_id: string, waktu_klaim: string): Promise<SheetBill> {
     const ref = getDb().collection(COL.bills).doc(billId);
     const snap = await ref.get();
-    if (!snap.exists) throw new Error("Tagihan tidak ditemukan");
+    if (!snap.exists) throw new ValidationError("Tagihan tidak ditemukan");
     const bill = mapBillDoc(snap as unknown as FirebaseFirestore.QueryDocumentSnapshot);
 
     if (bill.status !== "belum_bayar" && bill.status !== "ditolak") {
-      throw new Error("Tagihan tidak bisa diklaim dari status " + bill.status);
+      throw new ValidationError("Tagihan tidak bisa diklaim dari status " + bill.status);
     }
 
     await ref.update({
@@ -436,17 +437,17 @@ export const repository = {
     });
 
     const snap2 = await ref.get();
-    if (!snap2.exists) throw new Error("Tagihan tidak ditemukan");
+    if (!snap2.exists) throw new ValidationError("Tagihan tidak ditemukan");
     return mapBillDoc(snap2 as unknown as FirebaseFirestore.QueryDocumentSnapshot);
   },
 
   async bills_verify(billId: string, action: "approve" | "reject", actor_id: string): Promise<SheetBill> {
     const ref = getDb().collection(COL.bills).doc(billId);
     const snap = await ref.get();
-    if (!snap.exists) throw new Error("Tagihan tidak ditemukan");
+    if (!snap.exists) throw new ValidationError("Tagihan tidak ditemukan");
     const bill = mapBillDoc(snap as unknown as FirebaseFirestore.QueryDocumentSnapshot);
 
-    if (bill.status !== "menunggu_verifikasi") throw new Error("Tagihan tidak menunggu verifikasi");
+    if (bill.status !== "menunggu_verifikasi") throw new ValidationError("Tagihan tidak menunggu verifikasi");
 
     if (action === "approve") {
       await ref.update({ status: "lunas", updated_at: nowIso() });
@@ -490,13 +491,13 @@ export const repository = {
     }
 
     const snap2 = await ref.get();
-    if (!snap2.exists) throw new Error("Tagihan tidak ditemukan");
+    if (!snap2.exists) throw new ValidationError("Tagihan tidak ditemukan");
     return mapBillDoc(snap2 as unknown as FirebaseFirestore.QueryDocumentSnapshot);
   },
 
   async bills_generate(p: { periode: string; actor_id: string }): Promise<{ created: number; periode: string }> {
     const periode = String(p.periode || "").trim();
-    if (!periode) throw new Error("Periode wajib diisi");
+    if (!periode) throw new ValidationError("Periode wajib diisi");
 
     const [usersSnap, billsSnap, settings] = await Promise.all([
       getDb().collection(COL.users).get(),
@@ -603,7 +604,7 @@ export const repository = {
   async transactions_remove(id: string, actor_id: string): Promise<{ id: string }> {
     const ref = getDb().collection(COL.transactions).doc(id);
     const snap = await ref.get();
-    if (!snap.exists) throw new Error("Transaksi tidak ditemukan");
+    if (!snap.exists) throw new ValidationError("Transaksi tidak ditemukan");
     const tx = mapTxDoc(snap as unknown as FirebaseFirestore.QueryDocumentSnapshot);
     const detail = `${tx.tipe}|${tx.kategori}|${tx.nominal}|bill:${tx.bill_id ?? "-"}`;
 
@@ -613,7 +614,7 @@ export const repository = {
         ? String((billSnap.data() as FirebaseFirestore.DocumentData).status ?? "")
         : "";
       if (billStatus === "lunas") {
-        throw new Error("Transaksi iuran lunas tidak bisa dihapus; gunakan pembatalan (void)");
+        throw new ValidationError("Transaksi iuran lunas tidak bisa dihapus; gunakan pembatalan (void)");
       }
       // orphan / bill belum lunas: hapus tetap diizinkan, audit tetap informatif.
     }
@@ -634,14 +635,14 @@ export const repository = {
 
   async transactions_void(id: string, reason: string, actor_id: string): Promise<{ id: string; bill_reverted: boolean }> {
     const why = String(reason || "").trim();
-    if (!why) throw new Error("Alasan pembatalan wajib diisi");
+    if (!why) throw new ValidationError("Alasan pembatalan wajib diisi");
 
     const ref = getDb().collection(COL.transactions).doc(id);
     const snap = await ref.get();
-    if (!snap.exists) throw new Error("Transaksi tidak ditemukan");
+    if (!snap.exists) throw new ValidationError("Transaksi tidak ditemukan");
     const tx = mapTxDoc(snap as unknown as FirebaseFirestore.QueryDocumentSnapshot);
-    if (!tx.bill_id) throw new Error("Hanya transaksi iuran terverifikasi yang bisa dibatalkan (void)");
-    if (tx.voided_at) throw new Error("Transaksi sudah dibatalkan");
+    if (!tx.bill_id) throw new ValidationError("Hanya transaksi iuran terverifikasi yang bisa dibatalkan (void)");
+    if (tx.voided_at) throw new ValidationError("Transaksi sudah dibatalkan");
 
     const billRef = getDb().collection(COL.bills).doc(tx.bill_id);
     const billSnap = await billRef.get();

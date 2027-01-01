@@ -2,6 +2,7 @@ import { buildWaLink, sheets, toBill } from "@/lib/apps-script";
 import { runRoute } from "@/lib/api-response";
 import { requireAuth } from "@/lib/auth";
 import { generateConfirmationCode } from "@/lib/qris";
+import { ValidationError } from "@/lib/errors";
 
 export async function POST(_req: Request, ctx: { params: Promise<{ id: string }> }) {
   return runRoute(async () => {
@@ -10,7 +11,7 @@ export async function POST(_req: Request, ctx: { params: Promise<{ id: string }>
 
     const bills = await sheets.getBillsByUser(session.sub);
     const own = bills.find((b) => String(b.id) === id);
-    if (!own) throw new Error("Tagihan tidak ditemukan");
+    if (!own) throw new ValidationError("Tagihan tidak ditemukan");
 
     const kodeKonfirmasi = generateConfirmationCode();
     const [claimed, settings, user] = await Promise.all([

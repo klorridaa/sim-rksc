@@ -1,6 +1,7 @@
 import { sheets, toTransaction } from "@/lib/apps-script";
 import { num, readJson, runRoute, str, READ_CACHE_CONTROL } from "@/lib/api-response";
 import { requireAdmin } from "@/lib/auth";
+import { ValidationError } from "@/lib/errors";
 
 export async function GET(req: Request) {
   return runRoute(async () => {
@@ -20,8 +21,8 @@ export async function POST(req: Request) {
     const body = await readJson(req);
     const tipe = str(body?.tipe);
     const nominal = num(body?.nominal);
-    if (tipe !== "masuk" && tipe !== "keluar") throw new Error("Tipe transaksi tidak valid");
-    if (nominal <= 0) throw new Error("Nominal harus positif");
+    if (tipe !== "masuk" && tipe !== "keluar") throw new ValidationError("Tipe transaksi tidak valid");
+    if (nominal <= 0) throw new ValidationError("Nominal harus positif");
 
     const row = await sheets.createTransaction({
       tipe,
