@@ -6,7 +6,7 @@ import { AuthGate } from "@/components/app/AuthGate";
 import { PaymentDrawer } from "@/components/app/PaymentDrawer";
 import { StatusBadge } from "@/components/app/StatusBadge";
 import { Button } from "@/components/ui/button";
-import { buildWaLink, formatPeriodeLabel, useMemberPaymentPanel } from "@/components/app/useMemberPaymentPanel";
+import { buildWaLink, useMemberPaymentPanel } from "@/components/app/useMemberPaymentPanel";
 
 export default function BayarKasPage() {
   return (
@@ -23,7 +23,6 @@ function BayarInner() {
 
   const status = activeBill?.status ?? "belum_bayar";
   const nominal = activeBill?.nominal ?? 0;
-  const periodeText = formatPeriodeLabel(activeBill?.periode?.label);
   const kodeKonfirmasi = String(activeBill?.kodeKonfirmasi ?? "").trim();
   const alreadyVerified = status === "menunggu_verifikasi" || status === "lunas";
   const waLink = buildWaLink({ waNumber, memberName, email: me?.email ?? "", nominal, kodeKonfirmasi });
@@ -46,7 +45,6 @@ function BayarInner() {
           <div className="min-w-0">
             <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Tagihan Periode Aktif</div>
             <div className="mt-2 text-2xl font-bold text-primary cipher-num">Rp {nominal.toLocaleString("id-ID")}</div>
-            <div className="mt-1 text-sm text-muted-foreground">Periode: {periodeText}</div>
           </div>
           <StatusBadge status={status} className="shrink-0" />
         </div>
@@ -86,7 +84,6 @@ function BayarInner() {
             <div className="min-w-0">
               <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Tunggakan</div>
               <div className="mt-2 text-2xl font-bold text-primary cipher-num">Rp {Number(arrearsBill.nominal ?? 0).toLocaleString("id-ID")}</div>
-              <div className="mt-1 text-sm text-muted-foreground">Periode: {formatPeriodeLabel(arrearsBill.periode?.label)}</div>
             </div>
             <StatusBadge status={arrearsBill.status} className="shrink-0" />
           </div>
@@ -104,7 +101,7 @@ function BayarInner() {
           <table className="min-w-full text-sm">
             <thead className="bg-muted text-[11px] font-bold uppercase text-muted-foreground">
               <tr>
-                <th className="px-3 py-2.5 text-left">Periode / Tanggal</th>
+                <th className="px-3 py-2.5 text-left">Tanggal</th>
                 <th className="px-3 py-2.5 text-right">Nominal</th>
                 <th className="px-3 py-2.5 text-left">Status</th>
               </tr>
@@ -116,8 +113,7 @@ function BayarInner() {
                 history.map((b) => (
                   <tr key={b.id} className="border-b border-border">
                     <td className="px-3 py-2.5">
-                      <div className="font-semibold text-primary">{formatPeriodeLabel(b.periode?.label)}</div>
-                      <div className="text-[11px] text-muted-foreground">{b.waktuKlaimISO ? new Date(b.waktuKlaimISO).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) : "-"}</div>
+                      <div className="font-semibold text-primary">{b.waktuKlaimISO ? new Date(b.waktuKlaimISO).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) : "-"}</div>
                     </td>
                     <td className="cipher-num px-3 py-2.5 text-right font-bold text-primary">Rp {Number(b.nominal ?? 0).toLocaleString("id-ID")}</td>
                     <td className="px-3 py-2.5"><StatusBadge status={b.status} /></td>
