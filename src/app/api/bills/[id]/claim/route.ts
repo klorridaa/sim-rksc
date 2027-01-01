@@ -32,7 +32,9 @@ export async function POST(_req: Request, ctx: { params: Promise<{ id: string }>
     const text = [
       "Halo Bendahara, aku udah bayar kas ya 🙂‍↕️",
       "",
+      "```",
       detail,
+      "```",
       "",
       "Tolong diverifikasi ya, makasiee!",
     ].join("\n");

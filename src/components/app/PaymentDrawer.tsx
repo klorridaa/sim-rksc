@@ -57,7 +57,9 @@ export function PaymentDrawer({
       [
         "Halo Bendahara, aku udah bayar kas ya 🙂‍↕️",
         "",
+        "```",
         detail,
+        "```",
         "",
         "Tolong diverifikasi ya, makasiee!",
       ].join("\n")
