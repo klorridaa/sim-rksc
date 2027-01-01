@@ -45,7 +45,7 @@ export function StatusMatrix({
               <th className="sticky top-0 left-0 z-30 min-w-[170px] whitespace-nowrap bg-primary px-3 py-2.5 text-left font-bold">Siswa</th>
               {columns.map((col) => (
                 <th key={col} className="sticky top-0 z-20 min-w-[62px] whitespace-nowrap bg-primary px-2 py-2.5 text-center font-semibold">
-                  {formatShortDate(col).slice(0, 6)}
+                  {formatShortDate(col).replace(/\./g,"").slice(0, 6)}
                 </th>
               ))}
               <th className="sticky top-0 z-20 min-w-[110px] whitespace-nowrap bg-primary px-3 py-2.5 text-right font-bold">Total Bayar</th>
@@ -80,7 +80,7 @@ export function StatusMatrix({
                           })}
                           className={`h-6 w-6 rounded-none text-[10px] font-bold transition-transform hover:scale-110 ${cell.status === "lunas" ? "bg-emerald-500 text-white" : "bg-destructive/12 text-destructive"}`}
                         >
-                          {cell.status === "lunas" ? "✓" : "×"}
+                          {cell.status === "lunas" ? "✓" : "✗"}
                         </button>
                       </td>
                     ))}
