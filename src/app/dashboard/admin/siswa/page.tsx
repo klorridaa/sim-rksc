@@ -50,6 +50,8 @@ function AkunAnggotaSection() {
   // eslint-disable-next-line react-hooks/set-state-in-effect -- initial fetch
   React.useEffect(() => { void load(); }, [load]);
 
+  const pendingCount = React.useMemo(() => users.filter((u) => u.statusAdmin === "pending").length, [users]);
+  const activeCount = React.useMemo(() => users.filter((u) => u.statusAdmin === "active").length, [users]);
   const list = React.useMemo(() => users.filter((u) => tab === "pending" ? u.statusAdmin === "pending" : u.statusAdmin === "active"), [users, tab]);
 
   async function onSetStatus(id: string, status: "aktif" | "ditolak") {
@@ -96,10 +98,24 @@ function AkunAnggotaSection() {
 
       <Tabs value={role === "admin" ? tab : "aktif"} onValueChange={(v) => setTab(v as "pending" | "aktif")}>
         {role === "admin" ? (
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="pending" className="min-h-[40px]">Pending</TabsTrigger>
-            <TabsTrigger value="aktif" className="min-h-[40px]">Aktif</TabsTrigger>
-          </TabsList>
+          <div className="w-full max-w-sm">
+            <TabsList className="grid h-auto w-full grid-cols-2 gap-1 rounded-xl border border-border bg-muted/60 p-1">
+              <TabsTrigger
+                value="pending"
+                className="min-h-[40px] cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold text-muted-foreground hover:bg-white/70 hover:text-primary data-active:border-border/60 data-active:bg-white data-active:text-primary data-active:shadow-sm"
+              >
+                <span>Pending</span>
+                <span className="cipher-num ml-1.5 inline-flex min-w-[20px] items-center justify-center rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground group-data-active/tabs:bg-primary/10 group-data-active/tabs:text-primary">{pendingCount}</span>
+              </TabsTrigger>
+              <TabsTrigger
+                value="aktif"
+                className="min-h-[40px] cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold text-muted-foreground hover:bg-white/70 hover:text-primary data-active:border-border/60 data-active:bg-white data-active:text-primary data-active:shadow-sm"
+              >
+                <span>Aktif</span>
+                <span className="cipher-num ml-1.5 inline-flex min-w-[20px] items-center justify-center rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground group-data-active/tabs:bg-primary/10 group-data-active/tabs:text-primary">{activeCount}</span>
+              </TabsTrigger>
+            </TabsList>
+          </div>
         ) : null}
         <TabsContent value={tab} className="mt-4">
           {list.length === 0 ? (
