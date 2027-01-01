@@ -1,14 +1,11 @@
 #!/usr/bin/env node
 /**
- * Migrasi idempotent (SEKALI JALAN): nest wallet/bills/transactions ke wallets/main.
- * - kaskelas_wallet/app -> wallets/main
- * - bills (root) -> wallets/main/bills/{id}
- * - transactions (root) -> wallets/main/transactions/{id}
+ * [DEPRECATED / ARAH LAMA]
+ * Dulu: nest root bills/transactions -> wallets/main/*. Struktur aktif sekarang FLAT di root:
+ *   wallet_balance/app, transactions, bills.
+ * Jangan jalankan kecuali paham dampaknya.
  *
- * Aman untuk copy idempotent, TAPI jangan jalankan ulang di produksi yang sudah aktif
- * menulis ke wallets/main/* karena bisa "menghidupkan kembali" doc lama dari root.
- *
- * Jalankan:
+ * Jalankan (hanya jika paham risikonya):
  *   node --env-file=.env.local scripts/migrate-wallets-nest.mjs --force
  */
 import { cert, getApps, initializeApp } from "firebase-admin/app";
@@ -16,7 +13,7 @@ import { getFirestore } from "firebase-admin/firestore";
 
 const force = process.argv.includes("--force");
 if (!force) {
-  console.error("STOP: script ini hanya untuk migrasi sekali jalan. Jalankan ulang dengan --force hanya jika Anda yakin root collections masih sumber data yang benar.");
+  console.error("STOP: deprecated (arah lama ke wallets/main). Struktur aktif sekarang root collections. Pakai scripts/migrate-flatten-root.mjs.");
   process.exit(1);
 }
 

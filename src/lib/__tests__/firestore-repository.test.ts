@@ -18,8 +18,8 @@ const state = vi.hoisted(() => {
 function resetState() {
   state.collections = new Map<string, Doc[]>([
     ["users", []],
-    ["wallets/main/bills", []],
-    ["wallets/main/transactions", []],
+    ["bills", []],
+    ["transactions", []],
     ["audit", []],
     ["settings", [{ id: "app", data: {
       periode_tagihan: "mingguan",
@@ -278,11 +278,11 @@ describe("agregasi", () => {
       { id: "u2", data: { role: "anggota", status: "pending", email: "b@b.com", nama: "B" } },
       { id: "u3", data: { role: "admin", status: "aktif", email: "c@c.com", nama: "C" } },
     ]);
-    state.collections.set("wallets/main/bills", [
+    state.collections.set("bills", [
       { id: "b1", data: { status: "menunggu_verifikasi" } },
       { id: "b2", data: { status: "lunas" } },
     ]);
-    state.collections.set("wallets/main/transactions", [
+    state.collections.set("transactions", [
       { id: "t1", data: { tipe: "masuk", nominal: 10000 } },
       { id: "t2", data: { tipe: "keluar", nominal: 3500 } },
       { id: "t3", data: { tipe: "masuk", nominal: 500 } },
@@ -339,7 +339,7 @@ describe("periode aktif otomatis (WIB)", () => {
     state.collections.set("users", [
       { id: "u1", data: { id: "u1", role: "anggota", status: "aktif", email: "a@x.com", nama: "A", nominal_override: 0 } },
     ]);
-    state.collections.set("wallets/main/bills", []);
+    state.collections.set("bills", []);
 
     const bill = await repository.bills_getOrCreateCurrentForUser("u1");
     expect(bill?.periode).toMatch(/^\d{4}-W\d{2}$/);
@@ -376,8 +376,8 @@ describe("periode aktif otomatis (WIB)", () => {
     state.collections.set("users", [
       { id: "u1", data: { id: "u1", role: "anggota", status: "aktif", email: "a@x.com", nama: "A", nominal_override: 0 } },
     ]);
-    state.collections.set("wallets/main/bills", []);
-    state.collections.set("wallets/main/transactions", []);
+    state.collections.set("bills", []);
+    state.collections.set("transactions", []);
 
     const data = await repository.dashboard_get("u1");
     expect("bills" in data).toBe(true);
@@ -391,7 +391,7 @@ describe("periode aktif otomatis (WIB)", () => {
 
 describe("slim queries", () => {
   it("transactions_list memfilter tipe di query & mengembalikan hanya tipe itu", async () => {
-    state.collections.set("wallets/main/transactions", [
+    state.collections.set("transactions", [
       { id: "t1", data: { id: "t1", tipe: "masuk", kategori: "Iuran", nominal: 2000, tanggal_iso: "2026-01-02T00:00:00Z", keterangan: "a", created_at: "" } },
       { id: "t2", data: { id: "t2", tipe: "keluar", kategori: "Konsumsi", nominal: 500, tanggal_iso: "2026-01-01T00:00:00Z", keterangan: "b", created_at: "" } },
     ]);
@@ -399,13 +399,13 @@ describe("slim queries", () => {
     const rows = await repository.transactions_list({ tipe: "masuk" });
     expect(rows.map((r) => r.id)).toEqual(["t1"]);
 
-    const txQuery = state.queries.find((q) => q.col === "wallets/main/transactions");
+    const txQuery = state.queries.find((q) => q.col === "transactions");
     expect(txQuery?.where).toContainEqual(["tipe", "masuk"]);
     expect(txQuery?.limit).toBeGreaterThan(0);
   });
 
   it("transactions_list mengurutkan tanggal terbaru lebih dulu", async () => {
-    state.collections.set("wallets/main/transactions", [
+    state.collections.set("transactions", [
       { id: "t1", data: { id: "t1", tipe: "masuk", kategori: "x", nominal: 1, tanggal_iso: "2026-01-01T00:00:00Z", keterangan: "", created_at: "" } },
       { id: "t2", data: { id: "t2", tipe: "masuk", kategori: "x", nominal: 1, tanggal_iso: "2026-01-05T00:00:00Z", keterangan: "", created_at: "" } },
     ]);
@@ -413,7 +413,7 @@ describe("slim queries", () => {
     const rows = await repository.transactions_list({});
     expect(rows.map((r) => r.id)).toEqual(["t2", "t1"]);
 
-    const txQuery = state.queries.find((q) => q.col === "wallets/main/transactions");
+    const txQuery = state.queries.find((q) => q.col === "transactions");
     expect(txQuery?.orderBy.length).toBeGreaterThan(0);
   });
 
@@ -421,7 +421,7 @@ describe("slim queries", () => {
     state.collections.set("users", [
       { id: "u1", data: { id: "u1", role: "anggota", status: "aktif", email: "a@x.com", nama: "A", nominal_override: 0 } },
     ]);
-    state.collections.set("wallets/main/bills", []);
+    state.collections.set("bills", []);
 
     const res = await repository.dashboard_get("u1");
     expect("bills" in res).toBe(true);
@@ -435,46 +435,46 @@ describe("slim queries", () => {
 
 describe("transactions remove/void", () => {
   it("hapus transaksi manual (tanpa bill_id) boleh dan audit informatif", async () => {
-    state.collections.set("wallets/main/transactions", [
+    state.collections.set("transactions", [
       { id: "t1", data: { id: "t1", tipe: "keluar", kategori: "Konsumsi", nominal: 5000, tanggal_iso: "2026-01-01T00:00:00Z", keterangan: "rapat", created_at: "" } },
     ]);
 
     const res = await repository.transactions_remove("t1", "admin1");
     expect(res).toEqual({ id: "t1" });
-    expect(state.deletes).toContainEqual({ col: "wallets/main/transactions", id: "t1" });
+    expect(state.deletes).toContainEqual({ col: "transactions", id: "t1" });
     const audit = state.adds.find((a) => a.col === "audit" && a.data.action === "transactions.remove");
     expect(audit?.data.detail).toContain("keluar");
     expect(audit?.data.detail).toContain("5000");
   });
 
   it("tolak hapus transaksi yang bill-nya masih lunas", async () => {
-    state.collections.set("wallets/main/transactions", [
+    state.collections.set("transactions", [
       { id: "t2", data: { id: "t2", tipe: "masuk", kategori: "Iuran Kelas", nominal: 2000, tanggal_iso: "2026-01-01T00:00:00Z", keterangan: "x", created_at: "", bill_id: "b1" } },
     ]);
-    state.collections.set("wallets/main/bills", [
+    state.collections.set("bills", [
       { id: "b1", data: { id: "b1", user_id: "u1", periode: "2026-W01", nominal: 2000, status: "lunas", kode_konfirmasi: "ABCD", waktu_klaim: "", created_at: "" } },
     ]);
 
     await expect(repository.transactions_remove("t2", "admin1")).rejects.toThrow(/void/i);
-    expect(state.deletes.find((d) => d.col === "wallets/main/transactions" && d.id === "t2")).toBeFalsy();
+    expect(state.deletes.find((d) => d.col === "transactions" && d.id === "t2")).toBeFalsy();
   });
 
   it("void transaksi lunas: revert bill ke belum_bayar dan soft-delete tx + audit detail", async () => {
-    state.collections.set("wallets/main/transactions", [
+    state.collections.set("transactions", [
       { id: "t3", data: { id: "t3", tipe: "masuk", kategori: "Iuran Kelas", nominal: 2000, tanggal_iso: "2026-01-01T00:00:00Z", keterangan: "x", created_at: "", bill_id: "b2" } },
     ]);
-    state.collections.set("wallets/main/bills", [
+    state.collections.set("bills", [
       { id: "b2", data: { id: "b2", user_id: "u1", periode: "2026-W01", nominal: 2000, status: "lunas", kode_konfirmasi: "WXYZ", waktu_klaim: "2026-01-01T00:00:00Z", created_at: "" } },
     ]);
 
     const res = await repository.transactions_void("t3", "salah input", "admin1");
     expect(res).toEqual({ id: "t3", bill_reverted: true });
 
-    const billUpdate = state.updates.find((u) => u.col === "wallets/main/bills" && u.id === "b2");
+    const billUpdate = state.updates.find((u) => u.col === "bills" && u.id === "b2");
     expect(billUpdate?.data.status).toBe("belum_bayar");
     expect(billUpdate?.data.kode_konfirmasi).toBe("");
 
-    const txUpdate = state.updates.find((u) => u.col === "wallets/main/transactions" && u.id === "t3");
+    const txUpdate = state.updates.find((u) => u.col === "transactions" && u.id === "t3");
     expect(txUpdate?.data.void_reason).toBe("salah input");
     expect(String(txUpdate?.data.voided_by)).toBe("admin1");
     expect(String(txUpdate?.data.voided_at || "")).not.toBe("");
@@ -485,23 +485,23 @@ describe("transactions remove/void", () => {
   });
 
   it("void tolak tanpa bill_id atau reason kosong", async () => {
-    state.collections.set("wallets/main/transactions", [
+    state.collections.set("transactions", [
       { id: "t4", data: { id: "t4", tipe: "keluar", kategori: "Konsumsi", nominal: 1000, tanggal_iso: "2026-01-01T00:00:00Z", keterangan: "", created_at: "" } },
     ]);
 
     await expect(repository.transactions_void("t4", "alasan", "admin1")).rejects.toThrow(/iuran terverifikasi/i);
 
-    state.collections.set("wallets/main/transactions", [
+    state.collections.set("transactions", [
       { id: "t5", data: { id: "t5", tipe: "masuk", kategori: "Iuran Kelas", nominal: 2000, tanggal_iso: "2026-01-01T00:00:00Z", keterangan: "", created_at: "", bill_id: "b9" } },
     ]);
-    state.collections.set("wallets/main/bills", [
+    state.collections.set("bills", [
       { id: "b9", data: { id: "b9", user_id: "u1", periode: "2026-W01", nominal: 2000, status: "lunas", kode_konfirmasi: "X", waktu_klaim: "", created_at: "" } },
     ]);
     await expect(repository.transactions_void("t5", "   ", "admin1")).rejects.toThrow(/alasan/i);
   });
 
   it("transactions_list menyembunyikan transaksi voided (sumber export)", async () => {
-    state.collections.set("wallets/main/transactions", [
+    state.collections.set("transactions", [
       { id: "t1", data: { id: "t1", tipe: "masuk", kategori: "Iuran", nominal: 2000, tanggal_iso: "2026-01-02T00:00:00Z", keterangan: "a", created_at: "" } },
       { id: "t2", data: { id: "t2", tipe: "masuk", kategori: "Iuran", nominal: 2000, tanggal_iso: "2026-01-01T00:00:00Z", keterangan: "b", created_at: "", voided_at: "2026-01-03T00:00:00Z" } },
     ]);

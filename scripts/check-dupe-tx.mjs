@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * DRY-RUN (read-only): cek duplikasi transaksi per bill_id di wallets/main/transactions.
+ * DRY-RUN (read-only): cek duplikasi transaksi per bill_id di root collection transactions.
  * Tidak menulis/menghapus data.
  *
  * Jalankan:
@@ -19,8 +19,7 @@ if (!projectId || !clientEmail || !privateKey) {
 if (!getApps().length) initializeApp({ credential: cert({ projectId, clientEmail, privateKey }) });
 const db = getFirestore();
 
-const txCol = db.collection("wallets").doc("main").collection("transactions");
-const snap = await txCol.get();
+const snap = await db.collection("transactions").get();
 
 const byBill = new Map();
 for (const doc of snap.docs) {

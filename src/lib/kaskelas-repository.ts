@@ -1,4 +1,4 @@
-// Server-only. Source of truth tunggal: users, settings/app, wallets/main (+subcollections transactions,bills), audit.
+// Server-only. Source of truth tunggal: users, settings/app, wallet_balance/app, transactions, bills, audit.
 import { getDb } from "@/lib/firestore";
 import { txCol, walletDoc } from "@/lib/firestore-paths";
 import { repository } from "@/lib/repository";
