@@ -33,7 +33,7 @@ export async function GET() {
       if (!isWeekly || !weekCodes.length || !mingguIniCode) {
         return {
           id: String(u.id),
-          email: String(u.email),
+          nim: String(u.nim ?? ""),
           namaLengkap: String(u.nama),
           statusBayar,
         };
@@ -51,7 +51,7 @@ export async function GET() {
 
       return {
         id: String(u.id),
-        email: String(u.email),
+        nim: String(u.nim ?? ""),
         namaLengkap: String(u.nama),
         statusBayar: mingguan.find((m) => m.periodeCode === mingguIniCode)?.status ?? statusBayar,
         mingguan,

@@ -160,6 +160,7 @@ export function computeSummary(params: {
   let keluar = 0;
 
   for (const t of params.transactions) {
+    if (t.voided_at) continue;
     if (t.tipe === "masuk") masuk += toNumberOrZero(t.nominal);
     if (t.tipe === "keluar") keluar += toNumberOrZero(t.nominal);
   }
@@ -663,7 +664,7 @@ export const repository = {
 
     const users = usersSnap.docs.map(mapUserDoc);
     const bills = billsSnap.docs.map(mapBillDoc);
-    const txs = txSnap.docs.map(mapTxDoc);
+    const txs = txSnap.docs.map(mapTxDoc).filter((t) => !t.voided_at);
 
     // Sinkronkan periode_aktif ke periode berjalan (otomatis, tanpa job).
     const periode = getPeriodeKodeIni(settings.periode_tagihan, new Date());
@@ -692,7 +693,7 @@ export const repository = {
         summary,
         bills: billsSnap.docs.map(mapBillDoc),
         settingsPublic,
-        recentTransactions: txSnap.docs.map(mapTxDoc),
+        recentTransactions: txSnap.docs.map(mapTxDoc).filter((t) => !t.voided_at),
       };
     }
 
@@ -704,7 +705,7 @@ export const repository = {
 
     return {
       summary,
-      recentTransactions: txSnap.docs.map(mapTxDoc),
+      recentTransactions: txSnap.docs.map(mapTxDoc).filter((t) => !t.voided_at),
       pendingBillsCount: pendingSnap.docs.length,
     };
   },

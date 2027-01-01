@@ -14,7 +14,7 @@ import type { Member } from "@/lib/app-types";
 
 export default function AdminAnggotaPage() {
   return (
-    <AuthGate>
+    <AuthGate role="admin">
       <AkunAnggotaSection />
     </AuthGate>
   );

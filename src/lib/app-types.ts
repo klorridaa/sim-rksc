@@ -57,9 +57,9 @@ export type Transaction = {
 
 export type PublicMember = {
   id: string;
-  email: string;
   namaLengkap: string;
   statusBayar: BillStatus;
+  nim?: string;
   mingguan?: Array<{ periodeCode: string; status: BillStatus; nominal: number }>;
 };
 
