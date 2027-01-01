@@ -19,7 +19,7 @@ function TrendTooltip({ active, payload }: { active?: boolean; payload?: readonl
 export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
   return (
     <div className="space-y-5">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
         <KaskelasCard>
           <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
             <span>Total Siswa</span>
@@ -30,24 +30,9 @@ export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
         </KaskelasCard>
 
         <KaskelasCard>
-          <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
-            <span>Saldo Dompet</span>
-            <span className="cipher-num text-[10px] uppercase tracking-[0.2em]">Tunai</span>
-          </div>
-          <p className="cipher-num mt-4 text-2xl font-bold text-accent sm:text-3xl">{formatRupiahBulat(snapshot.dompet)}</p>
-          <p className="cipher-sub mt-1 text-xs text-muted-foreground">Kas masuk terbaru</p>
-        </KaskelasCard>
-
-        <KaskelasCard>
           <p className="text-xs font-semibold text-muted-foreground">Total Saldo Kas</p>
           <p className="cipher-num mt-4 text-2xl font-bold text-emerald-600 sm:text-3xl">{formatRupiahBulat(snapshot.saldoKas)}</p>
           <p className="cipher-sub mt-1 text-xs text-muted-foreground">Dana berjalan</p>
-        </KaskelasCard>
-
-        <KaskelasCard>
-          <p className="text-xs font-semibold text-muted-foreground">{(snapshot.settings.mode_periode ?? "harian") === "mingguan" ? "Minggu Kas Berjalan" : "Hari Kas Berjalan"}</p>
-          <p className="cipher-num mt-4 text-3xl font-bold text-primary">{snapshot.workingDays} <span className="text-sm font-medium text-muted-foreground">{(snapshot.settings.mode_periode ?? "harian") === "mingguan" ? "minggu" : "hari"}</span></p>
-          <p className="cipher-sub mt-1 text-xs text-muted-foreground">{(snapshot.settings.mode_periode ?? "harian") === "mingguan" ? "Periode mingguan" : "Senin–Jumat"} · {snapshot.settings.tahun_ajar}</p>
         </KaskelasCard>
       </div>
 
