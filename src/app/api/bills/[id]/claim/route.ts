@@ -21,13 +21,18 @@ export async function POST(_req: Request, ctx: { params: Promise<{ id: string }>
     ]);
     const nimVal = String(user?.nim ?? "").trim();
     const nominal = Number(own.nominal);
+    const detail = [
+      `Nama    : ${user?.nama ?? ""}`,
+      ...(nimVal ? [`NIM     : ${nimVal}`] : []),
+      `Nominal : Rp${nominal.toLocaleString("id-ID")}`,
+      `Kode    : ${kodeKonfirmasi}`,
+    ].join("\n");
     const text = [
       "Halo Bendahara, aku udah bayar kas ya 🙂‍↕️",
       "",
-      `*Nama    :* ${user?.nama ?? ""}`,
-      ...(nimVal ? [`*NIM     :* ${nimVal}`] : []),
-      `*Nominal :* Rp${nominal.toLocaleString("id-ID")}`,
-      `*Kode    :* \`${kodeKonfirmasi}\``,
+      "```",
+      detail,
+      "```",
       "",
       "Tolong diverifikasi ya, makasiee!",
     ].join("\n");
