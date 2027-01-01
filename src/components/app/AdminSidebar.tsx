@@ -69,7 +69,7 @@ export function AdminSidebar({
             <div className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Menu Utama</div>
             <div className="space-y-1">
               {mainNav.map((item) => {
-                const dot = role === "admin" && item.href === "/dashboard/admin/verifikasi" && pendingVerif > 0;
+                const dot = role === "admin" && item.href === "/dashboard/admin/kas" && pendingVerif > 0;
                 return <NavLink key={item.href} href={item.href} label={item.label} icon={item.icon} active={activeHref === item.href} dot={dot} />;
               })}
             </div>

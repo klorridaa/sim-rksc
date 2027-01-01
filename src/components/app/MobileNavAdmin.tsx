@@ -2,13 +2,13 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Menu, ReceiptText, ShieldCheck, Wallet, X } from "lucide-react";
+import { ArrowUpRight, Menu, ReceiptText, Wallet, X } from "lucide-react";
 import { cn } from "cn";
 import { KASKELAS_NAV, MEMBER_BOTTOM_NAV } from "@/components/app/Admin/admin-nav";
 
 const ADMIN_BOTTOM_NAV = [
   { href: "/dashboard", label: "Beranda", icon: KASKELAS_NAV[0].icon },
-  { href: "/dashboard/admin/verifikasi", label: "Verifikasi", icon: ShieldCheck },
+  { href: "/dashboard/admin/penarikan", label: "Penarikan", icon: ArrowUpRight },
   { href: "/dashboard/admin/kas", label: "Catat", icon: Wallet, center: true as const },
   { href: "/dashboard/admin/rekap", label: "Rekap", icon: ReceiptText },
   { href: "#menu", label: "Menu", icon: Menu, menu: true as const },
@@ -61,7 +61,6 @@ export function MobileNavAdmin({
                 </Link>
               );
             }
-            const showDot = false;
             return (
               <Link
                 key={item.href}
@@ -74,7 +73,6 @@ export function MobileNavAdmin({
               >
                 <span className="relative inline-flex">
                   <Icon className={cn("size-5", active ? "text-accent" : "text-muted-foreground")} aria-hidden="true" />
-                  {showDot ? <span className="absolute -right-1 -top-1 inline-flex size-2 rounded-full bg-destructive" aria-label="Ada verifikasi menunggu" /> : null}
                 </span>
                 <span className="truncate">{item.label}</span>
               </Link>
@@ -98,6 +96,7 @@ export function MobileNavAdmin({
             const Icon = item.icon;
             const active = "menu" in item ? (open || drawerActive) : activeHref === item.href;
             if ("center" in item && item.center) {
+              const showDot = pendingVerif > 0;
               return (
                 <Link
                   key={item.href}
@@ -107,10 +106,11 @@ export function MobileNavAdmin({
                   className="flex flex-col items-center justify-end gap-1"
                 >
                   <span className={cn(
-                    "-mt-5 grid size-14 place-items-center rounded-none border-4 border-white bg-accent text-primary shadow-[0_8px_18px_rgba(0,0,0,0.28)] transition-transform active:scale-95",
+                    "relative -mt-5 grid size-14 place-items-center rounded-none border-4 border-white bg-accent text-primary shadow-[0_8px_18px_rgba(0,0,0,0.28)] transition-transform active:scale-95",
                     active ? "ring-2 ring-primary/20" : ""
                   )}>
                     <Icon className="size-6" aria-hidden="true" />
+                    {showDot ? <span className="absolute -right-1 -top-1 inline-flex size-2.5 rounded-full bg-destructive ring-2 ring-white" aria-label="Ada verifikasi menunggu" /> : null}
                   </span>
                   <span className={cn("text-[10px] font-bold", active ? "text-primary" : "text-muted-foreground")}>{item.label}</span>
                 </Link>
@@ -134,7 +134,7 @@ export function MobileNavAdmin({
                 </button>
               );
             }
-            const showDot = item.href === "/dashboard/admin/verifikasi" && pendingVerif > 0;
+            const showDot = false;
             return (
               <Link
                 key={item.href}
@@ -188,7 +188,7 @@ export function MobileNavAdmin({
                       {active ? <span className="absolute left-0 top-1 bottom-1 w-[3px] rounded-none bg-accent" aria-hidden="true" /> : null}
                       <Icon className={cn("size-4 shrink-0", active ? "text-accent" : "text-muted-foreground")} aria-hidden="true" />
                       <span className="flex-1 truncate">{item.label}</span>
-                      {role === "admin" && item.href === "/dashboard/admin/verifikasi" && pendingVerif > 0 ? <span className="inline-flex size-2 rounded-full bg-destructive" aria-label="Ada verifikasi menunggu" /> : null}
+                      {role === "admin" && item.href === "/dashboard/admin/kas" && pendingVerif > 0 ? <span className="inline-flex size-2 rounded-full bg-destructive" aria-label="Ada verifikasi menunggu" /> : null}
                     </Link>
                   );
                 })}

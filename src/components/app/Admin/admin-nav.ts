@@ -5,7 +5,6 @@ import {
   LayoutDashboard,
   QrCode,
   Settings,
-  ShieldCheck,
   Users,
   Wallet,
 } from "lucide-react";
@@ -15,7 +14,6 @@ export const KASKELAS_NAV = [
   { href: "/dashboard", label: "Dashboard", short: "Dashboard", icon: LayoutDashboard },
   { href: "/dashboard/admin/siswa", label: "Daftar Anggota", short: "Anggota", icon: Users },
   { href: "/dashboard/admin/kas", label: "Kas Harian", short: "Kas", icon: Wallet },
-  { href: "/dashboard/admin/verifikasi", label: "Verifikasi", short: "Verif", icon: ShieldCheck },
   { href: "/dashboard/admin/rekap", label: "Rekap & Tunggakan", short: "Rekap", icon: ClipboardList },
   { href: "/dashboard/admin/dompet", label: "Dompet", short: "Dompet", icon: BriefcaseBusiness },
   { href: "/dashboard/admin/penarikan", label: "Riwayat Penarikan", short: "Penarikan", icon: ArrowUpRight },
@@ -45,7 +43,7 @@ export type AdminNotifications = {
 };
 
 export function hasNotification(href: string, n: AdminNotifications) {
-  if (href === "/dashboard/admin/verifikasi") return n.hasPendingVerif;
+  if (href === "/dashboard/admin/kas") return n.hasPendingVerif;
   if (href === "/dashboard/admin/siswa") return n.hasPendingUsers;
   return false;
 }
