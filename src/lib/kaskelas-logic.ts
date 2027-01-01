@@ -481,6 +481,10 @@ export function buildKasTrendData(
     }));
 }
 
+export type LatestTxItem =
+  | { kind: "masuk"; id: string; tanggal: string; jumlah: number; student_id: string; metode: string }
+  | { kind: "keluar"; id: string; tanggal: string; jumlah: number; alasan: string; dibuat_oleh: string };
+
 export type KaskelasSnapshot = {
   settings: KaskelasSettings;
   students: KaskelasStudent[];
@@ -496,6 +500,7 @@ export type KaskelasSnapshot = {
   recap: RecapItem[];
   topDebtors: RecapItem[];
   latestPayments: KasPayment[];
+  latestTransactions: LatestTxItem[];
   trend: KasTrendPoint[];
   statusMatrix: { weeks: string[]; rows: StatusMatrixRow[] };
   dailyMatrix: { dates: string[]; rows: StatusMatrixRow[] };

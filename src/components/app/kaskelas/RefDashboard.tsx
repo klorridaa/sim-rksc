@@ -80,19 +80,31 @@ export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
             <h2 className="cipher-title text-base font-bold text-primary">Transaksi Terbaru</h2>
           </div>
           <ul className="space-y-3 text-sm">
-            {snapshot.latestPayments.length === 0 ? (
+            {snapshot.latestTransactions.length === 0 ? (
               <li className="text-muted-foreground">Belum ada transaksi kas</li>
             ) : (
-              snapshot.latestPayments.map((p) => {
-                const student = snapshot.students.find((s) => s.id === p.student_id);
+              snapshot.latestTransactions.map((tx) => {
+                if (tx.kind === "keluar") {
+                  return (
+                    <li key={`keluar-${tx.id}`} className="flex items-center gap-3">
+                      <span className="size-2 shrink-0 rounded-none bg-destructive" />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-bold text-primary">{tx.alasan || "Pengeluaran"}</p>
+                        <p className="cipher-sub text-[11px] text-muted-foreground">{formatShortDate(tx.tanggal)} · pengeluaran</p>
+                      </div>
+                      <span className="cipher-num text-sm font-bold text-destructive">-{formatRupiahBulat(tx.jumlah)}</span>
+                    </li>
+                  );
+                }
+                const student = snapshot.students.find((s) => s.id === tx.student_id);
                 return (
-                  <li key={p.id} className="flex items-center gap-3">
+                  <li key={`masuk-${tx.id}`} className="flex items-center gap-3">
                     <span className="size-2 shrink-0 rounded-none bg-accent" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-bold text-primary">{student?.nama ?? "Siswa"}</p>
-                      <p className="cipher-sub text-[11px] text-muted-foreground">{formatShortDate(p.tanggal_bayar)} · {p.metode}</p>
+                      <p className="cipher-sub text-[11px] text-muted-foreground">{formatShortDate(tx.tanggal)} · {tx.metode}</p>
                     </div>
-                    <span className="cipher-num text-sm font-bold text-primary">{formatRupiahBulat(p.jumlah)}</span>
+                    <span className="cipher-num text-sm font-bold text-primary">{formatRupiahBulat(tx.jumlah)}</span>
                   </li>
                 );
               })

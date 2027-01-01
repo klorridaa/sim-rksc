@@ -500,6 +500,26 @@ export async function getKaskelasSnapshot(): Promise<KaskelasSnapshot> {
       recap,
       topDebtors: recap.filter((r) => r.outstandingAmount > 0).slice(0, 3),
       latestPayments: [...payments].sort((a, b) => String(b.tanggal_bayar).localeCompare(String(a.tanggal_bayar))).slice(0, 5),
+      latestTransactions: [
+        ...payments.map((p) => ({
+          kind: "masuk" as const,
+          id: p.id,
+          tanggal: p.tanggal_bayar,
+          jumlah: p.jumlah,
+          student_id: p.student_id,
+          metode: p.metode,
+        })),
+        ...withdrawals.map((w) => ({
+          kind: "keluar" as const,
+          id: w.id,
+          tanggal: w.tanggal,
+          jumlah: w.jumlah,
+          alasan: w.alasan,
+          dibuat_oleh: w.dibuat_oleh,
+        })),
+      ]
+        .sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)) || b.id.localeCompare(a.id))
+        .slice(0, 5),
       trend: buildKasTrendData(payments, withdrawals, 7),
       statusMatrix: enrichedWeekly,
       dailyMatrix: daily,
