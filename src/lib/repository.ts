@@ -311,6 +311,36 @@ export const repository = {
     return snap.docs.map(mapBillDoc);
   },
 
+  async bills_syncUnpaidActiveNominal(nominalDefault: number): Promise<number> {
+    const settings = await getSettings();
+    const periode = String(settings.periode_aktif || getPeriodeKodeIni(settings.periode_tagihan, new Date()) || "");
+    if (!periode) return 0;
+    const snap = await billsCol().where("periode", "==", periode).where("status", "==", "belum_bayar").get();
+    if (snap.empty) return 0;
+    const userIds = Array.from(new Set(snap.docs.map((d) => String((d.data() as FirebaseFirestore.DocumentData).user_id ?? "")))).filter(Boolean);
+    const userMap = new Map<string, number>();
+    await Promise.all(userIds.map(async (uid) => {
+      const u = await getDb().collection(COL.users).doc(uid).get();
+      if (!u.exists) return;
+      const data = u.data() as FirebaseFirestore.DocumentData;
+      userMap.set(uid, toNumberOrZero(data.nominal_override));
+    }));
+    let updated = 0;
+    const db = getDb();
+    const batch = db.batch();
+    for (const doc of snap.docs) {
+      const x = doc.data() as FirebaseFirestore.DocumentData;
+      const uid = String(x.user_id ?? "");
+      const override = userMap.get(uid) ?? 0;
+      const targetNominal = override > 0 ? override : toNumberOrZero(nominalDefault);
+      if (toNumberOrZero(x.nominal) === targetNominal) continue;
+      batch.update(doc.ref, { nominal: targetNominal, updated_at: nowIso() });
+      updated++;
+    }
+    if (updated > 0) await batch.commit();
+    return updated;
+  },
+
   async bills_create(p: { userId: string; periode: string; nominal?: number; actor_id?: string }): Promise<SheetBill> {
     if (!p.userId || !p.periode) throw new ValidationError("userId dan periode wajib diisi");
 
@@ -445,7 +475,20 @@ export const repository = {
       .where("user_id", "==", String(userId))
       .where("periode", "==", periode)
       .limit(1).get();
-    if (!existing.empty) return mapBillDoc(existing.docs[0]);
+    if (!existing.empty) {
+      const bill = mapBillDoc(existing.docs[0]);
+      if (bill.status === "belum_bayar") {
+        const userSnap = await getDb().collection(COL.users).doc(String(userId)).get();
+        const user = userSnap.exists ? mapUserDoc(userSnap as unknown as FirebaseFirestore.QueryDocumentSnapshot) : null;
+        const override = toNumberOrZero(user?.nominal_override);
+        const targetNominal = override > 0 ? override : toNumberOrZero(settings.nominal_default);
+        if (targetNominal > 0 && toNumberOrZero(bill.nominal) !== targetNominal) {
+          await billsCol().doc(bill.id).update({ nominal: targetNominal, updated_at: nowIso() });
+          bill.nominal = targetNominal;
+        }
+      }
+      return bill;
+    }
 
     const userSnap = await getDb().collection(COL.users).doc(String(userId)).get();
     if (!userSnap.exists) return null;
@@ -646,6 +689,10 @@ export const repository = {
     if (periode && next.periode_aktif !== periode) {
       await getDb().collection(COL.settings).doc("app").set({ periode_aktif: periode, updated_at: nowIso() }, { merge: true });
       invalidateKey("settings:app");
+    }
+
+    if (patch.nominal_default !== undefined) {
+      await this.bills_syncUnpaidActiveNominal(toNumberOrZero(patch.nominal_default));
     }
 
     return getSettings();

@@ -1,6 +1,7 @@
 // Server-only. Source of truth tunggal: users, settings/app, wallets/main (+subcollections transactions,bills), audit.
 import { getDb } from "@/lib/firestore";
 import { txCol, walletDoc } from "@/lib/firestore-paths";
+import { repository } from "@/lib/repository";
 import { ValidationError } from "@/lib/errors";
 import { cached, invalidatePrefix, invalidateKey } from "@/lib/ttl-cache";
 import { toNumberOrZero } from "@/lib/format";
@@ -217,6 +218,7 @@ export async function updateKaskelasSettings(patch: Partial<KaskelasSettings>, a
   await getDb().collection(COL.settings).doc("app").set(mainPatch, { merge: true });
   invalidateKaskelasCache();
   invalidateKey("settings:app");
+  await repository.bills_syncUnpaidActiveNominal(clean.kas_per_hari);
   await audit(actor_id, "kaskelas.settings.update", "Settings", JSON.stringify(clean));
   return clean;
 }
