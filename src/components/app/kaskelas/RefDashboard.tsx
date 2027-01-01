@@ -32,11 +32,7 @@ export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
             <p className="cipher-num mt-2 text-4xl font-bold text-primary">{formatRupiahBulat(snapshot.saldoKas)}</p>
           </div>
           <div className="mt-6">
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>{(snapshot.settings.mode_periode ?? "harian") === "mingguan" ? "Grafik kas 7 periode terakhir" : "Grafik kas 7 hari terakhir"}</span>
-              <span>{(snapshot.settings.mode_periode ?? "harian") === "mingguan" ? "Jumlah per periode" : "Jumlah harian"}</span>
-            </div>
-            <div className="mt-3 h-[190px] w-full">
+            <div className="h-[190px] w-full">
               {snapshot.trend.length ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={snapshot.trend} margin={{ top: 8, right: 12, left: -18, bottom: 0 }}>
