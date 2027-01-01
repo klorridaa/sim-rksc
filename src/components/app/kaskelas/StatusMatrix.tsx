@@ -49,16 +49,16 @@ export function StatusMatrix({ snapshot }: { snapshot: KaskelasSnapshot }) {
       </div>
 
       <div className="max-h-[460px] overflow-auto rounded-[6px] border border-border">
-        <table className="min-w-full border-collapse text-xs">
-          <thead className="sticky top-0 z-10 bg-primary text-white">
-            <tr>
-              <th className="sticky left-0 z-20 min-w-[170px] bg-primary px-3 py-2.5 text-left font-bold">Siswa</th>
+        <table className="min-w-full border-separate border-spacing-0 text-xs">
+          <thead>
+            <tr className="text-white">
+              <th className="sticky top-0 left-0 z-30 min-w-[170px] bg-primary px-3 py-2.5 text-left font-bold">Siswa</th>
               {columns.map((col) => (
-                <th key={col} className="min-w-[62px] px-2 py-2.5 text-center font-semibold">
+                <th key={col} className="sticky top-0 z-20 min-w-[62px] bg-primary px-2 py-2.5 text-center font-semibold">
                   {mode === "mingguan" ? formatShortDate(col).replace(/ \d{4}$/, "") : formatShortDate(col).slice(0, 6)}
                 </th>
               ))}
-              <th className="min-w-[100px] px-3 py-2.5 text-right font-bold">Tunggakan</th>
+              <th className="sticky top-0 z-20 min-w-[100px] bg-primary px-3 py-2.5 text-right font-bold">Tunggakan</th>
             </tr>
           </thead>
           <tbody>
@@ -66,13 +66,13 @@ export function StatusMatrix({ snapshot }: { snapshot: KaskelasSnapshot }) {
               <tr><td colSpan={columns.length + 2} className="px-4 py-8 text-center text-muted-foreground">Belum ada data siswa</td></tr>
             ) : (
               rows.map((row: StatusMatrixRow) => (
-                <tr key={row.studentId} className="border-b border-border hover:bg-muted/50">
-                  <td className="sticky left-0 z-10 bg-white px-3 py-2 font-bold text-primary">
+                <tr key={row.studentId} className="hover:[&>td]:bg-muted/50">
+                  <td className="sticky left-0 z-10 border-b border-border bg-white px-3 py-2 font-bold text-primary">
                     <div className="truncate">{row.nama}</div>
                     <div className="cipher-num text-[10px] font-medium text-muted-foreground">No. {row.nis || "-"}</div>
                   </td>
                   {row.cells.map((cell) => (
-                    <td key={cell.date} className="px-1 py-2 text-center">
+                    <td key={cell.date} className="border-b border-border bg-white px-1 py-2 text-center">
                       <button
                         type="button"
                         aria-label={`${row.nama}, ${formatShortDate(cell.date)}: ${cell.status === "lunas" ? "lunas" : "belum bayar"}`}
@@ -87,7 +87,7 @@ export function StatusMatrix({ snapshot }: { snapshot: KaskelasSnapshot }) {
                       </button>
                     </td>
                   ))}
-                  <td className="px-3 py-2 text-right font-bold text-destructive">{formatRupiahBulat(row.outstandingAmount)}</td>
+                  <td className="border-b border-border bg-white px-3 py-2 text-right font-bold text-destructive">{formatRupiahBulat(row.outstandingAmount)}</td>
                 </tr>
               ))
             )}
