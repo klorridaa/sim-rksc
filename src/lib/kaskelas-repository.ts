@@ -552,15 +552,57 @@ export async function revertQrisApprovalPayment(billId: string, actor_id: string
   await audit(actor_id, "kaskelas.kas.revert_qris", billId, String(jumlah));
 }
 
+async function listActiveMemberStudents(): Promise<KaskelasStudent[]> {
+  // Sumber agregat aman: users anggota aktif. Jangan expose email/wa/password/salt.
+  const snap = await getDb().collection("users").where("role", "==", "anggota").where("status", "==", "aktif").get();
+  return snap.docs.map((doc) => {
+    const x = doc.data() as FirebaseFirestore.DocumentData;
+    const nis = String(x.nim ?? x.nis ?? x.no_absen ?? "");
+    return {
+      id: `u_${doc.id}`,
+      nama: String(x.nama ?? ""),
+      nis,
+      aktif: true,
+      tanggal_daftar: String(x.created_at ?? ""),
+      user_id: String(doc.id),
+    };
+  });
+}
+
+function mergeStudents(primary: KaskelasStudent[], fromUsers: KaskelasStudent[]): KaskelasStudent[] {
+  const byUser = new Map<string, KaskelasStudent>();
+  const byNis = new Map<string, KaskelasStudent>();
+  for (const s of primary) {
+    if (s.user_id) byUser.set(String(s.user_id), s);
+    if (s.nis) byNis.set(String(s.nis).trim(), s);
+  }
+  const merged = [...primary];
+  for (const u of fromUsers) {
+    const hit = (u.user_id && byUser.get(u.user_id)) || (u.nis && byNis.get(String(u.nis).trim()));
+    if (hit) {
+      // Lengkapi link user_id / nama/nis kosong pada record kaskelas lama.
+      if (!hit.user_id && u.user_id) hit.user_id = u.user_id;
+      if (!hit.nama && u.nama) hit.nama = u.nama;
+      if (!hit.nis && u.nis) hit.nis = u.nis;
+      continue;
+    }
+    merged.push(u);
+  }
+  // Hanya siswa aktif untuk monitor/totals.
+  return merged.filter((s) => s.aktif !== false).sort((a, b) => a.nama.localeCompare(b.nama, "id"));
+}
+
 export async function getKaskelasSnapshot(): Promise<KaskelasSnapshot> {
   return cached("kaskelas:snapshot", 10_000, async () => {
     const settings = await getKaskelasSettings();
-    const [students, payments, withdrawals] = await Promise.all([
+    const [rawStudents, payments, withdrawals, userStudents] = await Promise.all([
       listKaskelasStudents(),
       listKasPayments(),
       listKaskelasWithdrawals(),
+      listActiveMemberStudents(),
     ]);
-    // Sumber utama: kaskelas_* bila ada; fallback ke koleksi utama (transactions/bills/users).
+    // Gabung kaskelas_students + users anggota aktif agar total/lunas/belum selalu mencakup semua siswa.
+    const students = mergeStudents(rawStudents, userStudents);
     // Dompet dihitung dari sumber aktual (payments-withdrawals) agar konsisten untuk semua role.
     const dompet = Math.max(0, payments.reduce((s, p) => s + p.jumlah, 0) - withdrawals.reduce((s, w) => s + w.jumlah, 0));
     const todayISO = todayWibISO();
