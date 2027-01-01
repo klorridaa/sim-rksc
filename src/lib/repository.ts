@@ -517,7 +517,7 @@ export const repository = {
       query = query.where("tipe", "==", params.tipe);
     }
     const snap = await query.orderBy("tanggal_iso", "desc").limit(500).get();
-    let txs = snap.docs.map(mapTxDoc).filter((t) => !t.voided_at);
+    let txs = snap.docs.map(mapTxDoc).filter((t: ReturnType<typeof mapTxDoc>) => !t.voided_at);
 
     const q = String(params.q || "").toLowerCase();
     if (q) {
@@ -717,7 +717,7 @@ export const repository = {
 
     const users = usersSnap.docs.map(mapUserDoc);
     const bills = billsSnap.docs.map(mapBillDoc);
-    const txs = txSnap.docs.map(mapTxDoc).filter((t) => !t.voided_at);
+    const txs = txSnap.docs.map(mapTxDoc).filter((t: ReturnType<typeof mapTxDoc>) => !t.voided_at);
 
     // Sinkronkan periode_aktif ke periode berjalan (otomatis, tanpa job).
     const periode = getPeriodeKodeIni(settings.periode_tagihan, new Date());
@@ -746,7 +746,7 @@ export const repository = {
         summary,
         bills: billsSnap.docs.map(mapBillDoc),
         settingsPublic,
-        recentTransactions: txSnap.docs.map(mapTxDoc).filter((t) => !t.voided_at),
+        recentTransactions: txSnap.docs.map(mapTxDoc).filter((t: ReturnType<typeof mapTxDoc>) => !t.voided_at),
       };
     }
 
@@ -758,7 +758,7 @@ export const repository = {
 
     return {
       summary,
-      recentTransactions: txSnap.docs.map(mapTxDoc).filter((t) => !t.voided_at),
+      recentTransactions: txSnap.docs.map(mapTxDoc).filter((t: ReturnType<typeof mapTxDoc>) => !t.voided_at),
       pendingBillsCount: pendingSnap.docs.length,
     };
   },

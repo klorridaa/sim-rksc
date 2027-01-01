@@ -2,7 +2,7 @@
 /**
  * [DEPRECATED / TIDAK DIPAKAI LAGI]
  * Script ini untuk migrasi lama (kaskelas_* -> root collections).
- * Struktur aktif sekarang: settings/app + users + wallet_balance/app + transactions + bills (root).
+ * Struktur aktif sekarang: settings/app + users + transactions + bills (root). Saldo dompet dihitung dinamis dari transactions.
  *
  * JANGAN jalankan di data produksi aktif. Jika benar-benar perlu,
  * jalankan dengan --force dan pahami bahwa target sudah disesuaikan ke

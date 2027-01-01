@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * Migrasi idempotent (SEKALI JALAN): flatten wallets/main/* -> root collections.
- * - wallets/main (doc) -> wallet_balance/app
  * - wallets/main/transactions/* -> transactions/*
  * - wallets/main/bills/* -> bills/*
+ * (wallet_balance/app TIDAK dipakai lagi: saldo dihitung dari transactions)
  *
  * Tidak menghapus data sumber. Aman dijalankan ulang (merge/set by id).
  *
@@ -45,11 +45,7 @@ async function copyCollection(srcCol, dstCol, label) {
 }
 
 async function migrateWalletDoc() {
-  const src = await db.collection("wallets").doc("main").get();
-  if (!src.exists) return { wallet: { migrated: false, reason: "wallets/main missing" } };
-  const data = src.data() || {};
-  await db.collection("wallet_balance").doc("app").set(data, { merge: true });
-  return { wallet: { migrated: true, source: "wallets/main", target: "wallet_balance/app", keys: Object.keys(data) } };
+  return { wallet: { migrated: false, reason: "deprecated: saldo dihitung dinamis dari transactions (wallet_balance tidak dipakai)" } };
 }
 
 const mainRef = db.collection("wallets").doc("main");

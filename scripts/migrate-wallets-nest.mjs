@@ -2,7 +2,7 @@
 /**
  * [DEPRECATED / ARAH LAMA]
  * Dulu: nest root bills/transactions -> wallets/main/*. Struktur aktif sekarang FLAT di root:
- *   wallet_balance/app, transactions, bills.
+ *   transactions, bills. (wallet_balance deprecated: saldo dihitung dinamis)
  * Jangan jalankan kecuali paham dampaknya.
  *
  * Jalankan (hanya jika paham risikonya):
