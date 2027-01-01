@@ -2,13 +2,12 @@
 
 import * as React from "react";
 import { formatShortDate, type KaskelasSnapshot, type StatusMatrixRow } from "@/lib/kaskelas-logic";
-import { KaskelasCard, KaskelasStatusPill, formatRupiahBulat } from "@/components/app/kaskelas/KaskelasUI";
+import { KaskelasStatusPill, formatRupiahBulat } from "@/components/app/kaskelas/KaskelasUI";
 
 type Mode = "harian" | "mingguan";
 
-export function StatusMatrix({ snapshot }: { snapshot: KaskelasSnapshot }) {
+export function StatusMatrix({ snapshot, query = "" }: { snapshot: KaskelasSnapshot; query?: string }) {
   const [mode, setMode] = React.useState<Mode>("mingguan");
-  const [query, setQuery] = React.useState("");
   const [selected, setSelected] = React.useState<{ student: string; date: string; status: string } | null>(null);
 
   const columns = mode === "harian" ? snapshot.dailyMatrix.dates : snapshot.statusMatrix.weeks;
@@ -19,32 +18,20 @@ export function StatusMatrix({ snapshot }: { snapshot: KaskelasSnapshot }) {
   }, [allRows, query]);
 
   return (
-    <KaskelasCard>
+    <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="cipher-title text-base font-bold text-primary">Matriks Status Pembayaran per Tanggal</h2>
-          <p className="cipher-sub mt-0.5 text-xs text-muted-foreground">Klik sel untuk melihat rincian status siswa pada tanggal/minggu tersebut.</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari siswa / no absen"
-            aria-label="Cari siswa"
-            className="cipher-input h-9 w-44 rounded-[6px] border border-border bg-white px-3 text-xs text-primary placeholder:text-muted-foreground"
-          />
-          <div className="inline-flex rounded-[6px] border border-border bg-muted p-0.5">
-            {(["mingguan", "harian"] as const).map((m) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => { setMode(m); setSelected(null); }}
-                className={`rounded-[4px] px-3 py-1.5 text-xs font-bold capitalize ${mode === m ? "bg-primary text-white" : "text-muted-foreground"}`}
-              >
-                {m}
-              </button>
-            ))}
-          </div>
+        <p className="cipher-sub text-xs text-muted-foreground">Klik sel untuk melihat rincian status siswa pada tanggal/minggu tersebut.</p>
+        <div className="inline-flex rounded-[6px] border border-border bg-muted p-0.5">
+          {(["mingguan", "harian"] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              onClick={() => { setMode(m); setSelected(null); }}
+              className={`rounded-[4px] px-3 py-1.5 text-xs font-bold capitalize ${mode === m ? "bg-primary text-white" : "text-muted-foreground"}`}
+            >
+              {m}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -105,6 +92,6 @@ export function StatusMatrix({ snapshot }: { snapshot: KaskelasSnapshot }) {
           </span>
         ) : null}
       </div>
-    </KaskelasCard>
+    </div>
   );
 }
