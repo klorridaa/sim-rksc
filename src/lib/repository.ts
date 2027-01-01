@@ -36,6 +36,10 @@ const DEFAULT_SETTINGS: SheetSettings = {
   wa_aktif: "",
   periode_aktif: "",
   wa_numbers_json: "[]",
+  start_date: "",
+  end_date: "",
+  tahun_ajar: "",
+  mode_periode: "harian",
 };
 
 const nowIso = () => new Date().toISOString();
@@ -110,12 +114,19 @@ function mapTxDoc(doc: FirebaseFirestore.QueryDocumentSnapshot): SheetTransactio
   if (x.voided_at) tx.voided_at = String(x.voided_at);
   if (x.void_reason) tx.void_reason = String(x.void_reason);
   if (x.voided_by) tx.voided_by = String(x.voided_by);
+  if (x.student_id) tx.student_id = String(x.student_id);
+  if (x.metode === "qris" || x.metode === "manual") tx.metode = x.metode;
+  if (x.cover_dari) tx.cover_dari = String(x.cover_dari);
+  if (x.cover_sampai) tx.cover_sampai = String(x.cover_sampai);
+  if (x.hari_cover !== undefined) tx.hari_cover = Math.max(1, Math.round(toNumberOrZero(x.hari_cover) || 1));
+  if (x.tanggal_bayar) tx.tanggal_bayar = String(x.tanggal_bayar);
   return tx;
 }
 
 function mapSettingsDoc(doc: FirebaseFirestore.DocumentSnapshot): SheetSettings {
   const x = doc.data() as FirebaseFirestore.DocumentData | undefined;
   const s = x || {};
+  const modeRaw = String(s.mode_periode ?? "").toLowerCase();
   return {
     periode_tagihan: (s.periode_tagihan === "mingguan" ? "mingguan" : "bulanan"),
     nominal_default: toNumberOrZero(s.nominal_default ?? DEFAULT_SETTINGS.nominal_default),
@@ -123,6 +134,10 @@ function mapSettingsDoc(doc: FirebaseFirestore.DocumentSnapshot): SheetSettings 
     wa_aktif: String(s.wa_aktif ?? DEFAULT_SETTINGS.wa_aktif),
     periode_aktif: String(s.periode_aktif ?? DEFAULT_SETTINGS.periode_aktif),
     wa_numbers_json: String(s.wa_numbers_json ?? DEFAULT_SETTINGS.wa_numbers_json),
+    start_date: String(s.start_date ?? DEFAULT_SETTINGS.start_date ?? ""),
+    end_date: String(s.end_date ?? DEFAULT_SETTINGS.end_date ?? ""),
+    tahun_ajar: String(s.tahun_ajar ?? DEFAULT_SETTINGS.tahun_ajar ?? ""),
+    mode_periode: modeRaw === "mingguan" ? "mingguan" : "harian",
   };
 }
 
@@ -382,19 +397,7 @@ export const repository = {
     if (action === "approve") {
       await ref.update({ status: "lunas", updated_at: nowIso() });
 
-      await getDb().collection(COL.transactions).add({
-        id: uid("t"),
-        tipe: "masuk",
-        kategori: "Iuran Kelas",
-        nominal: toNumberOrZero(bill.nominal),
-        tanggal_iso: nowIso(),
-        keterangan: `Verifikasi pembayaran ${bill.periode} (${bill.kode_konfirmasi})`,
-        created_at: nowIso(),
-        actor_id,
-        bill_id: billId,
-      });
-
-      // QRIS terverifikasi ikut menutup hari kas & menambah saldo dompet KasKelas.
+      // Satu transaksi masuk (dengan coverage KasKelas) sebagai source of truth.
       await recordQrisApprovalPayment({ id: bill.id, user_id: bill.user_id, nominal: bill.nominal }, actor_id);
 
       await getDb().collection(COL.audit).add({
@@ -618,6 +621,10 @@ export const repository = {
       wa_aktif: admin.wa_aktif,
       periode_aktif: periodeAktif,
       wa_numbers_json: admin.wa_numbers_json,
+      start_date: admin.start_date,
+      end_date: admin.end_date,
+      tahun_ajar: admin.tahun_ajar,
+      mode_periode: admin.mode_periode,
     };
   },
 

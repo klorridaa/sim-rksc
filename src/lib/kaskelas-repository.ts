@@ -1,7 +1,7 @@
-// Server-only. Koleksi Firestore untuk fitur penuh xDzaky/KasKelas (tanpa localStorage).
+// Server-only. Source of truth tunggal: users, settings/app, transactions, audit, kaskelas_wallet.
 import { getDb } from "@/lib/firestore";
 import { ValidationError } from "@/lib/errors";
-import { cached, invalidatePrefix } from "@/lib/ttl-cache";
+import { cached, invalidatePrefix, invalidateKey } from "@/lib/ttl-cache";
 import { toNumberOrZero } from "@/lib/format";
 import {
   DEFAULT_KASKELAS_SETTINGS,
@@ -23,12 +23,10 @@ import {
 } from "@/lib/kaskelas-logic";
 
 const COL = {
-  students: "kaskelas_students",
-  payments: "kaskelas_transactions",
-  withdrawals: "kaskelas_withdrawals",
+  users: "users",
+  transactions: "transactions",
   wallet: "kaskelas_wallet",
-  settings: "kaskelas_settings",
-  legacyTransactions: "transactions",
+  settings: "settings",
   audit: "audit",
 } as const;
 
@@ -46,45 +44,64 @@ function defaultSettings(): KaskelasSettings {
   };
 }
 
-function mapStudent(doc: FirebaseFirestore.DocumentSnapshot): KaskelasStudent {
+function mapStudentDoc(doc: FirebaseFirestore.DocumentSnapshot): KaskelasStudent {
   const x = (doc.data() ?? {}) as FirebaseFirestore.DocumentData;
+  const status = String(x.status ?? "aktif");
   return {
     id: String(doc.id),
-    nama: String(x.nama ?? ""),
-    nis: String(x.nis ?? ""),
-    aktif: x.aktif !== false,
-    tanggal_daftar: String(x.tanggal_daftar ?? ""),
-    ...(x.user_id ? { user_id: String(x.user_id) } : {}),
+    nama: String(x.nama ?? x.email ?? "Anggota"),
+    nis: String(x.nim ?? x.nis ?? ""),
+    aktif: status !== "ditolak" && status !== "nonaktif",
+    tanggal_daftar: String(x.tanggal_daftar ?? x.created_at ?? ""),
+    user_id: String(doc.id),
   };
 }
 
-function mapPayment(doc: FirebaseFirestore.QueryDocumentSnapshot): KasPayment {
+function mapPaymentDoc(doc: FirebaseFirestore.QueryDocumentSnapshot): KasPayment | null {
   const x = doc.data() as FirebaseFirestore.DocumentData;
+  if (x.voided_at) return null;
+  if (String(x.tipe ?? "") !== "masuk") return null;
+  const student_id = String(x.student_id ?? "");
+  const cover_dari = String(x.cover_dari ?? "");
+  const cover_sampai = String(x.cover_sampai ?? "");
+  const hari_cover = Math.round(toNumberOrZero(x.hari_cover));
+  // Hanya transaksi kas dengan metadata coverage yang dipakai coverage/lunas.
+  if (!student_id || !cover_dari || !cover_sampai || hari_cover <= 0) return null;
   return {
     id: String(doc.id),
-    student_id: String(x.student_id ?? ""),
-    tanggal_bayar: String(x.tanggal_bayar ?? ""),
-    jumlah: toNumberOrZero(x.jumlah),
+    student_id,
+    tanggal_bayar: String(x.tanggal_bayar ?? isoDateOnly(String(x.tanggal_iso ?? x.created_at ?? ""))),
+    jumlah: toNumberOrZero(x.nominal ?? x.jumlah),
     metode: x.metode === "qris" ? "qris" : "manual",
-    cover_dari: String(x.cover_dari ?? ""),
-    cover_sampai: String(x.cover_sampai ?? ""),
-    hari_cover: Math.max(1, Math.round(toNumberOrZero(x.hari_cover) || 1)),
+    cover_dari,
+    cover_sampai,
+    hari_cover: Math.max(1, hari_cover),
     ...(x.bill_id ? { bill_id: String(x.bill_id) } : {}),
     created_at: String(x.created_at ?? ""),
   };
 }
 
-function mapWithdrawal(doc: FirebaseFirestore.QueryDocumentSnapshot): KaskelasWithdrawal {
+function mapWithdrawalDoc(doc: FirebaseFirestore.QueryDocumentSnapshot): KaskelasWithdrawal | null {
   const x = doc.data() as FirebaseFirestore.DocumentData;
+  if (x.voided_at) return null;
+  if (String(x.tipe ?? "") !== "keluar") return null;
   return {
     id: String(doc.id),
-    tanggal: String(x.tanggal ?? ""),
-    jumlah: toNumberOrZero(x.jumlah),
-    alasan: String(x.alasan ?? ""),
-    dibuat_oleh: String(x.dibuat_oleh ?? ""),
+    tanggal: String(x.tanggal_bayar ?? isoDateOnly(String(x.tanggal_iso ?? x.created_at ?? ""))),
+    jumlah: toNumberOrZero(x.nominal ?? x.jumlah),
+    alasan: String(x.keterangan ?? x.alasan ?? x.kategori ?? "Pengeluaran"),
+    dibuat_oleh: String(x.dibuat_oleh ?? x.actor_id ?? "admin"),
     ...(x.actor_id ? { actor_id: String(x.actor_id) } : {}),
     created_at: String(x.created_at ?? ""),
   };
+}
+
+function isoDateOnly(value: string): string {
+  const s = String(value || "").trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const d = new Date(s);
+  if (Number.isNaN(d.getTime())) return todayWibISO();
+  return new Date(d.getTime() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
 async function audit(actor_id: string, action: string, target: string, detail: string) {
@@ -108,131 +125,55 @@ export async function getKaskelasSettings(): Promise<KaskelasSettings> {
     const ref = db.collection(COL.settings).doc("app");
     const snap = await ref.get();
     const def = defaultSettings();
-    if (!snap.exists) await ref.set(def);
-    const x = (snap.exists ? (snap.data() as FirebaseFirestore.DocumentData) : (def as unknown as FirebaseFirestore.DocumentData));
-
-    // Sumber kebenaran nominal/mode: settings/app (pengaturan aktif Firestore).
-    const mainSnap = await db.collection("settings").doc("app").get();
-    const main = (mainSnap.exists ? (mainSnap.data() as FirebaseFirestore.DocumentData) : {}) as FirebaseFirestore.DocumentData;
-    const nominal = toNumberOrZero(main.nominal_default ?? x.kas_per_hari);
-    const modeRaw = String(main.periode_tagihan ?? x.mode_periode ?? "").toLowerCase();
-    const mode_periode: "harian" | "mingguan" = modeRaw === "mingguan" ? "mingguan" : modeRaw === "harian" ? "harian" : "harian";
-
-    return {
+    const x = (snap.exists ? (snap.data() as FirebaseFirestore.DocumentData) : {}) as FirebaseFirestore.DocumentData;
+    const nominal = toNumberOrZero(x.nominal_default ?? x.kas_per_hari);
+    const modeRaw = String(x.mode_periode ?? (x.periode_tagihan === "mingguan" ? "mingguan" : "harian")).toLowerCase();
+    const mode_periode: "harian" | "mingguan" = modeRaw === "mingguan" ? "mingguan" : "harian";
+    const clean: KaskelasSettings = {
       kas_per_hari: nominal > 0 ? nominal : (toNumberOrZero(x.kas_per_hari) || 1000),
       start_date: String(x.start_date || def.start_date),
       end_date: String(x.end_date || def.end_date),
       tahun_ajar: String(x.tahun_ajar || def.tahun_ajar),
       mode_periode,
     };
+    // Tulis balik field kalender jika belum ada (migrasi ringan, idempotent).
+    if (!snap.exists || !x.start_date || !x.end_date || !x.tahun_ajar) {
+      await ref.set({
+        nominal_default: clean.kas_per_hari,
+        start_date: clean.start_date,
+        end_date: clean.end_date,
+        tahun_ajar: clean.tahun_ajar,
+        mode_periode: clean.mode_periode,
+      }, { merge: true });
+    }
+    return clean;
   });
 }
 
 export async function listKaskelasStudents(): Promise<KaskelasStudent[]> {
-  const db = getDb();
-  const snap = await db.collection(COL.students).get();
-  const students = snap.docs.map(mapStudent).sort((a, b) => a.nama.localeCompare(b.nama, "id"));
-  if (students.length > 0) return students;
-
-  // Fallback sinkron: pakai akun anggota terdaftar bila kaskelas_students belum ada.
-  const usersSnap = await db.collection("users").where("role", "==", "anggota").get();
-  return usersSnap.docs
-    .map((d) => {
-      const x = d.data() as FirebaseFirestore.DocumentData;
-      const status = String(x.status ?? "aktif");
-      return {
-        id: String(d.id),
-        nama: String(x.nama ?? x.email ?? "Anggota"),
-        nis: String(x.nim ?? ""),
-        aktif: status !== "ditolak" && status !== "nonaktif",
-        tanggal_daftar: String(x.created_at ?? ""),
-        user_id: String(d.id),
-      } satisfies KaskelasStudent;
-    })
-    .filter((s) => s.aktif)
-    .sort((a, b) => a.nama.localeCompare(b.nama, "id"));
+  return cached("kaskelas:students", 10_000, async () => {
+    const snap = await getDb().collection(COL.users).where("role", "==", "anggota").get();
+    return snap.docs
+      .map(mapStudentDoc)
+      .filter((s) => s.aktif)
+      .sort((a, b) => a.nama.localeCompare(b.nama, "id"));
+  });
 }
 
-function isoDateOnly(value: string): string {
-  const s = String(value || "").trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-  const d = new Date(s);
-  if (Number.isNaN(d.getTime())) return todayWibISO();
-  return new Date(d.getTime() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
-}
-
-async function listLegacyKasPayments(settings: KaskelasSettings): Promise<KasPayment[]> {
-  const db = getDb();
-  const [txSnap, billsSnap] = await Promise.all([
-    db.collection(COL.legacyTransactions).where("tipe", "==", "masuk").get(),
-    db.collection("bills").get(),
-  ]);
-  const billUserById = new Map<string, string>();
-  for (const d of billsSnap.docs) {
-    const x = d.data() as FirebaseFirestore.DocumentData;
-    billUserById.set(String(d.id), String(x.user_id ?? ""));
-  }
-  const perDay = Math.max(1, toNumberOrZero(settings.kas_per_hari) || 1000);
-  return txSnap.docs
-    .map((d) => {
-      const x = d.data() as FirebaseFirestore.DocumentData;
-      if (x.voided_at) return null;
-      const jumlah = toNumberOrZero(x.nominal);
-      const tanggal = isoDateOnly(String(x.tanggal_iso ?? x.created_at ?? ""));
-      const billId = String(x.bill_id ?? "");
-      const student_id = (billId && billUserById.get(billId)) || String(x.actor_id ?? "") || "unknown";
-      const hariCover = Math.max(1, Math.round(jumlah / perDay));
-      return {
-        id: String(d.id),
-        student_id,
-        tanggal_bayar: tanggal,
-        jumlah,
-        metode: billId ? "qris" : "manual",
-        cover_dari: tanggal,
-        cover_sampai: tanggal,
-        hari_cover: hariCover,
-        ...(billId ? { bill_id: billId } : {}),
-        created_at: String(x.created_at ?? x.tanggal_iso ?? ""),
-      } satisfies KasPayment;
-    })
+export async function listKasPayments(): Promise<KasPayment[]> {
+  const snap = await getDb().collection(COL.transactions).where("tipe", "==", "masuk").get();
+  return snap.docs
+    .map(mapPaymentDoc)
     .filter((p): p is KasPayment => !!p && p.jumlah > 0)
     .sort((a, b) => String(b.tanggal_bayar).localeCompare(String(a.tanggal_bayar)));
 }
 
-async function listLegacyWithdrawals(): Promise<KaskelasWithdrawal[]> {
-  const db = getDb();
-  const snap = await db.collection(COL.legacyTransactions).where("tipe", "==", "keluar").get();
+export async function listKaskelasWithdrawals(): Promise<KaskelasWithdrawal[]> {
+  const snap = await getDb().collection(COL.transactions).where("tipe", "==", "keluar").get();
   return snap.docs
-    .map((d) => {
-      const x = d.data() as FirebaseFirestore.DocumentData;
-      if (x.voided_at) return null;
-      return {
-        id: String(d.id),
-        tanggal: isoDateOnly(String(x.tanggal_iso ?? x.created_at ?? "")),
-        jumlah: toNumberOrZero(x.nominal),
-        alasan: String(x.keterangan ?? x.kategori ?? "Pengeluaran"),
-        dibuat_oleh: String(x.actor_id ?? "admin"),
-        ...(x.actor_id ? { actor_id: String(x.actor_id) } : {}),
-        created_at: String(x.created_at ?? x.tanggal_iso ?? ""),
-      } satisfies KaskelasWithdrawal;
-    })
+    .map(mapWithdrawalDoc)
     .filter((w): w is KaskelasWithdrawal => !!w && w.jumlah > 0)
     .sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
-}
-
-export async function listKasPayments(): Promise<KasPayment[]> {
-  const snap = await getDb().collection(COL.payments).get();
-  const rows = snap.docs.map(mapPayment).sort((a, b) => String(b.tanggal_bayar).localeCompare(String(a.tanggal_bayar)));
-  if (rows.length > 0) return rows;
-  const settings = await getKaskelasSettings();
-  return listLegacyKasPayments(settings);
-}
-
-export async function listKaskelasWithdrawals(): Promise<KaskelasWithdrawal[]> {
-  const snap = await getDb().collection(COL.withdrawals).get();
-  const rows = snap.docs.map(mapWithdrawal).sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
-  if (rows.length > 0) return rows;
-  return listLegacyWithdrawals();
 }
 
 export async function getDompetBalance(): Promise<number> {
@@ -240,11 +181,10 @@ export async function getDompetBalance(): Promise<number> {
   const ref = db.collection(COL.wallet).doc("app");
   const snap = await ref.get();
   if (snap.exists) return Math.max(0, toNumberOrZero((snap.data() as FirebaseFirestore.DocumentData).dompet));
-  // Rekonstruksi bila dokumen dompet belum ada (misal data import lama).
   const [payments, withdrawals] = await Promise.all([listKasPayments(), listKaskelasWithdrawals()]);
-  const saldo = payments.reduce((s, p) => s + p.jumlah, 0) - withdrawals.reduce((s, w) => s + w.jumlah, 0);
-  await ref.set({ dompet: Math.max(0, saldo), updated_at: nowIso() });
-  return Math.max(0, saldo);
+  const saldo = Math.max(0, payments.reduce((s, p) => s + p.jumlah, 0) - withdrawals.reduce((s, w) => s + w.jumlah, 0));
+  await ref.set({ dompet: saldo, updated_at: nowIso() });
+  return saldo;
 }
 
 export async function updateKaskelasSettings(patch: Partial<KaskelasSettings>, actor_id: string): Promise<KaskelasSettings> {
@@ -261,38 +201,70 @@ export async function updateKaskelasSettings(patch: Partial<KaskelasSettings>, a
     mode_periode,
   };
 
-  await getDb().collection(COL.settings).doc("app").set(clean);
-  // Jaga agar nominal tagihan QRIS mengikuti kas per hari yang baru.
-  const mainPatch: Record<string, unknown> = { nominal_default: clean.kas_per_hari };
-  // Jangan overwrite mode utama kecuali eksplisit dikirim.
+  const mainPatch: Record<string, unknown> = {
+    nominal_default: clean.kas_per_hari,
+    start_date: clean.start_date,
+    end_date: clean.end_date,
+    tahun_ajar: clean.tahun_ajar,
+    mode_periode: clean.mode_periode,
+  };
+  // Jangan overwrite mode billing utama kecuali eksplisit dikirim.
   if (patch.mode_periode) mainPatch.periode_tagihan = mode_periode;
-  await getDb().collection("settings").doc("app").set(mainPatch, { merge: true });
-  invalidatePrefix("kaskelas:");
-  invalidatePrefix("settings:");
+  await getDb().collection(COL.settings).doc("app").set(mainPatch, { merge: true });
+  invalidateKaskelasCache();
+  invalidateKey("settings:app");
   await audit(actor_id, "kaskelas.settings.update", "Settings", JSON.stringify(clean));
   return clean;
+}
+
+async function findUserStudentByIdOrNis(rawId: string): Promise<FirebaseFirestore.DocumentSnapshot | null> {
+  const db = getDb();
+  const id = String(rawId || "").trim();
+  if (!id) return null;
+  const byId = await db.collection(COL.users).doc(id).get();
+  if (byId.exists) return byId;
+  // kompat: id lama "u_<uid>"
+  if (id.startsWith("u_")) {
+    const byPref = await db.collection(COL.users).doc(id.slice(2)).get();
+    if (byPref.exists) return byPref;
+  }
+  const byNim = await db.collection(COL.users).where("nim", "==", id).limit(1).get();
+  if (!byNim.empty) return byNim.docs[0];
+  return null;
 }
 
 export async function createKaskelasStudent(p: { nama: string; nis: string; aktif?: boolean }, actor_id: string): Promise<KaskelasStudent> {
   const nama = String(p.nama || "").trim();
   const nis = String(p.nis || "").trim();
   if (!nama || !nis) throw new ValidationError("Nama dan No Absen wajib diisi");
-
   const db = getDb();
-  const linked = await db.collection("users").where("nim", "==", nis).limit(1).get();
-  const id = uid("STD");
-  const student: KaskelasStudent = {
-    id,
+  const existing = await db.collection(COL.users).where("nim", "==", nis).limit(1).get();
+  if (!existing.empty) {
+    const ref = existing.docs[0].ref;
+    await ref.set({ nama, nis, nim: nis, role: "anggota", status: p.aktif === false ? "ditolak" : "aktif", tanggal_daftar: (existing.docs[0].data() as FirebaseFirestore.DocumentData).tanggal_daftar ?? todayWibISO() }, { merge: true });
+    invalidateKaskelasCache();
+    const snap = await ref.get();
+    await audit(actor_id, "kaskelas.students.upsert", snap.id, `${nama}|${nis}`);
+    return mapStudentDoc(snap);
+  }
+  const ref = db.collection(COL.users).doc();
+  await ref.set({
+    id: ref.id,
     nama,
     nis,
-    aktif: p.aktif !== false,
+    nim: nis,
+    email: "",
+    role: "anggota",
+    status: p.aktif === false ? "ditolak" : "aktif",
+    nomor_wa: "",
+    nominal_override: 0,
+    created_at: nowIso(),
     tanggal_daftar: todayWibISO(),
-    ...(linked.empty ? {} : { user_id: String(linked.docs[0].id) }),
-  };
-  await db.collection(COL.students).doc(id).set(student);
+  });
   invalidateKaskelasCache();
-  await audit(actor_id, "kaskelas.students.create", id, `${nama}|${nis}`);
-  return student;
+  await audit(actor_id, "kaskelas.students.create", ref.id, `${nama}|${nis}`);
+  const snap = await ref.get();
+  return mapStudentDoc(snap);
 }
 
 export async function updateKaskelasStudent(
@@ -300,11 +272,9 @@ export async function updateKaskelasStudent(
   patch: { nama?: string; nis?: string; aktif?: boolean },
   actor_id: string
 ): Promise<KaskelasStudent> {
-  const db = getDb();
-  const ref = db.collection(COL.students).doc(id);
-  const snap = await ref.get();
-  if (!snap.exists) throw new ValidationError("Siswa tidak ditemukan");
-  const clean: Partial<KaskelasStudent> = {};
+  const snap = await findUserStudentByIdOrNis(id);
+  if (!snap || !snap.exists) throw new ValidationError("Siswa tidak ditemukan");
+  const clean: Record<string, unknown> = {};
   if (patch.nama !== undefined) {
     if (!String(patch.nama).trim()) throw new ValidationError("Nama wajib diisi");
     clean.nama = String(patch.nama).trim();
@@ -312,24 +282,24 @@ export async function updateKaskelasStudent(
   if (patch.nis !== undefined) {
     if (!String(patch.nis).trim()) throw new ValidationError("No Absen wajib diisi");
     clean.nis = String(patch.nis).trim();
+    clean.nim = String(patch.nis).trim();
   }
-  if (patch.aktif !== undefined) clean.aktif = patch.aktif === true;
-  await ref.set(clean, { merge: true });
+  if (patch.aktif !== undefined) clean.status = patch.aktif === true ? "aktif" : "ditolak";
+  await snap.ref.set(clean, { merge: true });
   invalidateKaskelasCache();
-  await audit(actor_id, "kaskelas.students.update", id, JSON.stringify(clean));
-  const updated = await ref.get();
-  return mapStudent(updated as unknown as FirebaseFirestore.QueryDocumentSnapshot);
+  await audit(actor_id, "kaskelas.students.update", snap.id, JSON.stringify(clean));
+  const updated = await snap.ref.get();
+  return mapStudentDoc(updated);
 }
 
 export async function deleteKaskelasStudent(id: string, actor_id: string): Promise<{ id: string }> {
-  const db = getDb();
-  const ref = db.collection(COL.students).doc(id);
-  const snap = await ref.get();
-  if (!snap.exists) throw new ValidationError("Siswa tidak ditemukan");
-  await ref.delete();
+  const snap = await findUserStudentByIdOrNis(id);
+  if (!snap || !snap.exists) throw new ValidationError("Siswa tidak ditemukan");
+  // Soft-delete: nonaktifkan agar histori transaksi tetap valid.
+  await snap.ref.set({ status: "ditolak", aktif: false, updated_at: nowIso() }, { merge: true });
   invalidateKaskelasCache();
-  await audit(actor_id, "kaskelas.students.delete", id, String((snap.data() as FirebaseFirestore.DocumentData).nama ?? ""));
-  return { id };
+  await audit(actor_id, "kaskelas.students.delete", snap.id, String(((snap.data() ?? {}) as FirebaseFirestore.DocumentData).nama ?? ""));
+  return { id: snap.id };
 }
 
 export async function recordKasPayment(p: {
@@ -346,63 +316,20 @@ export async function recordKasPayment(p: {
   const unit = (settings.mode_periode ?? "harian") === "mingguan" ? "minggu" : "hari";
   if (jumlah < minimum) throw new ValidationError(`Nominal minimal setara 1 ${unit} kas (Rp ${minimum.toLocaleString("id-ID")})`);
 
+  const studentSnap = await findUserStudentByIdOrNis(p.student_id);
+  if (!studentSnap || !studentSnap.exists) throw new ValidationError("Siswa tidak ditemukan");
+  const student = mapStudentDoc(studentSnap);
+  if (!student.aktif) throw new ValidationError("Siswa nonaktif tidak bisa menerima pembayaran kas");
+
   const metode = p.metode === "qris" ? "qris" : "manual";
   const tanggalBayar = todayWibISO();
   const paymentId = uid("KAS");
 
-  // Resolve siswa: doc kaskelas_students, lalu by user_id/nis, lalu fallback users (seed).
-  const rawId = String(p.student_id || "").trim();
-  if (!rawId) throw new ValidationError("Siswa tidak ditemukan");
-  let studentRef = db.collection(COL.students).doc(rawId);
-  let studentSnap = await studentRef.get();
-  if (!studentSnap.exists) {
-    const byUser = await db.collection(COL.students).where("user_id", "==", rawId).limit(1).get();
-    if (!byUser.empty) { studentSnap = byUser.docs[0]; studentRef = studentSnap.ref; }
-  }
-  if (!studentSnap.exists) {
-    const byNis = await db.collection(COL.students).where("nis", "==", rawId).limit(1).get();
-    if (!byNis.empty) { studentSnap = byNis.docs[0]; studentRef = studentSnap.ref; }
-  }
-  if (!studentSnap.exists) {
-    const userSnap = await db.collection("users").doc(rawId).get();
-    let userDoc = userSnap.exists ? userSnap : null;
-    if (!userDoc) {
-      const byNim = await db.collection("users").where("nim", "==", rawId).limit(1).get();
-      if (!byNim.empty) userDoc = byNim.docs[0];
-    }
-    if (!userDoc) throw new ValidationError("Siswa tidak ditemukan");
-    const u = userDoc.data() as FirebaseFirestore.DocumentData;
-    const status = String(u.status ?? "aktif");
-    const seededId = String(userDoc.id);
-    const seeded: KaskelasStudent = {
-      id: seededId,
-      nama: String(u.nama ?? u.email ?? "Anggota"),
-      nis: String(u.nim ?? ""),
-      aktif: status !== "ditolak" && status !== "nonaktif",
-      tanggal_daftar: String(u.created_at ?? todayWibISO()),
-      user_id: seededId,
-    };
-    studentRef = db.collection(COL.students).doc(seededId);
-    await studentRef.set(seeded, { merge: true });
-    invalidateKaskelasCache();
-    studentSnap = await studentRef.get();
-  }
   const result = await db.runTransaction(async (tx) => {
-    const freshSnap = await tx.get(studentRef);
-    if (!freshSnap.exists) throw new ValidationError("Siswa tidak ditemukan");
-    const student = mapStudent(freshSnap as unknown as FirebaseFirestore.QueryDocumentSnapshot);
-    if (!student.aktif) throw new ValidationError("Siswa nonaktif tidak bisa menerima pembayaran kas");
-
-    const ownSnap = await tx.get(db.collection(COL.payments).where("student_id", "==", student.id));
-    const payments = ownSnap.docs.map(mapPayment);
+    const ownSnap = await tx.get(db.collection(COL.transactions).where("student_id", "==", student.id).where("tipe", "==", "masuk"));
+    const payments = ownSnap.docs.map((d) => mapPaymentDoc(d as unknown as FirebaseFirestore.QueryDocumentSnapshot)).filter((x): x is KasPayment => !!x);
     const hariCover = Math.max(1, Math.floor(jumlah / minimum));
-    const coverage = calculateCoverageISO({
-      studentId: student.id,
-      tanggalBayar,
-      hariCover,
-      payments,
-      settings,
-    });
+    const coverage = calculateCoverageISO({ studentId: student.id, tanggalBayar, hariCover, payments, settings });
 
     const payment: KasPayment = {
       id: paymentId,
@@ -421,23 +348,23 @@ export async function recordKasPayment(p: {
     const walletSnap = await tx.get(walletRef);
     const current = walletSnap.exists ? toNumberOrZero((walletSnap.data() as FirebaseFirestore.DocumentData).dompet) : 0;
     tx.set(walletRef, { dompet: current + jumlah, updated_at: nowIso() }, { merge: true });
-    tx.set(db.collection(COL.payments).doc(paymentId), payment);
-
-    // QRIS verify sudah membuat transaksi masuk di repository.bills_verify; hindari dobel hitung.
-    if (metode !== "qris") {
-      const txId = uid("t");
-      tx.set(db.collection(COL.legacyTransactions).doc(txId), {
-        id: txId,
-        tipe: "masuk",
-        kategori: "Kas Harian",
-        nominal: jumlah,
-        tanggal_iso: nowIso(),
-        keterangan: `Kas harian ${student.nama} (${formatShortDate(coverage.coverDari)} - ${formatShortDate(coverage.coverSampai)})`,
-        created_at: nowIso(),
-        actor_id: p.actor_id || "admin",
-      });
-    }
-
+    tx.set(db.collection(COL.transactions).doc(paymentId), {
+      id: paymentId,
+      tipe: "masuk",
+      kategori: "Kas Harian",
+      nominal: jumlah,
+      tanggal_iso: `${tanggalBayar}T12:00:00.000Z`,
+      tanggal_bayar: tanggalBayar,
+      keterangan: `Kas harian ${student.nama} (${formatShortDate(coverage.coverDari)} - ${formatShortDate(coverage.coverSampai)})`,
+      student_id: student.id,
+      metode,
+      cover_dari: coverage.coverDari,
+      cover_sampai: coverage.coverSampai,
+      hari_cover: hariCover,
+      ...(p.bill_id ? { bill_id: String(p.bill_id) } : {}),
+      created_at: nowIso(),
+      actor_id: p.actor_id || "admin",
+    });
     return payment;
   });
 
@@ -470,15 +397,16 @@ export async function createKaskelasWithdrawal(p: {
     const current = walletSnap.exists ? toNumberOrZero((walletSnap.data() as FirebaseFirestore.DocumentData).dompet) : 0;
     if (jumlah > current) throw new ValidationError("Saldo dompet tidak mencukupi");
     tx.set(walletRef, { dompet: current - jumlah, updated_at: nowIso() }, { merge: true });
-    tx.set(db.collection(COL.withdrawals).doc(id), entry);
-    const txId = uid("t");
-    tx.set(db.collection(COL.legacyTransactions).doc(txId), {
-      id: txId,
+    tx.set(db.collection(COL.transactions).doc(id), {
+      id,
       tipe: "keluar",
       kategori: "Penarikan Dompet",
       nominal: jumlah,
       tanggal_iso: `${tanggal}T12:00:00.000Z`,
+      tanggal_bayar: tanggal,
       keterangan: `${alasan} (${dibuatOleh})`,
+      alasan,
+      dibuat_oleh: dibuatOleh,
       created_at: nowIso(),
       actor_id: p.actor_id || "admin",
     });
@@ -490,120 +418,44 @@ export async function createKaskelasWithdrawal(p: {
 }
 
 // Dipanggil saat admin menyetujui tagihan QRIS (bills.verify approve).
-export async function recordQrisApprovalPayment(bill: {
-  id: string;
-  user_id: string;
-  nominal: number;
-}, actor_id: string): Promise<void> {
-  const db = getDb();
-  const byUser = await db.collection(COL.students).where("user_id", "==", bill.user_id).limit(1).get();
-  let studentId = byUser.empty ? "" : String(byUser.docs[0].id);
-  if (!studentId) {
-    const userSnap = await db.collection("users").doc(bill.user_id).get();
-    if (!userSnap.exists) return;
-    const u = userSnap.data() as FirebaseFirestore.DocumentData;
-    const nim = String(u.nim ?? "");
-    if (nim) {
-      const byNis = await db.collection(COL.students).where("nis", "==", nim).limit(1).get();
-      if (!byNis.empty) {
-        studentId = String(byNis.docs[0].id);
-        await db.collection(COL.students).doc(studentId).set({ user_id: bill.user_id }, { merge: true });
-      }
-    }
-    if (!studentId) {
-      studentId = uid("STD");
-      await db.collection(COL.students).doc(studentId).set({
-        id: studentId,
-        nama: String(u.nama ?? ""),
-        nis: nim,
-        aktif: true,
-        tanggal_daftar: todayWibISO(),
-        user_id: bill.user_id,
-      });
-    }
-    invalidateKaskelasCache();
-  }
-  const student = mapStudent(await db.collection(COL.students).doc(studentId).get());
+export async function recordQrisApprovalPayment(bill: { id: string; user_id: string; nominal: number }, actor_id: string): Promise<void> {
+  const studentSnap = await findUserStudentByIdOrNis(bill.user_id);
+  if (!studentSnap || !studentSnap.exists) return;
+  const student = mapStudentDoc(studentSnap);
   if (!student.aktif) return;
-  await recordKasPayment({
-    student_id: student.id,
-    jumlah: bill.nominal,
-    metode: "qris",
-    bill_id: bill.id,
-    actor_id,
-  });
+  // Idempotent: jika payment untuk bill ini sudah ada, skip.
+  const exists = await getDb().collection(COL.transactions).where("bill_id", "==", String(bill.id)).limit(1).get();
+  if (!exists.empty) return;
+  await recordKasPayment({ student_id: student.id, jumlah: bill.nominal, metode: "qris", bill_id: bill.id, actor_id });
 }
 
 // Dipanggil saat transaksi iuran QRIS dibatalkan (void).
 export async function revertQrisApprovalPayment(billId: string, actor_id: string): Promise<void> {
   const db = getDb();
-  const snap = await db.collection(COL.payments).where("bill_id", "==", String(billId)).limit(1).get();
+  const snap = await db.collection(COL.transactions).where("bill_id", "==", String(billId)).limit(1).get();
   if (snap.empty) return;
   const doc = snap.docs[0];
-  const jumlah = toNumberOrZero((doc.data() as FirebaseFirestore.DocumentData).jumlah);
-  await db.runTransaction(async (tx) => {
-    const walletRef = db.collection(COL.wallet).doc("app");
-    const walletSnap = await tx.get(walletRef);
-    const current = walletSnap.exists ? toNumberOrZero((walletSnap.data() as FirebaseFirestore.DocumentData).dompet) : 0;
-    tx.set(walletRef, { dompet: Math.max(0, current - jumlah), updated_at: nowIso() }, { merge: true });
-    tx.delete(doc.ref);
-  });
+  const x = doc.data() as FirebaseFirestore.DocumentData;
+  if (x.voided_at) return; // idempotent
+  const jumlah = toNumberOrZero(x.nominal ?? x.jumlah);
+  const walletRef = db.collection(COL.wallet).doc("app");
+  const walletSnap = await walletRef.get();
+  const current = walletSnap.exists ? toNumberOrZero((walletSnap.data() as FirebaseFirestore.DocumentData).dompet) : 0;
+  await walletRef.set({ dompet: Math.max(0, current - jumlah), updated_at: nowIso() }, { merge: true });
+  // Soft-mark void; caller (transactions_void) juga bisa update reason/detail.
+  await db.collection(COL.transactions).doc(String(doc.id)).set({ voided_at: nowIso(), voided_by: actor_id || "admin" }, { merge: true });
   invalidateKaskelasCache();
   await audit(actor_id, "kaskelas.kas.revert_qris", billId, String(jumlah));
 }
 
-async function listActiveMemberStudents(): Promise<KaskelasStudent[]> {
-  // Sumber agregat aman: users anggota aktif. Jangan expose email/wa/password/salt.
-  const snap = await getDb().collection("users").where("role", "==", "anggota").where("status", "==", "aktif").get();
-  return snap.docs.map((doc) => {
-    const x = doc.data() as FirebaseFirestore.DocumentData;
-    const nis = String(x.nim ?? x.nis ?? x.no_absen ?? "");
-    return {
-      id: `u_${doc.id}`,
-      nama: String(x.nama ?? ""),
-      nis,
-      aktif: true,
-      tanggal_daftar: String(x.created_at ?? ""),
-      user_id: String(doc.id),
-    };
-  });
-}
-
-function mergeStudents(primary: KaskelasStudent[], fromUsers: KaskelasStudent[]): KaskelasStudent[] {
-  const byUser = new Map<string, KaskelasStudent>();
-  const byNis = new Map<string, KaskelasStudent>();
-  for (const s of primary) {
-    if (s.user_id) byUser.set(String(s.user_id), s);
-    if (s.nis) byNis.set(String(s.nis).trim(), s);
-  }
-  const merged = [...primary];
-  for (const u of fromUsers) {
-    const hit = (u.user_id && byUser.get(u.user_id)) || (u.nis && byNis.get(String(u.nis).trim()));
-    if (hit) {
-      // Lengkapi link user_id / nama/nis kosong pada record kaskelas lama.
-      if (!hit.user_id && u.user_id) hit.user_id = u.user_id;
-      if (!hit.nama && u.nama) hit.nama = u.nama;
-      if (!hit.nis && u.nis) hit.nis = u.nis;
-      continue;
-    }
-    merged.push(u);
-  }
-  // Hanya siswa aktif untuk monitor/totals.
-  return merged.filter((s) => s.aktif !== false).sort((a, b) => a.nama.localeCompare(b.nama, "id"));
-}
-
 export async function getKaskelasSnapshot(): Promise<KaskelasSnapshot> {
   return cached("kaskelas:snapshot", 10_000, async () => {
-    const settings = await getKaskelasSettings();
-    const [rawStudents, payments, withdrawals, userStudents] = await Promise.all([
+    const [settings, students, payments, withdrawals] = await Promise.all([
+      getKaskelasSettings(),
       listKaskelasStudents(),
       listKasPayments(),
       listKaskelasWithdrawals(),
-      listActiveMemberStudents(),
     ]);
-    // Gabung kaskelas_students + users anggota aktif agar total/lunas/belum selalu mencakup semua siswa.
-    const students = mergeStudents(rawStudents, userStudents);
-    // Dompet dihitung dari sumber aktual (payments-withdrawals) agar konsisten untuk semua role.
     const dompet = Math.max(0, payments.reduce((s, p) => s + p.jumlah, 0) - withdrawals.reduce((s, w) => s + w.jumlah, 0));
     const todayISO = todayWibISO();
     const recap = buildRecapData({ students, payments, settings, todayISO });
@@ -677,46 +529,103 @@ export async function importKaskelasBackup(payload: Record<string, unknown>, act
   const dompet = Math.max(0, toNumberOrZero((payload.wallets as { dompet?: number })?.dompet));
 
   const db = getDb();
-  await clearCollections([COL.students, COL.payments, COL.withdrawals, COL.settings, COL.wallet]);
-  await bulkSet(COL.students, students.map((s) => ({ id: String(s.id || uid("STD")), nama: String(s.nama ?? ""), nis: String(s.nis ?? ""), aktif: s.aktif !== false, tanggal_daftar: String(s.tanggal_daftar ?? todayWibISO()), ...(s.user_id ? { user_id: String(s.user_id) } : {}) })));
-  await bulkSet(COL.payments, payments.map((p) => ({ ...p, id: String(p.id || uid("KAS")) })));
-  await bulkSet(COL.withdrawals, withdrawals.map((w) => ({ ...w, id: String(w.id || uid("WD")) })));
-  await db.collection(COL.settings).doc("app").set(mergedSettings);
+  // Import siswa ke users (upsert by id/nim), tidak menghapus akun lain.
+  for (const s of students) {
+    const id = String(s.id || "").trim();
+    const nim = String(s.nis || "").trim();
+    const ref = id ? db.collection(COL.users).doc(id.replace(/^u_/, "")) : db.collection(COL.users).doc();
+    await ref.set({
+      nama: String(s.nama ?? ""),
+      nis: nim,
+      nim,
+      role: "anggota",
+      status: s.aktif === false ? "ditolak" : "aktif",
+      tanggal_daftar: String(s.tanggal_daftar ?? todayWibISO()),
+      ...(s.user_id ? { user_id: String(s.user_id) } : {}),
+    }, { merge: true });
+  }
+  // Ganti transaksi kas/withdraw yang di-import (hanya doc dengan coverage/kategori kas) — aman: hapus by id import.
+  await bulkSet(COL.transactions, payments.map((p) => ({
+    id: String(p.id || uid("KAS")),
+    tipe: "masuk",
+    kategori: "Kas Harian",
+    nominal: toNumberOrZero(p.jumlah),
+    tanggal_iso: `${String(p.tanggal_bayar || todayWibISO())}T12:00:00.000Z`,
+    tanggal_bayar: String(p.tanggal_bayar || todayWibISO()),
+    keterangan: `Import kas ${p.student_id}`,
+    student_id: String(p.student_id ?? ""),
+    metode: p.metode === "qris" ? "qris" : "manual",
+    cover_dari: String(p.cover_dari ?? ""),
+    cover_sampai: String(p.cover_sampai ?? ""),
+    hari_cover: Math.max(1, Math.round(toNumberOrZero(p.hari_cover) || 1)),
+    ...(p.bill_id ? { bill_id: String(p.bill_id) } : {}),
+    created_at: String(p.created_at ?? nowIso()),
+    actor_id,
+  })));
+  await bulkSet(COL.transactions, withdrawals.map((w) => ({
+    id: String(w.id || uid("WD")),
+    tipe: "keluar",
+    kategori: "Penarikan Dompet",
+    nominal: toNumberOrZero(w.jumlah),
+    tanggal_iso: `${String(w.tanggal || todayWibISO())}T12:00:00.000Z`,
+    tanggal_bayar: String(w.tanggal || todayWibISO()),
+    keterangan: String(w.alasan ?? "Penarikan"),
+    alasan: String(w.alasan ?? ""),
+    dibuat_oleh: String(w.dibuat_oleh ?? "admin"),
+    created_at: String(w.created_at ?? nowIso()),
+    actor_id,
+  })));
+
+  await db.collection(COL.settings).doc("app").set({
+    nominal_default: mergedSettings.kas_per_hari,
+    start_date: mergedSettings.start_date,
+    end_date: mergedSettings.end_date,
+    tahun_ajar: mergedSettings.tahun_ajar,
+    mode_periode: mergedSettings.mode_periode ?? "harian",
+    periode_tagihan: mergedSettings.mode_periode ?? "harian",
+  }, { merge: true });
   await db.collection(COL.wallet).doc("app").set({ dompet, updated_at: nowIso() });
-  await db.collection("settings").doc("app").set({ nominal_default: mergedSettings.kas_per_hari }, { merge: true });
   invalidateKaskelasCache();
+  invalidateKey("settings:app");
   await audit(actor_id, "kaskelas.import", "Settings", `${students.length}|${payments.length}|${withdrawals.length}`);
 }
 
 export async function resetKaskelasData(actor_id: string) {
-  await clearCollections([COL.students, COL.payments, COL.withdrawals, COL.settings, COL.wallet]);
   const db = getDb();
+  // Hapus hanya transaksi kas/penarikan yang punya metadata KasKelas; jangan hapus transaksi admin lain.
+  const txSnap = await db.collection(COL.transactions).get();
+  const batchIds: string[] = [];
+  for (const d of txSnap.docs) {
+    const x = d.data() as FirebaseFirestore.DocumentData;
+    const isKas = x.student_id || x.cover_dari || x.cover_sampai || String(x.kategori ?? "") === "Kas Harian" || String(x.kategori ?? "") === "Penarikan Dompet";
+    if (isKas) batchIds.push(d.id);
+  }
+  for (let i = 0; i < batchIds.length; i += 400) {
+    const batch = db.batch();
+    batchIds.slice(i, i + 400).forEach((id) => batch.delete(db.collection(COL.transactions).doc(id)));
+    await batch.commit();
+  }
   const def = defaultSettings();
-  await db.collection(COL.settings).doc("app").set(def);
+  await db.collection(COL.settings).doc("app").set({
+    nominal_default: def.kas_per_hari,
+    start_date: def.start_date,
+    end_date: def.end_date,
+    tahun_ajar: def.tahun_ajar,
+    mode_periode: def.mode_periode,
+  }, { merge: true });
   await db.collection(COL.wallet).doc("app").set({ dompet: 0, updated_at: nowIso() });
   invalidateKaskelasCache();
+  invalidateKey("settings:app");
   await audit(actor_id, "kaskelas.reset", "Settings", "reset");
 }
 
-async function clearCollections(names: string[]) {
-  const db = getDb();
-  for (const name of names) {
-    const snap = await db.collection(name).get();
-    for (let i = 0; i < snap.docs.length; i += 400) {
-      const batch = db.batch();
-      snap.docs.slice(i, i + 400).forEach((doc) => batch.delete(doc.ref));
-      await batch.commit();
-    }
-  }
-}
-
-async function bulkSet(name: string, rows: Array<{ id: string }>) {
+async function bulkSet(name: string, rows: Array<Record<string, unknown> & { id: string }>) {
   const db = getDb();
   for (let i = 0; i < rows.length; i += 400) {
     const batch = db.batch();
     rows.slice(i, i + 400).forEach((row) => {
       const { id, ...rest } = row;
-      batch.set(db.collection(name).doc(id), rest);
+      batch.set(db.collection(name).doc(String(id)), rest, { merge: true });
     });
     await batch.commit();
   }

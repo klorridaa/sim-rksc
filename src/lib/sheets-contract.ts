@@ -48,6 +48,13 @@ export type SheetTransaction = {
   voided_at?: string;
   void_reason?: string;
   voided_by?: string;
+  // Field KasKelas (opsional, untuk coverage/lunas/matriks)
+  student_id?: string;
+  metode?: "manual" | "qris";
+  cover_dari?: string;
+  cover_sampai?: string;
+  hari_cover?: number;
+  tanggal_bayar?: string;
 };
 
 export type SheetSettings = {
@@ -57,6 +64,11 @@ export type SheetSettings = {
   wa_aktif: string;
   periode_aktif: string;
   wa_numbers_json: string;
+  // Kalender KasKelas (source of truth tunggal)
+  start_date?: string;
+  end_date?: string;
+  tahun_ajar?: string;
+  mode_periode?: "harian" | "mingguan";
 };
 
 export type SheetPublicSettings = Omit<SheetSettings, "qris_static">;
