@@ -1,6 +1,6 @@
 import { sheets, toMember } from "@/lib/apps-script";
 import { runRoute, str } from "@/lib/api-response";
-import { createSessionToken, setSessionCookie, verifyPassword } from "@/lib/auth";
+import { DUMMY_HASH, DUMMY_SALT, createSessionToken, setSessionCookie, verifyPassword } from "@/lib/auth";
 import { assertRateLimit, clearRateLimit, getClientIp, hitRateLimit, rateLimitKey } from "@/lib/rate-limit";
 
 // Defense-in-depth: limiter email-saja lebih longgar (15/15 menit) untuk tahan
@@ -20,7 +20,13 @@ export async function POST(req: Request) {
     assertRateLimit(emailKey, EMAIL_LIMIT);
 
     const row = await sheets.getUserByEmail(email);
-    if (!row || !(await verifyPassword(password, String(row.password_hash), String(row.salt)))) {
+    // Selalu jalankan PBKDF2 (dummy bila user tidak ada) agar waktu respons
+    // "email tidak terdaftar" vs "password salah" setara (anti enumerasi akun).
+    const targetSalt = row ? String(row.salt) : DUMMY_SALT;
+    const targetHash = row ? String(row.password_hash) : DUMMY_HASH;
+    const passwordOk = await verifyPassword(password, targetHash, targetSalt);
+
+    if (!row || !passwordOk) {
       hitRateLimit(ipKey);
       hitRateLimit(emailKey, EMAIL_LIMIT);
       throw new Error("Email atau password salah");

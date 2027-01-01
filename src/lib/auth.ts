@@ -87,6 +87,13 @@ export async function hashPassword(password: string, saltHex?: string): Promise<
   return { hash: toHex(bits), salt: toHex(saltBytes.buffer) };
 }
 
+// Dummy salt+hash TETAP (bukan di-generate tiap request), dipakai semata
+// supaya waktu komputasi PBKDF2 sama antara "user tidak ada" vs "password
+// salah" — mencegah enumerasi akun lewat pengukuran response time.
+// Panjang identik dengan format asli: salt 16 byte = 32 hex char, hash 32 byte = 64 hex char.
+export const DUMMY_SALT = "00".repeat(16);
+export const DUMMY_HASH = "00".repeat(32);
+
 export async function verifyPassword(password: string, hash: string, salt: string): Promise<boolean> {
   const candidate = await hashPassword(password, salt);
   return timingSafeEqualBytes(fromHex(candidate.hash), fromHex(hash));

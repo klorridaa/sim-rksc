@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { createSessionToken, hashPassword, verifyPassword, verifySessionToken } from "@/lib/auth";
+import { DUMMY_HASH, DUMMY_SALT, createSessionToken, hashPassword, verifyPassword, verifySessionToken } from "@/lib/auth";
 
 beforeEach(() => {
   process.env.SESSION_SECRET = "test-session-secret-please-change-32chars";
@@ -19,6 +19,13 @@ describe("auth password", () => {
     expect(await verifyPassword("password123", a.hash, a.salt)).toBe(true);
     expect(await verifyPassword("password124", a.hash, a.salt)).toBe(false);
     expect(await verifyPassword("password1234", a.hash, a.salt)).toBe(false);
+  });
+
+  it("dummy salt/hash panjangnya identik format asli dan verifyPassword tetap jalan", async () => {
+    const real = await hashPassword("password123");
+    expect(DUMMY_SALT).toHaveLength(real.salt.length);
+    expect(DUMMY_HASH).toHaveLength(real.hash.length);
+    expect(await verifyPassword("password123", DUMMY_HASH, DUMMY_SALT)).toBe(false);
   });
 });
 

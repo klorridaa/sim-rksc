@@ -11,7 +11,7 @@ export function apiOk<T>(data: T, status = 200, cacheControl?: string) {
   );
 }
 
-const CLIENT_ERROR_PATTERN = /tidak valid|wajib|tidak ditemukan|sudah terdaftar|tidak bisa|ditolak|harus|terlalu banyak/i;
+const CLIENT_ERROR_PATTERN = /tidak valid|wajib|tidak ditemukan|sudah terdaftar|tidak bisa|ditolak|harus|terlalu banyak|salah/i;
 
 export function apiErr(error: unknown) {
   if (error instanceof AuthError) {
