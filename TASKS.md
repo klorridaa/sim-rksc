@@ -17,7 +17,7 @@ Turunan operasional dari `02_IMPROVEMENT_PROMPT.md`. Centang tiap item selesai. 
 
 - [x] **1.1** Rate limiting login & register (in-memory sliding window, 429 response) + test.
 - [x] **1.2** Mitigasi timing attack login (dummy hash saat user tidak ditemukan).
-- [ ] **1.3** Perbaiki open redirect `?next=` di `login/page.tsx` (whitelist path internal).
+- [x] **1.3** Perbaiki open redirect `?next=` di `login/page.tsx` (whitelist path internal).
 - [ ] **1.4** Perbaiki `transactions_remove` vs status bill:
   - [ ] Tolak hapus transaksi ber-`bill_id` yang bill-nya masih `lunas`.
   - [ ] Implementasi `transactions_void(id, reason, actor_id)` (revert status bill + audit detail jelas).
@@ -87,3 +87,5 @@ Turunan operasional dari `02_IMPROVEMENT_PROMPT.md`. Centang tiap item selesai. 
 - 2026-01-01 — 1.1 — Tambah `src/lib/rate-limit.ts` (sliding window in-memory, best-effort per-instance; env `RATE_LIMIT_UPSTASH_URL/TOKEN` disiapkan sebagai upgrade path). Dipasang di login/register; gagal hit counter, sukses clear. `RateLimitError` (429) ditangani `api-response.ts`. Test+lint+build hijau.
 - 2026-01-01 — 1.1 tindak lanjut — Fix bypass rate limit: `getClientIp()` pakai entri `x-forwarded-for` TERAKHIR (trusted Vercel edge), bukan pertama (spoofable). Tambah limiter email-saja 15/15 menit (defense-in-depth lawan banyak IP ke 1 akun) di login+register; cek/hit/clear kedua key. Test baru getClientIp + email-only. Test+lint+build hijau.
 - 2026-01-01 — 1.2 — Login selalu jalankan `verifyPassword()` (dummy saat user tidak ada) untuk samakan biaya PBKDF2; dummy tetap di `src/lib/auth.ts` (`DUMMY_SALT` 32 hex/16B, `DUMMY_HASH` 64 hex/32B, sama format asli). Urutan tetap: rate-limit cek dulu, lalu fetch user, lalu verify dummy/asli, lalu hit/clear limit. Fix kecil: tambah `salah` ke `CLIENT_ERROR_PATTERN` agar pesan login 400 (bukan 500). Test: route spy verifyPassword saat user missing + dummy length. Test+lint+build hijau.
+- 2026-01-01 — 1.2 tindak lanjut — `CLIENT_ERROR_PATTERN`: token tunggal pakai word-boundary (`\b salah/wajib/harus/ditolak \b`) agar tidak overmatch substring (contoh `kesalahan`); audit pesan throw: aman, tidak ada `kewajiban/diwajibkan/seharusnya/pengharusan`.
+- 2026-01-01 — 1.3 — Tambah `src/lib/safe-next.ts` (`safeNextPath`: hanya path internal `/...`, tolak `//`, `://`, `\\`). Dipakai login page (query user-controlled) + proxy (defense-in-depth; `pathname` server-controlled, diberi komentar). Test safe-next. Test+lint+build hijau.

@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 
 import { apiLoginMember } from "@/lib/api-client";
+import { safeNextPath } from "@/lib/safe-next";
 import { toast } from "sonner";
 
 import { CipherLogoBlock } from "@/components/app/CipherLogoBlock";
@@ -17,7 +18,7 @@ export default function LoginPage() {
   const [next] = React.useState<string>(() => {
     if (typeof window === "undefined") return "/dashboard";
     const sp = new URLSearchParams(window.location.search);
-    return sp.get("next") ?? "/dashboard";
+    return safeNextPath(sp.get("next"));
   });
 
   const [email, setEmail] = React.useState("");

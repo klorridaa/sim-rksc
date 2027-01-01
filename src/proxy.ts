@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
+import { safeNextPath } from "@/lib/safe-next";
 
 // Next.js 16: file convention `middleware.ts` deprecated -> `proxy.ts`.
 export async function proxy(request: NextRequest) {
@@ -15,7 +16,9 @@ export async function proxy(request: NextRequest) {
 
   if (!session) {
     const url = new URL("/login", request.url);
-    url.searchParams.set("next", path);
+    // `path` berasal dari request.nextUrl.pathname (server-controlled), bukan query user.
+    // Tetap divalidasi defense-in-depth; sisi login/client WAJIB validasi karena `next` user-controlled.
+    url.searchParams.set("next", safeNextPath(path));
     return NextResponse.redirect(url);
   }
 
