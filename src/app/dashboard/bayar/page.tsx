@@ -6,8 +6,7 @@ import { AuthGate } from "@/components/app/AuthGate";
 import { PaymentDrawer } from "@/components/app/PaymentDrawer";
 import { StatusBadge } from "@/components/app/StatusBadge";
 import { Button } from "@/components/ui/button";
-import { useMemberPaymentPanel } from "@/components/app/useMemberPaymentPanel";
-import { buildInvoiceWaText, buildWaUrl } from "@/lib/share-invoice";
+import { digitsOnly, useMemberPaymentPanel } from "@/components/app/useMemberPaymentPanel";
 
 export default function BayarKasPage() {
   return (
@@ -20,17 +19,37 @@ export default function BayarKasPage() {
 function BayarInner() {
   const { loading, error, me, activeBill, arrearsBill, payBill, bills, memberName, waNumber, qrisOpen, qrisBusy, qrisDataUrl, openQrisFor, submitKonfirmasi } = useMemberPaymentPanel();
 
-  if (loading) return <div className="rounded-none border border-border bg-white p-4 text-sm text-muted-foreground">Memuat data pembayaran...</div>;
-
   const status = activeBill?.status ?? "belum_bayar";
   const nominal = activeBill?.nominal ?? 0;
   const kodeKonfirmasi = String(activeBill?.kodeKonfirmasi ?? "").trim();
   const alreadyVerified = status === "menunggu_verifikasi" || status === "lunas";
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
-  const waText = activeBill
-    ? buildInvoiceWaText({ id: activeBill.id, kode: kodeKonfirmasi || activeBill.kodeKonfirmasi || "-", nama: memberName, nim: me?.nim ?? "", nominal, status }, origin)
-    : "";
-  const waLink = buildWaUrl(waNumber, waText);
+  const waLink = React.useMemo(() => {
+    const digits = digitsOnly(waNumber);
+    if (!digits) return "";
+    const nimVal = String(me?.nim ?? "").trim();
+    const kode = (kodeKonfirmasi || activeBill?.kodeKonfirmasi || "-").trim().toUpperCase() || "-";
+    const rows: Array<[string, string]> = [
+      ["Nama", memberName],
+      ...(nimVal ? ([["NIM", nimVal]] as Array<[string, string]>) : []),
+      ["Nominal", `Rp${Number(nominal || 0).toLocaleString("id-ID")}`],
+      ["Kode", kode],
+      ["Status", status === "lunas" ? "LUNAS" : "MENUNGGU VERIFIKASI"],
+    ];
+    const w = Math.max(...rows.map(([k]) => k.length));
+    const detail = rows.map(([k, v]) => `${k.padEnd(w, " ")} : ${v}`).join("\n");
+    const text = [
+      "Halo Bendahara, aku udah bayar kas ya 🙂‍↕️",
+      "",
+      "```",
+      detail,
+      "```",
+      "",
+      "Tolong diverifikasi ya, makasiee!",
+    ].join("\n");
+    return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+  }, [waNumber, me?.nim, kodeKonfirmasi, activeBill?.kodeKonfirmasi, memberName, nominal, status]);
+
+  if (loading) return <div className="rounded-none border border-border bg-white p-4 text-sm text-muted-foreground">Memuat data pembayaran...</div>;
 
   const history = [...bills].sort((a, b) => String(b.periode?.label ?? "").localeCompare(String(a.periode?.label ?? "")));
 

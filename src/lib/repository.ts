@@ -341,19 +341,6 @@ export const repository = {
     return updated;
   },
 
-  async bills_getPublicInvoice(billId: string): Promise<{ bill: SheetBill; nama: string; nim: string } | null> {
-    const snap = await billsCol().doc(String(billId)).get();
-    if (!snap.exists) return null;
-    const bill = mapBillDoc(snap as unknown as FirebaseFirestore.QueryDocumentSnapshot);
-    const userSnap = await getDb().collection(COL.users).doc(String(bill.user_id)).get();
-    const user = userSnap.exists ? (userSnap.data() as FirebaseFirestore.DocumentData) : null;
-    return {
-      bill,
-      nama: String(user?.nama ?? ""),
-      nim: String(user?.nim ?? ""),
-    };
-  },
-
   async bills_create(p: { userId: string; periode: string; nominal?: number; actor_id?: string }): Promise<SheetBill> {
     if (!p.userId || !p.periode) throw new ValidationError("userId dan periode wajib diisi");
 

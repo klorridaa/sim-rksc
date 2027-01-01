@@ -14,7 +14,6 @@ import { apiAdminGetBills, apiAdminVerifyBill } from "@/lib/api-client";
 import type { Bill } from "@/lib/app-types";
 import { formatRupiah } from "@/lib/format";
 import { toast } from "sonner";
-import { InvoiceShareButton } from "@/components/app/InvoiceShareButton";
 
 type VerifyAction = "approve" | "reject";
 
@@ -146,33 +145,19 @@ function AdminVerifikasiInner() {
                     <div className="mt-0.5 font-semibold text-muted-foreground">{formatDateTime(b.waktuKlaimISO)}</div>
                   </div>
                 </div>
-                <div className="mt-3 grid gap-2">
-                  <InvoiceShareButton
-                    waNumber=""
-                    className="h-9 w-full rounded-none border-border text-xs font-semibold"
-                    data={{
-                      id: b.id,
-                      kode: b.kodeKonfirmasi || "-",
-                      nama: b.namaLengkap || "-",
-                      nominal: b.nominal,
-                      tanggal: b.waktuKlaimISO || "",
-                      status: b.status,
-                    }}
-                  />
-                  <div className="grid grid-cols-2 gap-2">
-                    <Button
-                      className="whitespace-nowrap bg-emerald-500/15 text-emerald-800 hover:bg-emerald-500/20"
-                      onClick={() => setModal({ open: true, billId: b.id, action: "approve" })}
-                    >
-                      Setujui
-                    </Button>
-                    <Button
-                      className="whitespace-nowrap border border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20"
-                      onClick={() => setModal({ open: true, billId: b.id, action: "reject" })}
-                    >
-                      Tolak
-                    </Button>
-                  </div>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <Button
+                    className="whitespace-nowrap bg-emerald-500/15 text-emerald-800 hover:bg-emerald-500/20"
+                    onClick={() => setModal({ open: true, billId: b.id, action: "approve" })}
+                  >
+                    Setujui
+                  </Button>
+                  <Button
+                    className="whitespace-nowrap border border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20"
+                    onClick={() => setModal({ open: true, billId: b.id, action: "reject" })}
+                  >
+                    Tolak
+                  </Button>
                 </div>
               </div>
             ))}
@@ -208,19 +193,6 @@ function AdminVerifikasiInner() {
                     </td>
                     <td className="border-b border-border bg-white px-3 py-3 align-top">
                       <div className="flex items-center justify-end gap-2">
-                        <InvoiceShareButton
-                          waNumber=""
-                          className="h-9 whitespace-nowrap rounded-none border-border px-3 text-xs font-semibold"
-                          label="Invoice WA"
-                          data={{
-                            id: b.id,
-                            kode: b.kodeKonfirmasi || "-",
-                            nama: b.namaLengkap || "-",
-                            nominal: b.nominal,
-                            tanggal: b.waktuKlaimISO || "",
-                            status: b.status,
-                          }}
-                        />
                         <Button
                           className="h-9 whitespace-nowrap bg-emerald-500/15 px-3 text-emerald-800 hover:bg-emerald-500/20"
                           onClick={() => setModal({ open: true, billId: b.id, action: "approve" })}
