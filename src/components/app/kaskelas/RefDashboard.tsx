@@ -41,7 +41,6 @@ export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="cipher-title text-base font-bold text-primary">Performa Kas</h2>
-              <p className="cipher-sub text-xs text-muted-foreground">Realisasi vs target {(snapshot.settings.mode_periode ?? "harian") === "mingguan" ? "periode mingguan berjalan" : "hari kas berjalan"}</p>
             </div>
             <div className="text-right">
               <p className="cipher-num text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Realisasi / Target</p>
