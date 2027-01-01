@@ -1,0 +1,87 @@
+# TASKS.md — Rencana Implementasi Perbaikan SIM Kas Kelas (CIPHER)
+
+Turunan operasional dari `02_IMPROVEMENT_PROMPT.md`. Centang tiap item selesai. Satu item = idealnya satu commit/PR kecil. Jangan lompat fase.
+
+---
+
+## FASE 0 — Persiapan (sebelum coding apapun)
+
+- [ ] Baca `01_CODE_REVIEW_FINDINGS.md`, `PRD.md`, `ARCHITECTURE.md`, `DESIGN_SYSTEM.md` penuh.
+- [ ] Pastikan environment lokal jalan: `.env.local` terisi (`FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`, `SESSION_SECRET`).
+- [ ] `npm install && npm run test && npm run lint && npm run build` — pastikan baseline hijau sebelum mulai ubah apapun.
+- [ ] Buat branch terpisah per fase (`fix/security-p0`, `fix/hardening-p1`, `refactor/arch-p2`, `feat/ui-p3`, `ops/observability-p4`).
+
+---
+
+## FASE 1 — Keamanan Kritis (P0)
+
+- [x] **1.1** Rate limiting login & register (in-memory sliding window, 429 response) + test.
+- [ ] **1.2** Mitigasi timing attack login (dummy hash saat user tidak ditemukan).
+- [ ] **1.3** Perbaiki open redirect `?next=` di `login/page.tsx` (whitelist path internal).
+- [ ] **1.4** Perbaiki `transactions_remove` vs status bill:
+  - [ ] Tolak hapus transaksi ber-`bill_id` yang bill-nya masih `lunas`.
+  - [ ] Implementasi `transactions_void(id, reason, actor_id)` (revert status bill + audit detail jelas).
+  - [ ] Test untuk kedua jalur.
+- [ ] **1.5** Fitur reset password (admin-assisted):
+  - [ ] Field `must_change_password` di `SheetUser`.
+  - [ ] Endpoint `POST /api/admin/users/[id]/reset-password`.
+  - [ ] Halaman `/force-password-change` + guard di `proxy.ts`.
+- [ ] **1.6** Security headers di `next.config.ts` (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `CSP` dasar).
+- [ ] Review: `npm run test && npm run lint && npm run build` hijau. Deploy ke staging/preview, smoke-test manual alur login, klaim, verifikasi.
+
+**Definisi selesai Fase 1:** semua item P0 di Code Review Findings §5 ter-resolve, tidak ada regresi di test suite, build & lint bersih.
+
+---
+
+## FASE 2 — Hardening Tambahan (P1)
+
+- [ ] **2.1** Validasi `qris_static` (CRC check) saat `PATCH /api/admin/settings`.
+- [ ] **2.2** Perkaya `detail` di semua audit log yang sebelumnya generic/kosong.
+- [ ] **2.3** (Opsional) Lockout progresif per-akun setelah N percobaan login gagal.
+- [ ] Update `01_CODE_REVIEW_FINDINGS.md`: tandai item S6/S9/S11 selesai dengan catatan tanggal & commit.
+
+---
+
+## FASE 3 — Refactor Arsitektur (P2)
+
+- [ ] **3.1a** Tulis RFC 1 halaman: pertahankan `apps-script.ts` vs hapus & panggil `repository` langsung.
+- [ ] **3.1b** (jika RFC memutuskan hapus) Migrasi route satu per satu, pindahkan mapper (`toMember`, dst) ke `src/lib/mappers.ts`, hapus `apps-script.ts`, update `ARCHITECTURE.md` diagram alur data.
+- [ ] **3.2** Sederhanakan cast berulang di `mapUserDoc`/`mapBillDoc`/dst (`repository.ts`).
+- [ ] **3.3** Tambah `toNumberOrZero()` di `format.ts`, ganti idiom `Number(x) || 0` tersebar.
+- [ ] **3.4** Ganti `CLIENT_ERROR_PATTERN` regex dengan `ValidationError` class eksplisit.
+- [ ] **3.5** Satukan `server-cache.ts` + `swr-cache.ts` jadi `ttl-cache.ts` generic.
+- [ ] Update `ARCHITECTURE.md` §3 & §6 sesuai hasil refactor aktual.
+
+---
+
+## FASE 4 — Frontend / UI-UX
+
+- [ ] **4.1** Ganti semua hex literal (`text-[#...]`, `bg-[#...]`) jadi token semantic Tailwind (`text-primary`, `bg-accent`, dst) — kerjakan per-komponen, centang progres di bawah:
+  - [ ] `AuthPanel.tsx`, `LoginRegisterLayout.tsx`, halaman `login/page.tsx`, `register/page.tsx`
+  - [ ] `Sidebar.tsx`, `AdminSidebar.tsx`, `MobileNav.tsx`, `MobileNavAdmin.tsx`
+  - [ ] `KpiCard.tsx`, `KasOverviewCards.tsx`, `DashboardOverview.tsx`
+  - [ ] `CashflowChart.tsx`
+  - [ ] `MemberPaymentPanel.tsx`, `PaymentDrawer.tsx`, `QrisPreview.tsx`
+  - [ ] `StatusBadge.tsx`, `ConfirmModal.tsx`, `EmptyState.tsx`
+  - [ ] sisa komponen form (`LabeledInput.tsx`, `PasswordInput.tsx`)
+- [ ] **4.2** Pecah `CashflowChart.tsx` → `useCashflowData()` + sub-komponen render.
+- [ ] **4.3** Pecah `MemberPaymentPanel.tsx` → `usePaymentFlow()` + komponen render.
+- [ ] **4.4** Audit & samakan empty state + busy/disable state di semua halaman list & form aksi.
+- [ ] **4.5** Audit kontras WCAG AA (Lighthouse/axe) — perbaiki yang gagal.
+- [ ] **4.6** Ganti placeholder screenshot di `docs/screenshots/` dengan screenshot asli.
+
+---
+
+## FASE 5 — Observability & Operasional
+
+- [ ] **5.1** Endpoint `GET /api/health` (cek koneksi Firestore).
+- [ ] **5.2** Vercel Cron untuk `ensureCurrentPeriodBills` (harian), terproteksi secret header.
+- [ ] **5.3** Setup monitoring uptime eksternal memakai endpoint health di atas.
+
+---
+
+## Catatan Harian (isi agen di sini tiap sesi kerja)
+
+> Format: `YYYY-MM-DD — item # — ringkasan keputusan/kendala`
+
+- 2026-01-01 — 1.1 — Tambah `src/lib/rate-limit.ts` (sliding window in-memory, best-effort per-instance; env `RATE_LIMIT_UPSTASH_URL/TOKEN` disiapkan sebagai upgrade path). Dipasang di login/register; gagal hit counter, sukses clear. `RateLimitError` (429) ditangani `api-response.ts`. Test+lint+build hijau.

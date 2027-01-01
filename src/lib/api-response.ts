@@ -1,5 +1,6 @@
 import { AuthError } from "@/lib/auth";
 import { ConfigError } from "@/lib/apps-script";
+import { RateLimitError } from "@/lib/rate-limit";
 
 export const READ_CACHE_CONTROL = "private, max-age=15";
 
@@ -10,10 +11,13 @@ export function apiOk<T>(data: T, status = 200, cacheControl?: string) {
   );
 }
 
-const CLIENT_ERROR_PATTERN = /tidak valid|wajib|tidak ditemukan|sudah terdaftar|tidak bisa|ditolak|harus/i;
+const CLIENT_ERROR_PATTERN = /tidak valid|wajib|tidak ditemukan|sudah terdaftar|tidak bisa|ditolak|harus|terlalu banyak/i;
 
 export function apiErr(error: unknown) {
   if (error instanceof AuthError) {
+    return Response.json({ ok: false, error: error.message }, { status: error.status });
+  }
+  if (error instanceof RateLimitError) {
     return Response.json({ ok: false, error: error.message }, { status: error.status });
   }
   if (error instanceof ConfigError) {
