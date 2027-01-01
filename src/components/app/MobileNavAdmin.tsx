@@ -1,17 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeftRight, LayoutDashboard, Menu, ShieldCheck, Users } from "lucide-react";
+import { Menu } from "lucide-react";
 
 import { cn } from "cn";
-import type { AdminNotifications } from "@/components/app/Admin/admin-nav";
-
-const nav = [
-  { href: "/dashboard/admin", label: "Overview", icon: LayoutDashboard },
-  { href: "/dashboard/admin/verifikasi", label: "Verif", icon: ShieldCheck },
-  { href: "/dashboard/admin/transaksi", label: "Tx", icon: ArrowLeftRight },
-  { href: "/dashboard/admin/anggota", label: "Anggota", icon: Users },
-] as const;
+import { KASKELAS_NAV, type AdminNotifications } from "@/components/app/Admin/admin-nav";
 
 export function MobileNavAdmin({
   activeHref,
@@ -22,39 +15,38 @@ export function MobileNavAdmin({
   notifications: AdminNotifications;
   onMenuClick: () => void;
 }) {
+  const inSystem = notifications.hasPendingVerif || notifications.hasPendingUsers;
+
   return (
-    <nav aria-label="Navigasi admin" className="fixed bottom-0 left-0 right-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur pb-[env(safe-area-inset-bottom)] md:hidden">
-      <div className="grid grid-cols-5">
-        {nav.map((item) => {
+    <nav
+      aria-label="Navigasi KasKelas"
+      className="sticky top-[52px] z-20 border-b border-border bg-white [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden"
+    >
+      <div className="flex gap-2 overflow-x-auto px-4 py-2.5 text-xs font-semibold">
+        {KASKELAS_NAV.map((item) => {
           const active = activeHref === item.href;
-          const Icon = item.icon;
-          const dot =
-            item.href === "/dashboard/admin/verifikasi"
-              ? notifications.hasPendingVerif
-              : item.href === "/dashboard/admin/anggota"
-                ? notifications.hasPendingUsers
-                : false;
           return (
             <Link
               key={item.href}
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={cn("relative flex min-h-[60px] flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-semibold", active ? "text-blue-700" : "text-slate-500")}
+              className={cn(
+                "shrink-0 rounded-full border px-3.5 py-2 transition-colors",
+                active ? "border-primary bg-primary text-white" : "border-border bg-white text-primary/80"
+              )}
             >
-              {dot ? <span className="absolute right-2 top-2 size-2 rounded-full bg-rose-500" aria-label="Ada item baru" /> : null}
-              <span className={cn("flex h-7 items-center rounded-full px-3", active ? "bg-blue-50 text-blue-600" : "text-slate-400")}>
-                <Icon className="size-4" aria-hidden="true" />
-              </span>
-              {item.label}
+              {item.short}
             </Link>
           );
         })}
-
-        <button type="button" onClick={onMenuClick} aria-label="Buka menu lengkap" className="flex min-h-[60px] flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-semibold text-slate-500">
-          <span className="flex h-7 items-center rounded-full px-3 text-slate-400">
-            <Menu className="size-4" aria-hidden="true" />
-          </span>
-          Menu
+        <button
+          type="button"
+          onClick={onMenuClick}
+          className="relative inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-white px-3.5 py-2 text-primary"
+        >
+          <Menu className="size-3.5" aria-hidden="true" />
+          Sistem
+          {inSystem ? <span className="size-2 rounded-full bg-destructive" aria-label="Ada item baru" /> : null}
         </button>
       </div>
     </nav>

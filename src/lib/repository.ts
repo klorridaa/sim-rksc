@@ -15,6 +15,7 @@ import { v4 as uuidv4 } from "uuid";
 import { cached, invalidateKey } from "@/lib/ttl-cache";
 import { toNumberOrZero } from "@/lib/format";
 import { ValidationError } from "@/lib/errors";
+import { recordQrisApprovalPayment, revertQrisApprovalPayment } from "@/lib/kaskelas-repository";
 
 // Billing otomatis on-demand (tanpa cron/generate/lazy job).
 // Periode aktif dihitung dari setting + tanggal hari ini (Asia/Jakarta).
@@ -452,6 +453,9 @@ export const repository = {
         bill_id: billId,
       });
 
+      // QRIS terverifikasi ikut menutup hari kas & menambah saldo dompet KasKelas.
+      await recordQrisApprovalPayment({ id: bill.id, user_id: bill.user_id, nominal: bill.nominal }, actor_id);
+
       await getDb().collection(COL.audit).add({
         id: uid("a"),
         waktu_iso: nowIso(),
@@ -632,6 +636,7 @@ export const repository = {
         updated_at: nowIso(),
       });
       billReverted = true;
+      await revertQrisApprovalPayment(String(tx.bill_id), actor_id);
     }
 
     await ref.update({

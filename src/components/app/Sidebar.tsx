@@ -12,15 +12,15 @@ const nav = [
 
 export function Sidebar({ activeHref }: { activeHref?: string }) {
   return (
-    <aside className="hidden md:fixed md:left-0 md:top-0 md:z-20 md:h-screen md:w-[260px] md:shrink-0 md:border-r md:border-slate-200 md:bg-white md:block">
+    <aside className="hidden md:fixed md:left-0 md:top-0 md:z-20 md:block md:h-screen md:w-[260px] md:border-r md:border-border md:bg-white">
       <div className="flex h-full flex-col">
-        <div className="border-b border-slate-100 px-6 py-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-slate-400">SIM Kas Kelas</p>
-          <p className="mt-2 text-xl font-semibold tracking-tight text-slate-900">Kas Kelas</p>
-          <p className="mt-1 text-sm text-slate-500">Monitor kas kelas secara transparan.</p>
+        <div className="border-b border-border px-5 py-5">
+          <p className="cipher-num text-[11px] font-bold uppercase tracking-[0.28em] text-muted-foreground">KasKelas</p>
+          <p className="cipher-title mt-2 text-xl font-bold tracking-[-0.03em] text-primary">Pencatat Uang Kas</p>
+          <p className="cipher-sub mt-1 text-xs text-muted-foreground">Monitor kas kelas secara transparan.</p>
         </div>
 
-        <nav className="flex-1 space-y-1 p-4">
+        <nav className="flex-1 space-y-1 p-3">
           {nav.map((item) => {
             const active = activeHref === item.href;
             const Icon = item.icon;
@@ -28,20 +28,22 @@ export function Sidebar({ activeHref }: { activeHref?: string }) {
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30",
-                  active ? "bg-blue-50 text-blue-700" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  "relative flex items-center gap-3 rounded-[6px] px-3.5 py-2.5 text-sm font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                  active ? "bg-primary text-white" : "text-primary/75 hover:bg-muted hover:text-primary"
                 )}
               >
-                <Icon className={cn("size-4 shrink-0", active ? "text-blue-600" : "text-slate-400")} aria-hidden="true" />
+                {active ? <span className="absolute left-0 top-1 bottom-1 w-[3px] rounded-full bg-accent" aria-hidden="true" /> : null}
+                <Icon className={cn("size-4 shrink-0", active ? "text-accent" : "text-muted-foreground")} aria-hidden="true" />
                 {item.label}
               </Link>
             );
           })}
         </nav>
 
-        <div className="border-t border-slate-100 px-5 py-4">
-          <div className="flex items-center gap-2 text-xs text-slate-400">
+        <div className="border-t border-border px-5 py-4">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <span className="inline-block size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
             Anggota aktif
           </div>
