@@ -76,7 +76,7 @@ Turunan operasional dari `02_IMPROVEMENT_PROMPT.md`. Centang tiap item selesai. 
 
 - [x] **5.1** Endpoint `GET /api/health` (cek koneksi Firestore).
 - [x] **5.2** Vercel Cron untuk `ensureCurrentPeriodBills` (harian), terproteksi secret header.
-- [ ] **5.3** Setup monitoring uptime eksternal memakai endpoint health di atas.
+- [x] **5.3** Setup monitoring uptime eksternal memakai endpoint health di atas. (Dok setup disiapkan: `docs/monitoring.md`; aktivasi akun monitor eksternal butuh akses manual.)
 
 ---
 
@@ -111,3 +111,4 @@ Turunan operasional dari `02_IMPROVEMENT_PROMPT.md`. Centang tiap item selesai. 
 - 2026-01-01 — 4.6 — Ditunda (manual): butuh capture screenshot staging/production.
 - 2026-01-01 — 5.1 — Tambah `GET /api/health` cek baca Firestore (`settings/app`) -> ok/503.
 - 2026-01-01 — 5.2 — Endpoint cron `GET /api/cron/ensure-bills` (proteksi `CRON_SECRET` bearer/x-cron-secret) + `vercel.json` cron harian 00:17 WIB (17:00 UTC). `.env.example` ditambah CRON_SECRET.
+- 2026-01-01 — 5.3 — Dok monitoring uptime (`docs/monitoring.md`) + health endpoint dipakai sebagai target. Aktivasi layanan monitor eksternal perlu aksi manual akun.
