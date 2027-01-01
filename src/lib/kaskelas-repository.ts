@@ -350,29 +350,45 @@ export async function recordKasPayment(p: {
   const tanggalBayar = todayWibISO();
   const paymentId = uid("KAS");
 
-  // Resolve siswa: kaskelas_students, lalu fallback users (id = user doc id) agar kompatibel dgn list fallback.
-  const studentId = String(p.student_id);
-  let studentSnap = await db.collection(COL.students).doc(studentId).get();
+  // Resolve siswa: doc kaskelas_students, lalu by user_id/nis, lalu fallback users (seed).
+  const rawId = String(p.student_id || "").trim();
+  if (!rawId) throw new ValidationError("Siswa tidak ditemukan");
+  let studentRef = db.collection(COL.students).doc(rawId);
+  let studentSnap = await studentRef.get();
   if (!studentSnap.exists) {
-    const userSnap = await db.collection("users").doc(studentId).get();
-    if (!userSnap.exists) throw new ValidationError("Siswa tidak ditemukan");
-    const u = userSnap.data() as FirebaseFirestore.DocumentData;
+    const byUser = await db.collection(COL.students).where("user_id", "==", rawId).limit(1).get();
+    if (!byUser.empty) { studentSnap = byUser.docs[0]; studentRef = studentSnap.ref; }
+  }
+  if (!studentSnap.exists) {
+    const byNis = await db.collection(COL.students).where("nis", "==", rawId).limit(1).get();
+    if (!byNis.empty) { studentSnap = byNis.docs[0]; studentRef = studentSnap.ref; }
+  }
+  if (!studentSnap.exists) {
+    const userSnap = await db.collection("users").doc(rawId).get();
+    let userDoc = userSnap.exists ? userSnap : null;
+    if (!userDoc) {
+      const byNim = await db.collection("users").where("nim", "==", rawId).limit(1).get();
+      if (!byNim.empty) userDoc = byNim.docs[0];
+    }
+    if (!userDoc) throw new ValidationError("Siswa tidak ditemukan");
+    const u = userDoc.data() as FirebaseFirestore.DocumentData;
     const status = String(u.status ?? "aktif");
+    const seededId = String(userDoc.id);
     const seeded: KaskelasStudent = {
-      id: studentId,
+      id: seededId,
       nama: String(u.nama ?? u.email ?? "Anggota"),
       nis: String(u.nim ?? ""),
       aktif: status !== "ditolak" && status !== "nonaktif",
       tanggal_daftar: String(u.created_at ?? todayWibISO()),
-      user_id: studentId,
+      user_id: seededId,
     };
-    await db.collection(COL.students).doc(studentId).set(seeded, { merge: true });
+    studentRef = db.collection(COL.students).doc(seededId);
+    await studentRef.set(seeded, { merge: true });
     invalidateKaskelasCache();
-    studentSnap = await db.collection(COL.students).doc(studentId).get();
+    studentSnap = await studentRef.get();
   }
-
   const result = await db.runTransaction(async (tx) => {
-    const freshSnap = await tx.get(db.collection(COL.students).doc(studentId));
+    const freshSnap = await tx.get(studentRef);
     if (!freshSnap.exists) throw new ValidationError("Siswa tidak ditemukan");
     const student = mapStudent(freshSnap as unknown as FirebaseFirestore.QueryDocumentSnapshot);
     if (!student.aktif) throw new ValidationError("Siswa nonaktif tidak bisa menerima pembayaran kas");
