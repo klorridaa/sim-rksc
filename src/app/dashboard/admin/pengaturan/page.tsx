@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { ArrowLeftRight, ClipboardList, MessageCircle, QrCode } from "lucide-react";
+import { ClipboardList, MessageCircle, QrCode } from "lucide-react";
 
 import { AuthGate } from "@/components/app/AuthGate";
 import { ConfirmModal } from "@/components/app/ConfirmModal";
@@ -16,7 +16,6 @@ import {
 } from "@/lib/kaskelas-client";
 
 const SISTEM_LINKS = [
-  { href: "/dashboard/admin/transaksi", label: "Transaksi", desc: "Riwayat transaksi & pencatatan manual", icon: ArrowLeftRight },
   { href: "/dashboard/admin/tagihan", label: "Kelola Tagihan", desc: "Pengaturan tagihan kas kelas", icon: ClipboardList },
   { href: "/dashboard/admin/qris", label: "Kelola QRIS", desc: "Atur QRIS statis untuk pembayaran", icon: QrCode },
   { href: "/dashboard/admin/whatsapp", label: "Kelola WhatsApp", desc: "Nomor & template pesan WhatsApp", icon: MessageCircle },
