@@ -42,9 +42,6 @@ export default function AdminPengaturanPage() {
 function PengaturanInner() {
   const { data, mutate, refresh } = useKaskelas();
   const [kasPerHari, setKasPerHari] = React.useState("1000");
-  const [startDate, setStartDate] = React.useState("");
-  const [endDate, setEndDate] = React.useState("");
-  const [tahunAjar, setTahunAjar] = React.useState("");
   const [hariKas, setHariKas] = React.useState<number[]>([1,2,3,4,5]);
   const [busy, setBusy] = React.useState(false);
   const [dirty, setDirty] = React.useState(false);
@@ -52,9 +49,6 @@ function PengaturanInner() {
   const fileRef = React.useRef<HTMLInputElement>(null);
 
   const formKasPerHari = dirty ? kasPerHari : String(data?.settings.kas_per_hari ?? "");
-  const formStartDate = dirty ? startDate : (data?.settings.start_date ?? "");
-  const formEndDate = dirty ? endDate : (data?.settings.end_date ?? "");
-  const formTahunAjar = dirty ? tahunAjar : (data?.settings.tahun_ajar ?? "");
   const formHariKas = dirty ? hariKas : (data?.settings.hari_kas?.length ? data.settings.hari_kas : [1,2,3,4,5]);
 
   async function onSubmit(e: React.FormEvent) {
@@ -64,9 +58,9 @@ function PengaturanInner() {
       const ok = await mutate(
         () => apiKaskelasUpdateSettings({
           kas_per_hari: Number(formKasPerHari),
-          start_date: formStartDate,
-          end_date: formEndDate,
-          tahun_ajar: formTahunAjar.trim(),
+          start_date: data?.settings.start_date ?? "",
+          end_date: data?.settings.end_date ?? "",
+          tahun_ajar: data?.settings.tahun_ajar ?? "",
           hari_kas: formHariKas,
         }),
         "Pengaturan diperbarui"
@@ -84,7 +78,7 @@ function PengaturanInner() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `kaskelas-backup-${formTahunAjar || "data"}-${Date.now()}.json`;
+    a.download = `kaskelas-backup-${Date.now()}.json`;
     a.click();
     URL.revokeObjectURL(url);
     toast.success("Backup data berhasil diunduh");
@@ -115,22 +109,8 @@ function PengaturanInner() {
           <h2 className="cipher-title mb-4 text-base font-bold text-primary">Jadwal & Nominal Kas</h2>
           <form className="space-y-4" onSubmit={onSubmit}>
             <div>
-              <label htmlFor="settingKasPerHari" className="text-xs font-semibold text-muted-foreground">Kas per Hari (Rp)</label>
+              <label htmlFor="settingKasPerHari" className="text-xs font-semibold text-muted-foreground">Kas per Minggu (Rp)</label>
               <input id="settingKasPerHari" type="number" min="500" step="500" value={formKasPerHari} onChange={(e) => { setDirty(true); setKasPerHari(e.target.value); }} required className="cipher-input mt-1 h-10 w-full rounded-[6px] border border-border bg-white px-3 text-sm text-primary" />
-            </div>
-            <div className="grid gap-4 md:grid-cols-2">
-              <div>
-                <label htmlFor="settingStartDate" className="text-xs font-semibold text-muted-foreground">Mulai Tahun Ajar</label>
-                <input id="settingStartDate" type="date" value={formStartDate} onChange={(e) => { setDirty(true); setStartDate(e.target.value); }} required className="cipher-input mt-1 h-10 w-full rounded-[6px] border border-border bg-white px-3 text-sm text-primary" />
-              </div>
-              <div>
-                <label htmlFor="settingEndDate" className="text-xs font-semibold text-muted-foreground">Akhir Tahun Ajar</label>
-                <input id="settingEndDate" type="date" value={formEndDate} onChange={(e) => { setDirty(true); setEndDate(e.target.value); }} required className="cipher-input mt-1 h-10 w-full rounded-[6px] border border-border bg-white px-3 text-sm text-primary" />
-              </div>
-            </div>
-            <div>
-              <label htmlFor="settingSchoolYear" className="text-xs font-semibold text-muted-foreground">Label Tahun Ajar</label>
-              <input id="settingSchoolYear" value={formTahunAjar} onChange={(e) => { setDirty(true); setTahunAjar(e.target.value); }} placeholder="Contoh: 2025" required className="cipher-input mt-1 h-10 w-full rounded-[6px] border border-border bg-white px-3 text-sm text-primary" />
             </div>
             <div>
               <p className="text-xs font-semibold text-muted-foreground">Hari Kas / Jadwal Pemungutan</p>

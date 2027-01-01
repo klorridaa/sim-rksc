@@ -264,13 +264,25 @@ export function getStudentStatusInfo(
   const periodConfigured = !!String(settings.start_date || "").trim() && expectedWorkingDays > 0;
 
   if (!periodConfigured) {
+    // Tanpa start_date: jangan tampilkan warning "Periode belum diatur".
+    // Gunakan status netral aman berdasarkan cover yang ada.
+    if (!coverDate) {
+      return {
+        status: "up_to_date",
+        badgeText: "Belum ada pembayaran",
+        badgeTone: "slate",
+        dateLabel: "Status",
+        dateValue: "Menunggu pembayaran",
+        detailDescription: "Belum ada pembayaran tercatat.",
+      };
+    }
     return {
-      status: "periode_belum_diatur",
-      badgeText: "Periode belum diatur",
-      badgeTone: "slate",
-      dateLabel: "Tanggal mulai kas",
-      dateValue: settings.start_date ? formatShortDate(settings.start_date) : "Belum diatur",
-      detailDescription: "Atur tanggal mulai kas di Pengaturan agar status lunas/tunggakan dihitung.",
+      status: "up_to_date",
+      badgeText: "Tercatat",
+      badgeTone: "emerald",
+      dateLabel: "Lunas sampai",
+      dateValue: formatShortDate(item.coverSampai),
+      detailDescription: "Pembayaran tercatat. Tunggakan dihitung otomatis saat jadwal aktif.",
     };
   }
 
@@ -491,10 +503,13 @@ export type KaskelasSnapshot = {
 
 export function validateKaskelasSettings(input: Partial<KaskelasSettings>): string | null {
   const kasPerHari = Number(input.kas_per_hari);
-  if (!Number.isFinite(kasPerHari) || kasPerHari < 500) return "Kas per hari minimal Rp 500";
-  if (!input.start_date || !toUtcNoon(input.start_date)) return "Tanggal mulai tidak valid";
-  if (!input.end_date || !toUtcNoon(input.end_date)) return "Tanggal akhir tidak valid";
-  if (input.end_date < input.start_date) return "Tanggal akhir tidak boleh sebelum tanggal mulai";
-  if (!String(input.tahun_ajar || "").trim()) return "Label tahun ajar wajib diisi";
+  if (!Number.isFinite(kasPerHari) || kasPerHari < 500) return "Nominal kas minimal Rp 500";
+  const start = String(input.start_date || "").trim();
+  const end = String(input.end_date || "").trim();
+  if (start && !toUtcNoon(start)) return "Tanggal mulai tidak valid";
+  if (end && !toUtcNoon(end)) return "Tanggal akhir tidak valid";
+  if (start && end && end < start) return "Tanggal akhir tidak boleh sebelum tanggal mulai";
+  const hariKas = input.hari_kas;
+  if (hariKas && Array.isArray(hariKas) && hariKas.length === 0) return "Pilih minimal 1 hari kas";
   return null;
 }
