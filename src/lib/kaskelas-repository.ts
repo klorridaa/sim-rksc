@@ -303,6 +303,8 @@ export async function deleteKaskelasStudent(id: string, actor_id: string): Promi
 export async function recordKasPayment(p: {
   student_id: string;
   jumlah: number;
+  tanggal_bayar?: string;
+  hari_cover?: number;
   metode?: "manual" | "qris";
   bill_id?: string;
   actor_id: string;
@@ -320,13 +322,17 @@ export async function recordKasPayment(p: {
   if (!student.aktif) throw new ValidationError("Siswa nonaktif tidak bisa menerima pembayaran kas");
 
   const metode = p.metode === "qris" ? "qris" : "manual";
-  const tanggalBayar = todayWibISO();
+  const tanggalBayarRaw = String(p.tanggal_bayar || todayWibISO()).trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggalBayarRaw)) throw new ValidationError("Tanggal pembayaran tidak valid (YYYY-MM-DD)");
+  const tanggalBayar = tanggalBayarRaw;
+  const hariCoverRaw = p.hari_cover === undefined || p.hari_cover === null || String(p.hari_cover) === "" ? null : Math.floor(toNumberOrZero(p.hari_cover));
+  if (hariCoverRaw !== null && hariCoverRaw < 1) throw new ValidationError("Durasi cover minimal 1");
+  const hariCover = hariCoverRaw ?? Math.max(1, Math.floor(jumlah / minimum));
   const paymentId = uid("KAS");
 
   const result = await db.runTransaction(async (tx) => {
     const ownSnap = await tx.get(txCol().where("student_id", "==", student.id).where("tipe", "==", "masuk"));
     const payments = ownSnap.docs.map((d) => mapPaymentDoc(d as unknown as FirebaseFirestore.QueryDocumentSnapshot)).filter((x): x is KasPayment => !!x);
-    const hariCover = Math.max(1, Math.floor(jumlah / minimum));
     const coverage = calculateCoverageISO({ studentId: student.id, tanggalBayar, hariCover, payments, settings });
 
     const payment: KasPayment = {

@@ -65,7 +65,7 @@ export async function apiKaskelasDeleteStudent(id: string): Promise<ApiResult<{ 
   return res;
 }
 
-export async function apiKaskelasRecordKas(p: { student_id: string; jumlah: number }): Promise<ApiResult<KasPayment>> {
+export async function apiKaskelasRecordKas(p: { student_id: string; jumlah: number; tanggal_bayar?: string; hari_cover?: number }): Promise<ApiResult<KasPayment>> {
   const res = await apiFetch<KasPayment>("/api/kaskelas/kas", { method: "POST", body: p });
   if (res.ok) invalidateKaskelas();
   return res;
