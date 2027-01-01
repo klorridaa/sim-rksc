@@ -8,14 +8,15 @@ import { usePathname } from "next/navigation";
 import { AdminSidebar } from "@/components/app/AdminSidebar";
 import { MobileNavAdmin } from "@/components/app/MobileNavAdmin";
 import { LogoutButton } from "@/components/app/LogoutButton";
-import { apiGetMe } from "@/lib/api-client";
-import type { MeResponse } from "@/lib/api-client";
+import { apiGetDashboard, apiGetMe } from "@/lib/api-client";
+import type { DashboardResponse, MeResponse } from "@/lib/api-client";
 import { swrPeek } from "@/lib/ttl-cache";
 
 export default function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? undefined;
   const cached = swrPeek<MeResponse>("GET /api/auth/me");
   const [role, setRole] = React.useState<"member" | "admin">((cached?.role as "member" | "admin") ?? "member");
+  const [pendingVerif, setPendingVerif] = React.useState(0);
 
   React.useEffect(() => {
     let mounted = true;
@@ -26,12 +27,28 @@ export default function DashboardShell({ children }: { children: React.ReactNode
     return () => { mounted = false; };
   }, []);
 
+  React.useEffect(() => {
+    if (role !== "admin") return;
+    let mounted = true;
+    const load = async () => {
+      const res = await apiGetDashboard();
+      if (!mounted || !res.ok) return;
+      const data = res.data as DashboardResponse & { pendingBillsCount?: number };
+      setPendingVerif(Number(data.pendingBillsCount ?? 0));
+    };
+    void load();
+    const t = window.setInterval(() => { void load(); }, 30000);
+    const onFocus = () => { void load(); };
+    window.addEventListener("focus", onFocus);
+    return () => { mounted = false; window.clearInterval(t); window.removeEventListener("focus", onFocus); };
+  }, [role]);
+
   const isAdmin = role === "admin";
 
   return (
     <div className="min-h-screen w-full bg-muted">
       <div className="overflow-x-hidden">
-        <AdminSidebar activeHref={pathname} role={role} />
+        <AdminSidebar activeHref={pathname} role={role} pendingVerif={pendingVerif} />
         <div className="min-h-screen lg:ml-[260px]">
           <main className="flex min-w-0 flex-1 flex-col">
             <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
@@ -64,7 +81,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
           </main>
         </div>
       </div>
-      <MobileNavAdmin activeHref={pathname} role={role} />
+      <MobileNavAdmin activeHref={pathname} role={role} pendingVerif={pendingVerif} />
     </div>
   );
 }

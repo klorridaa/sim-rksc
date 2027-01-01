@@ -40,9 +40,11 @@ function NavLink({
 export function AdminSidebar({
   activeHref,
   role = "admin",
+  pendingVerif = 0,
 }: {
   activeHref?: string;
   role?: "member" | "admin";
+  pendingVerif?: number;
 }) {
   const mainNav = role === "admin" ? KASKELAS_NAV : MEMBER_NAV;
 
@@ -66,9 +68,10 @@ export function AdminSidebar({
           <div>
             <div className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Menu Utama</div>
             <div className="space-y-1">
-              {mainNav.map((item) => (
-                <NavLink key={item.href} href={item.href} label={item.label} icon={item.icon} active={activeHref === item.href} />
-              ))}
+              {mainNav.map((item) => {
+                const dot = role === "admin" && item.href === "/dashboard/admin/verifikasi" && pendingVerif > 0;
+                return <NavLink key={item.href} href={item.href} label={item.label} icon={item.icon} active={activeHref === item.href} dot={dot} />;
+              })}
             </div>
           </div>
         </nav>

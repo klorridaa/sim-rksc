@@ -24,9 +24,11 @@ const ADMIN_DRAWER_HREFS = new Set([
 export function MobileNavAdmin({
   activeHref,
   role = "admin",
+  pendingVerif = 0,
 }: {
   activeHref?: string;
   role?: "member" | "admin";
+  pendingVerif?: number;
 }) {
   const [open, setOpen] = React.useState(false);
 
@@ -59,6 +61,7 @@ export function MobileNavAdmin({
                 </Link>
               );
             }
+            const showDot = false;
             return (
               <Link
                 key={item.href}
@@ -69,7 +72,10 @@ export function MobileNavAdmin({
                   active ? "text-primary" : "text-muted-foreground"
                 )}
               >
-                <Icon className={cn("size-5", active ? "text-accent" : "text-muted-foreground")} aria-hidden="true" />
+                <span className="relative inline-flex">
+                  <Icon className={cn("size-5", active ? "text-accent" : "text-muted-foreground")} aria-hidden="true" />
+                  {showDot ? <span className="absolute -right-1 -top-1 inline-flex size-2 rounded-full bg-destructive" aria-label="Ada verifikasi menunggu" /> : null}
+                </span>
                 <span className="truncate">{item.label}</span>
               </Link>
             );
@@ -178,6 +184,7 @@ export function MobileNavAdmin({
                       {active ? <span className="absolute left-0 top-1 bottom-1 w-[3px] rounded-full bg-accent" aria-hidden="true" /> : null}
                       <Icon className={cn("size-4 shrink-0", active ? "text-accent" : "text-muted-foreground")} aria-hidden="true" />
                       <span className="flex-1 truncate">{item.label}</span>
+                      {role === "admin" && item.href === "/dashboard/admin/verifikasi" && pendingVerif > 0 ? <span className="inline-flex size-2 rounded-full bg-destructive" aria-label="Ada verifikasi menunggu" /> : null}
                     </Link>
                   );
                 })}
