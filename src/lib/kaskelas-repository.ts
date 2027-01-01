@@ -104,19 +104,26 @@ export function invalidateKaskelasCache(): void {
 
 export async function getKaskelasSettings(): Promise<KaskelasSettings> {
   return cached("kaskelas:settings", 10_000, async () => {
-    const ref = getDb().collection(COL.settings).doc("app");
+    const db = getDb();
+    const ref = db.collection(COL.settings).doc("app");
     const snap = await ref.get();
-    if (!snap.exists) {
-      const def = defaultSettings();
-      await ref.set(def);
-      return def;
-    }
-    const x = snap.data() as FirebaseFirestore.DocumentData;
+    const def = defaultSettings();
+    if (!snap.exists) await ref.set(def);
+    const x = (snap.exists ? (snap.data() as FirebaseFirestore.DocumentData) : (def as unknown as FirebaseFirestore.DocumentData));
+
+    // Sumber kebenaran nominal/mode: settings/app (pengaturan aktif Firestore).
+    const mainSnap = await db.collection("settings").doc("app").get();
+    const main = (mainSnap.exists ? (mainSnap.data() as FirebaseFirestore.DocumentData) : {}) as FirebaseFirestore.DocumentData;
+    const nominal = toNumberOrZero(main.nominal_default ?? x.kas_per_hari);
+    const modeRaw = String(main.periode_tagihan ?? x.mode_periode ?? "").toLowerCase();
+    const mode_periode: "harian" | "mingguan" = modeRaw === "mingguan" ? "mingguan" : modeRaw === "harian" ? "harian" : "harian";
+
     return {
-      kas_per_hari: toNumberOrZero(x.kas_per_hari) || 1000,
-      start_date: String(x.start_date || defaultSettings().start_date),
-      end_date: String(x.end_date || defaultSettings().end_date),
-      tahun_ajar: String(x.tahun_ajar || defaultSettings().tahun_ajar),
+      kas_per_hari: nominal > 0 ? nominal : (toNumberOrZero(x.kas_per_hari) || 1000),
+      start_date: String(x.start_date || def.start_date),
+      end_date: String(x.end_date || def.end_date),
+      tahun_ajar: String(x.tahun_ajar || def.tahun_ajar),
+      mode_periode,
     };
   });
 }
@@ -243,17 +250,23 @@ export async function updateKaskelasSettings(patch: Partial<KaskelasSettings>, a
   const next: KaskelasSettings = { ...current, ...patch };
   const error = validateKaskelasSettings(next);
   if (error) throw new ValidationError(error);
+  const mode_periode: "harian" | "mingguan" = next.mode_periode === "mingguan" ? "mingguan" : "harian";
   const clean: KaskelasSettings = {
     kas_per_hari: Math.round(next.kas_per_hari),
     start_date: next.start_date,
     end_date: next.end_date,
     tahun_ajar: String(next.tahun_ajar).trim(),
+    mode_periode,
   };
 
   await getDb().collection(COL.settings).doc("app").set(clean);
   // Jaga agar nominal tagihan QRIS mengikuti kas per hari yang baru.
-  await getDb().collection("settings").doc("app").set({ nominal_default: clean.kas_per_hari }, { merge: true });
+  const mainPatch: Record<string, unknown> = { nominal_default: clean.kas_per_hari };
+  // Jangan overwrite mode utama kecuali eksplisit dikirim.
+  if (patch.mode_periode) mainPatch.periode_tagihan = mode_periode;
+  await getDb().collection("settings").doc("app").set(mainPatch, { merge: true });
   invalidatePrefix("kaskelas:");
+  invalidatePrefix("settings:");
   await audit(actor_id, "kaskelas.settings.update", "Settings", JSON.stringify(clean));
   return clean;
 }

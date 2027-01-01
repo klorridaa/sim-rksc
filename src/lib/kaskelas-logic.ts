@@ -6,6 +6,7 @@ export type KaskelasSettings = {
   start_date: string;
   end_date: string;
   tahun_ajar: string;
+  mode_periode?: "harian" | "mingguan";
 };
 
 export type KaskelasStudent = {
@@ -84,6 +85,7 @@ export const DEFAULT_KASKELAS_SETTINGS: KaskelasSettings = {
   start_date: "",
   end_date: "",
   tahun_ajar: "2025",
+  mode_periode: "harian",
 };
 
 export function todayWibISO(now = new Date()): string {
@@ -170,13 +172,36 @@ export function expandWorkingDaysISO(startISO: string, totalDays: number): { fro
   };
 }
 
+export function weekStartISO(iso: string): string {
+  const d = toUtcNoon(iso);
+  if (!d) return iso;
+  const day = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() - day + 1);
+  return fromUtcNoon(d);
+}
+
+export function countWeeksISO(startISO: string, endISO: string): number {
+  const start = toUtcNoon(weekStartISO(startISO));
+  const end = toUtcNoon(weekStartISO(endISO));
+  if (!start || !end || end < start) return 0;
+  const diffDays = Math.round((end.getTime() - start.getTime()) / 86400000);
+  return Math.floor(diffDays / 7) + 1;
+}
+
 export function getExpectedWorkingDays(settings: KaskelasSettings, todayISO = todayWibISO()): number {
   const start = toUtcNoon(settings.start_date);
   if (!start) return 0;
   let end = settings.end_date;
   const today = toUtcNoon(todayISO);
   if (today && (!end || today < toUtcNoon(end)!)) end = todayISO;
+  if ((settings.mode_periode ?? "harian") === "mingguan") {
+    return countWeeksISO(settings.start_date, end);
+  }
   return countWorkingDaysISO(settings.start_date, end);
+}
+
+export function getPeriodUnitLabel(settings: KaskelasSettings): "hari" | "minggu" {
+  return (settings.mode_periode ?? "harian") === "mingguan" ? "minggu" : "hari";
 }
 
 export function calculateCoverageISO(params: {
@@ -219,6 +244,8 @@ export function getStudentStatusInfo(
   const today = alignToWorkingDayISO(todayISO);
   const coverDate = item.coverSampai ? toUtcNoon(item.coverSampai) : null;
   const startAligned = alignToWorkingDayISO(settings.start_date || todayISO);
+  const unit = getPeriodUnitLabel(settings);
+  const mingguanMode = (settings.mode_periode ?? "harian") === "mingguan";
 
   if (!coverDate) {
     return {
@@ -238,18 +265,20 @@ export function getStudentStatusInfo(
       badgeTone: "rose",
       dateLabel: "Menunggak sejak",
       dateValue: formatShortDate(nextWorkingDayISO(item.coverSampai!)),
-      detailDescription: `${item.outstandingDays} hari tertunggak (${formatRupiahFn(item.outstandingAmount)}).`,
+      detailDescription: `${item.outstandingDays} ${unit} tertunggak (${formatRupiahFn(item.outstandingAmount)}).`,
     };
   }
 
-  const aheadDays = Math.max(workingDaysBetweenISO(today, item.coverSampai!) - 1, 0);
+  const aheadDays = mingguanMode
+    ? Math.max(countWeeksISO(today, item.coverSampai!) - 1, 0)
+    : Math.max(workingDaysBetweenISO(today, item.coverSampai!) - 1, 0);
   return {
     status: aheadDays > 0 ? "bayar_di_muka" : "up_to_date",
     badgeText: aheadDays > 0 ? "Bayar di muka" : "Up to date",
     badgeTone: "emerald",
     dateLabel: "Lunas sampai",
     dateValue: formatShortDate(item.coverSampai),
-    detailDescription: aheadDays > 0 ? `Sudah menutup ${aheadDays} hari ke depan.` : "Selaras dengan jadwal kas.",
+    detailDescription: aheadDays > 0 ? `Sudah menutup ${aheadDays} ${unit} ke depan.` : "Selaras dengan jadwal kas.",
   };
 }
 
@@ -264,15 +293,18 @@ export function buildRecapData(params: {
   const expectedDays = getExpectedWorkingDays(params.settings, todayISO);
   const kasPerHari = Math.max(1, params.settings.kas_per_hari || 1000);
   const fmt = params.formatRupiah ?? ((n: number) => `Rp ${n.toLocaleString("id-ID")}`);
+  const mingguan = (params.settings.mode_periode ?? "harian") === "mingguan";
 
   return params.students
     .map((student) => {
       const own = params.payments.filter((p) => p.student_id === student.id);
       const totalBayar = own.reduce((sum, p) => sum + (p.jumlah || 0), 0);
-      const paidDays = own.reduce(
-        (sum, p) => sum + (p.cover_dari && p.cover_sampai ? workingDaysBetweenISO(p.cover_dari, p.cover_sampai) : p.hari_cover || 0),
-        0
-      );
+      const paidDays = mingguan
+        ? Math.floor(totalBayar / kasPerHari)
+        : own.reduce(
+            (sum, p) => sum + (p.cover_dari && p.cover_sampai ? workingDaysBetweenISO(p.cover_dari, p.cover_sampai) : p.hari_cover || 0),
+            0
+          );
       const outstandingDays = Math.max(expectedDays - paidDays, 0);
       const outstandingAmount = outstandingDays * kasPerHari;
       const coverSampai = own

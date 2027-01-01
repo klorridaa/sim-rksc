@@ -45,9 +45,9 @@ export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
         </KaskelasCard>
 
         <KaskelasCard>
-          <p className="text-xs font-semibold text-muted-foreground">Hari Kas Berjalan</p>
-          <p className="cipher-num mt-4 text-3xl font-bold text-primary">{snapshot.workingDays} <span className="text-sm font-medium text-muted-foreground">hari</span></p>
-          <p className="cipher-sub mt-1 text-xs text-muted-foreground">Senin–Jumat · {snapshot.settings.tahun_ajar}</p>
+          <p className="text-xs font-semibold text-muted-foreground">{(snapshot.settings.mode_periode ?? "harian") === "mingguan" ? "Minggu Kas Berjalan" : "Hari Kas Berjalan"}</p>
+          <p className="cipher-num mt-4 text-3xl font-bold text-primary">{snapshot.workingDays} <span className="text-sm font-medium text-muted-foreground">{(snapshot.settings.mode_periode ?? "harian") === "mingguan" ? "minggu" : "hari"}</span></p>
+          <p className="cipher-sub mt-1 text-xs text-muted-foreground">{(snapshot.settings.mode_periode ?? "harian") === "mingguan" ? "Periode mingguan" : "Senin–Jumat"} · {snapshot.settings.tahun_ajar}</p>
         </KaskelasCard>
       </div>
 
@@ -56,7 +56,7 @@ export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="cipher-title text-base font-bold text-primary">Performa Kas</h2>
-              <p className="cipher-sub text-xs text-muted-foreground">Realisasi vs target hari kas berjalan</p>
+              <p className="cipher-sub text-xs text-muted-foreground">Realisasi vs target {(snapshot.settings.mode_periode ?? "harian") === "mingguan" ? "periode mingguan berjalan" : "hari kas berjalan"}</p>
             </div>
             <div className="text-right">
               <p className="cipher-num text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Target</p>
@@ -73,7 +73,7 @@ export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
           <div className="mt-6">
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>Grafik kas 7 pembayaran terakhir</span>
-              <span>Jumlah harian</span>
+              <span>{(snapshot.settings.mode_periode ?? "harian") === "mingguan" ? "Jumlah per periode" : "Jumlah harian"}</span>
             </div>
             <div className="mt-3 h-[170px] w-full">
               {snapshot.trend.length ? (
@@ -106,7 +106,7 @@ export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
                 <li key={item.studentId} className="flex items-center justify-between gap-2 rounded-[8px] border border-destructive/20 px-3 py-2.5">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-bold text-primary">{item.nama}</p>
-                    <p className="cipher-sub text-[11px] text-muted-foreground">{item.outstandingDays} hari menunggak</p>
+                    <p className="cipher-sub text-[11px] text-muted-foreground">{item.outstandingDays} {(snapshot.settings.mode_periode ?? "harian") === "mingguan" ? "minggu" : "hari"} menunggak</p>
                   </div>
                   <span className="cipher-num shrink-0 text-sm font-bold text-destructive">{formatRupiahBulat(item.outstandingAmount)}</span>
                 </li>
@@ -144,7 +144,7 @@ export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
         </KaskelasCard>
 
         <div className="lg:col-span-2">
-          <StatusMonitorBoard recap={snapshot.recap} />
+          <StatusMonitorBoard recap={snapshot.recap} modePeriode={snapshot.settings.mode_periode ?? "harian"} />
         </div>
       </div>
     </div>

@@ -5,7 +5,7 @@ import * as React from "react";
 import type { RecapItem } from "@/lib/kaskelas-logic";
 import { KaskelasCard, KaskelasStatusPill, formatRupiahBulat } from "@/components/app/kaskelas/KaskelasUI";
 
-export function StatusMonitorBoard({ recap }: { recap: RecapItem[] }) {
+export function StatusMonitorBoard({ recap, modePeriode = "harian" }: { recap: RecapItem[]; modePeriode?: "harian" | "mingguan" }) {
   const sorted = React.useMemo(() => [...recap].sort((a, b) => a.nama.localeCompare(b.nama, "id")), [recap]);
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
   const selected = sorted.find((r) => r.studentId === selectedId) ?? null;
@@ -72,7 +72,7 @@ export function StatusMonitorBoard({ recap }: { recap: RecapItem[] }) {
                 <p className="font-bold text-primary">{selected.dateValue}</p>
               </div>
               <div className="flex justify-between gap-2 sm:block">
-                <span className="text-xs text-muted-foreground">Hari terbayar / tertunggak</span>
+                <span className="text-xs text-muted-foreground">{modePeriode === "mingguan" ? "Minggu terbayar / tertunggak" : "Hari terbayar / tertunggak"}</span>
                 <p className="font-bold text-primary">{selected.paidDays} / {selected.outstandingDays}</p>
               </div>
               <div className="flex justify-between gap-2 sm:block">

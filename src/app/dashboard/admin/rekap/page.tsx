@@ -35,7 +35,7 @@ function RekapInner() {
       <KaskelasPageHeader
         eyebrow="Monitoring"
         title="Rekap & Tunggakan"
-        subtitle={data ? `Hari kas berjalan: ${data.workingDays} hari kerja` : undefined}
+        subtitle={data ? `${(data.settings.mode_periode ?? "harian") === "mingguan" ? "Minggu berjalan" : "Hari kas berjalan"}: ${data.workingDays} ${(data.settings.mode_periode ?? "harian") === "mingguan" ? "minggu" : "hari kerja"}` : undefined}
       />
 
       {error ? (
@@ -78,8 +78,8 @@ function RekapInner() {
                 <th className="px-3 py-2.5 text-left">Siswa</th>
                 <th className="px-3 py-2.5 text-left">Lunas s/d</th>
                 <th className="px-3 py-2.5 text-right">Total Bayar</th>
-                <th className="px-3 py-2.5 text-right">Hari Terbayar</th>
-                <th className="px-3 py-2.5 text-right">Tunggakan Hari</th>
+                <th className="px-3 py-2.5 text-right">{(data?.settings.mode_periode ?? "harian") === "mingguan" ? "Minggu Terbayar" : "Hari Terbayar"}</th>
+                <th className="px-3 py-2.5 text-right">{(data?.settings.mode_periode ?? "harian") === "mingguan" ? "Tunggakan (Minggu)" : "Tunggakan Hari"}</th>
                 <th className="px-3 py-2.5 text-right">Tunggakan Rp</th>
               </tr>
             </thead>
@@ -112,7 +112,7 @@ function RekapInner() {
         </div>
       </KaskelasCard>
 
-      {data ? <StatusMonitorBoard recap={data.recap} /> : null}
+      {data ? <StatusMonitorBoard recap={data.recap} modePeriode={data.settings.mode_periode ?? "harian"} /> : null}
     </div>
   );
 }
