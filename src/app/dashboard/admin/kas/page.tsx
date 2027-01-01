@@ -69,7 +69,7 @@ function KasHarianInner() {
                 id="kasStudentSearch"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Ketik nama atau no absen"
+                placeholder="Ketik nama atau NIM"
                 className="cipher-input mt-1 h-10 w-full rounded-[6px] border border-border bg-white px-3 text-sm text-primary"
               />
             </div>
@@ -126,7 +126,7 @@ function KasHarianInner() {
                     className={`rounded-[8px] border px-3 py-2 text-left text-sm transition-colors ${effectiveStudentId === s.id ? "border-accent bg-accent/10" : "border-border bg-white hover:border-primary/30"}`}
                   >
                     <p className="font-bold text-primary">{s.nama}</p>
-                    <p className="cipher-num text-[11px] text-muted-foreground">No. {s.nis || "-"}</p>
+                    <p className="cipher-num text-[11px] text-muted-foreground">NIM {s.nis || "-"}</p>
                   </button>
                 ))}
               </div>

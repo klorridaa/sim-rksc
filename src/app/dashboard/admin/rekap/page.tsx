@@ -72,7 +72,7 @@ function RekapInner() {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Cari siswa / no absen"
+              placeholder="Cari siswa / NIM"
               aria-label="Cari siswa"
               className="cipher-input h-9 w-48 rounded-[6px] border border-border bg-white px-3 text-xs text-primary"
             />
@@ -125,7 +125,7 @@ function RekapInner() {
                     >
                       <td className="px-3 py-2.5">
                         <p className="font-bold text-primary">{item.nama}</p>
-                        <p className="cipher-num text-[10px] text-muted-foreground">No. {item.nis || "-"}</p>
+                        <p className="cipher-num text-[10px] text-muted-foreground">NIM {item.nis || "-"}</p>
                       </td>
                       <td className="px-3 py-2.5 text-muted-foreground">{item.coverSampai ? formatShortDate(item.coverSampai) : "-"}</td>
                       <td className="cipher-num px-3 py-2.5 text-right font-bold text-primary">{formatRupiahBulat(item.totalBayar)}</td>
@@ -154,7 +154,7 @@ function RekapInner() {
               <div className="flex items-start justify-between gap-3 pr-8">
                 <div>
                   <DialogTitle className="cipher-title text-lg font-bold text-primary">{selected.nama}</DialogTitle>
-                  <p className="cipher-num mt-0.5 text-xs text-muted-foreground">No. Absen {selected.nis || "-"}</p>
+                  <p className="cipher-num mt-0.5 text-xs text-muted-foreground">NIM {selected.nis || "-"}</p>
                 </div>
                 <KaskelasStatusPill text={selected.badgeText} tone={selected.badgeTone} />
               </div>

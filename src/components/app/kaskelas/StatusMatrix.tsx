@@ -56,7 +56,7 @@ export function StatusMatrix({ snapshot, query = "" }: { snapshot: KaskelasSnaps
                 <tr key={row.studentId} className="hover:[&>td]:bg-muted/50">
                   <td className="sticky left-0 z-10 border-b border-border bg-white px-3 py-2 font-bold text-primary">
                     <div className="truncate">{row.nama}</div>
-                    <div className="cipher-num text-[10px] font-medium text-muted-foreground">No. {row.nis || "-"}</div>
+                    <div className="cipher-num text-[10px] font-medium text-muted-foreground">NIM {row.nis || "-"}</div>
                   </td>
                   {row.cells.map((cell) => (
                     <td key={cell.date} className="border-b border-border bg-white px-1 py-2 text-center">
