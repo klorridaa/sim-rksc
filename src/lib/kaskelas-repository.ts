@@ -1,5 +1,6 @@
-// Server-only. Source of truth tunggal: users, settings/app, transactions, audit, kaskelas_wallet.
+// Server-only. Source of truth tunggal: users, settings/app, wallets/main (+subcollections transactions,bills), audit.
 import { getDb } from "@/lib/firestore";
+import { txCol, walletDoc } from "@/lib/firestore-paths";
 import { ValidationError } from "@/lib/errors";
 import { cached, invalidatePrefix, invalidateKey } from "@/lib/ttl-cache";
 import { toNumberOrZero } from "@/lib/format";
@@ -24,8 +25,6 @@ import {
 
 const COL = {
   users: "users",
-  transactions: "transactions",
-  wallet: "kaskelas_wallet",
   settings: "settings",
   audit: "audit",
 } as const;
@@ -161,7 +160,7 @@ export async function listKaskelasStudents(): Promise<KaskelasStudent[]> {
 }
 
 export async function listKasPayments(): Promise<KasPayment[]> {
-  const snap = await getDb().collection(COL.transactions).where("tipe", "==", "masuk").get();
+  const snap = await txCol().where("tipe", "==", "masuk").get();
   return snap.docs
     .map(mapPaymentDoc)
     .filter((p): p is KasPayment => !!p && p.jumlah > 0)
@@ -169,7 +168,7 @@ export async function listKasPayments(): Promise<KasPayment[]> {
 }
 
 export async function listKaskelasWithdrawals(): Promise<KaskelasWithdrawal[]> {
-  const snap = await getDb().collection(COL.transactions).where("tipe", "==", "keluar").get();
+  const snap = await txCol().where("tipe", "==", "keluar").get();
   return snap.docs
     .map(mapWithdrawalDoc)
     .filter((w): w is KaskelasWithdrawal => !!w && w.jumlah > 0)
@@ -178,7 +177,7 @@ export async function listKaskelasWithdrawals(): Promise<KaskelasWithdrawal[]> {
 
 export async function getDompetBalance(): Promise<number> {
   const db = getDb();
-  const ref = db.collection(COL.wallet).doc("app");
+  const ref = walletDoc();
   const snap = await ref.get();
   if (snap.exists) return Math.max(0, toNumberOrZero((snap.data() as FirebaseFirestore.DocumentData).dompet));
   const [payments, withdrawals] = await Promise.all([listKasPayments(), listKaskelasWithdrawals()]);
@@ -326,7 +325,7 @@ export async function recordKasPayment(p: {
   const paymentId = uid("KAS");
 
   const result = await db.runTransaction(async (tx) => {
-    const ownSnap = await tx.get(db.collection(COL.transactions).where("student_id", "==", student.id).where("tipe", "==", "masuk"));
+    const ownSnap = await tx.get(txCol().where("student_id", "==", student.id).where("tipe", "==", "masuk"));
     const payments = ownSnap.docs.map((d) => mapPaymentDoc(d as unknown as FirebaseFirestore.QueryDocumentSnapshot)).filter((x): x is KasPayment => !!x);
     const hariCover = Math.max(1, Math.floor(jumlah / minimum));
     const coverage = calculateCoverageISO({ studentId: student.id, tanggalBayar, hariCover, payments, settings });
@@ -344,11 +343,11 @@ export async function recordKasPayment(p: {
       created_at: nowIso(),
     };
 
-    const walletRef = db.collection(COL.wallet).doc("app");
+    const walletRef = walletDoc();
     const walletSnap = await tx.get(walletRef);
     const current = walletSnap.exists ? toNumberOrZero((walletSnap.data() as FirebaseFirestore.DocumentData).dompet) : 0;
     tx.set(walletRef, { dompet: current + jumlah, updated_at: nowIso() }, { merge: true });
-    tx.set(db.collection(COL.transactions).doc(paymentId), {
+    tx.set(txCol().doc(paymentId), {
       id: paymentId,
       tipe: "masuk",
       kategori: "Kas Harian",
@@ -392,12 +391,12 @@ export async function createKaskelasWithdrawal(p: {
   const entry: KaskelasWithdrawal = { id, tanggal, jumlah, alasan, dibuat_oleh: dibuatOleh, ...(p.actor_id ? { actor_id: p.actor_id } : {}), created_at: nowIso() };
 
   await db.runTransaction(async (tx) => {
-    const walletRef = db.collection(COL.wallet).doc("app");
+    const walletRef = walletDoc();
     const walletSnap = await tx.get(walletRef);
     const current = walletSnap.exists ? toNumberOrZero((walletSnap.data() as FirebaseFirestore.DocumentData).dompet) : 0;
     if (jumlah > current) throw new ValidationError("Saldo dompet tidak mencukupi");
     tx.set(walletRef, { dompet: current - jumlah, updated_at: nowIso() }, { merge: true });
-    tx.set(db.collection(COL.transactions).doc(id), {
+    tx.set(txCol().doc(id), {
       id,
       tipe: "keluar",
       kategori: "Penarikan Dompet",
@@ -424,7 +423,7 @@ export async function recordQrisApprovalPayment(bill: { id: string; user_id: str
   const student = mapStudentDoc(studentSnap);
   if (!student.aktif) return;
   // Idempotent: jika payment untuk bill ini sudah ada, skip.
-  const exists = await getDb().collection(COL.transactions).where("bill_id", "==", String(bill.id)).limit(1).get();
+  const exists = await txCol().where("bill_id", "==", String(bill.id)).limit(1).get();
   if (!exists.empty) return;
   await recordKasPayment({ student_id: student.id, jumlah: bill.nominal, metode: "qris", bill_id: bill.id, actor_id });
 }
@@ -432,18 +431,18 @@ export async function recordQrisApprovalPayment(bill: { id: string; user_id: str
 // Dipanggil saat transaksi iuran QRIS dibatalkan (void).
 export async function revertQrisApprovalPayment(billId: string, actor_id: string): Promise<void> {
   const db = getDb();
-  const snap = await db.collection(COL.transactions).where("bill_id", "==", String(billId)).limit(1).get();
+  const snap = await txCol().where("bill_id", "==", String(billId)).limit(1).get();
   if (snap.empty) return;
   const doc = snap.docs[0];
   const x = doc.data() as FirebaseFirestore.DocumentData;
   if (x.voided_at) return; // idempotent
   const jumlah = toNumberOrZero(x.nominal ?? x.jumlah);
-  const walletRef = db.collection(COL.wallet).doc("app");
+  const walletRef = walletDoc();
   const walletSnap = await walletRef.get();
   const current = walletSnap.exists ? toNumberOrZero((walletSnap.data() as FirebaseFirestore.DocumentData).dompet) : 0;
   await walletRef.set({ dompet: Math.max(0, current - jumlah), updated_at: nowIso() }, { merge: true });
   // Soft-mark void; caller (transactions_void) juga bisa update reason/detail.
-  await db.collection(COL.transactions).doc(String(doc.id)).set({ voided_at: nowIso(), voided_by: actor_id || "admin" }, { merge: true });
+  await txCol().doc(String(doc.id)).set({ voided_at: nowIso(), voided_by: actor_id || "admin" }, { merge: true });
   invalidateKaskelasCache();
   await audit(actor_id, "kaskelas.kas.revert_qris", billId, String(jumlah));
 }
@@ -545,7 +544,7 @@ export async function importKaskelasBackup(payload: Record<string, unknown>, act
     }, { merge: true });
   }
   // Ganti transaksi kas/withdraw yang di-import (hanya doc dengan coverage/kategori kas) — aman: hapus by id import.
-  await bulkSet(COL.transactions, payments.map((p) => ({
+  await bulkSet(txCol(), payments.map((p) => ({
     id: String(p.id || uid("KAS")),
     tipe: "masuk",
     kategori: "Kas Harian",
@@ -562,7 +561,7 @@ export async function importKaskelasBackup(payload: Record<string, unknown>, act
     created_at: String(p.created_at ?? nowIso()),
     actor_id,
   })));
-  await bulkSet(COL.transactions, withdrawals.map((w) => ({
+  await bulkSet(txCol(), withdrawals.map((w) => ({
     id: String(w.id || uid("WD")),
     tipe: "keluar",
     kategori: "Penarikan Dompet",
@@ -584,7 +583,7 @@ export async function importKaskelasBackup(payload: Record<string, unknown>, act
     mode_periode: mergedSettings.mode_periode ?? "harian",
     periode_tagihan: mergedSettings.mode_periode ?? "harian",
   }, { merge: true });
-  await db.collection(COL.wallet).doc("app").set({ dompet, updated_at: nowIso() });
+  await walletDoc().set({ dompet, updated_at: nowIso() });
   invalidateKaskelasCache();
   invalidateKey("settings:app");
   await audit(actor_id, "kaskelas.import", "Settings", `${students.length}|${payments.length}|${withdrawals.length}`);
@@ -593,7 +592,7 @@ export async function importKaskelasBackup(payload: Record<string, unknown>, act
 export async function resetKaskelasData(actor_id: string) {
   const db = getDb();
   // Hapus hanya transaksi kas/penarikan yang punya metadata KasKelas; jangan hapus transaksi admin lain.
-  const txSnap = await db.collection(COL.transactions).get();
+  const txSnap = await txCol().get();
   const batchIds: string[] = [];
   for (const d of txSnap.docs) {
     const x = d.data() as FirebaseFirestore.DocumentData;
@@ -602,7 +601,7 @@ export async function resetKaskelasData(actor_id: string) {
   }
   for (let i = 0; i < batchIds.length; i += 400) {
     const batch = db.batch();
-    batchIds.slice(i, i + 400).forEach((id) => batch.delete(db.collection(COL.transactions).doc(id)));
+    batchIds.slice(i, i + 400).forEach((id) => batch.delete(txCol().doc(id)));
     await batch.commit();
   }
   const def = defaultSettings();
@@ -613,19 +612,19 @@ export async function resetKaskelasData(actor_id: string) {
     tahun_ajar: def.tahun_ajar,
     mode_periode: def.mode_periode,
   }, { merge: true });
-  await db.collection(COL.wallet).doc("app").set({ dompet: 0, updated_at: nowIso() });
+  await walletDoc().set({ dompet: 0, updated_at: nowIso() });
   invalidateKaskelasCache();
   invalidateKey("settings:app");
   await audit(actor_id, "kaskelas.reset", "Settings", "reset");
 }
 
-async function bulkSet(name: string, rows: Array<Record<string, unknown> & { id: string }>) {
+async function bulkSet(col: FirebaseFirestore.CollectionReference, rows: Array<Record<string, unknown> & { id: string }>) {
   const db = getDb();
   for (let i = 0; i < rows.length; i += 400) {
     const batch = db.batch();
     rows.slice(i, i + 400).forEach((row) => {
       const { id, ...rest } = row;
-      batch.set(db.collection(name).doc(String(id)), rest, { merge: true });
+      batch.set(col.doc(String(id)), rest, { merge: true });
     });
     await batch.commit();
   }

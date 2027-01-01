@@ -1,4 +1,5 @@
 import { getDb } from "@/lib/firestore";
+import { billsCol, txCol } from "@/lib/firestore-paths";
 import { getPeriodeKodeIni } from "@/lib/period";
 import type {
   DashboardData,
@@ -23,8 +24,6 @@ import { recordQrisApprovalPayment, revertQrisApprovalPayment } from "@/lib/kask
 
 const COL = {
   users: "users",
-  bills: "bills",
-  transactions: "transactions",
   settings: "settings",
   audit: "audit",
 } as const;
@@ -295,7 +294,7 @@ export const repository = {
   async bills_getByUser(userId: string): Promise<SheetBill[]> {
     // Pastikan bill periode aktif ada (otomatis, tanpa generate/cron/job).
     await this.bills_getOrCreateCurrentForUser(String(userId));
-    const snap = await getDb().collection(COL.bills).where("user_id", "==", String(userId)).get();
+    const snap = await billsCol().where("user_id", "==", String(userId)).get();
     return snap.docs.map(mapBillDoc);
   },
 
@@ -308,14 +307,14 @@ export const repository = {
   },
 
   async bills_list(): Promise<SheetBill[]> {
-    const snap = await getDb().collection(COL.bills).orderBy("created_at", "desc").limit(1000).get();
+    const snap = await billsCol().orderBy("created_at", "desc").limit(1000).get();
     return snap.docs.map(mapBillDoc);
   },
 
   async bills_create(p: { userId: string; periode: string; nominal?: number; actor_id?: string }): Promise<SheetBill> {
     if (!p.userId || !p.periode) throw new ValidationError("userId dan periode wajib diisi");
 
-    const existing = await getDb().collection(COL.bills)
+    const existing = await billsCol()
       .where("user_id", "==", String(p.userId))
       .where("periode", "==", String(p.periode))
       .limit(1)
@@ -341,7 +340,7 @@ export const repository = {
       created_at: nowIso(),
     };
 
-    await getDb().collection(COL.bills).doc(id).set(bill);
+    await billsCol().doc(id).set(bill);
 
     await getDb().collection(COL.audit).add({
       id: uid("a"),
@@ -356,7 +355,7 @@ export const repository = {
   },
 
   async bills_claim(billId: string, kode_konfirmasi: string, actor_id: string, waktu_klaim: string): Promise<SheetBill> {
-    const ref = getDb().collection(COL.bills).doc(billId);
+    const ref = billsCol().doc(billId);
     const snap = await ref.get();
     if (!snap.exists) throw new ValidationError("Tagihan tidak ditemukan");
     const bill = mapBillDoc(snap as unknown as FirebaseFirestore.QueryDocumentSnapshot);
@@ -387,7 +386,7 @@ export const repository = {
   },
 
   async bills_verify(billId: string, action: "approve" | "reject", actor_id: string): Promise<SheetBill> {
-    const ref = getDb().collection(COL.bills).doc(billId);
+    const ref = billsCol().doc(billId);
     const snap = await ref.get();
     if (!snap.exists) throw new ValidationError("Tagihan tidak ditemukan");
     const bill = mapBillDoc(snap as unknown as FirebaseFirestore.QueryDocumentSnapshot);
@@ -442,7 +441,7 @@ export const repository = {
       invalidateKey("settings:app");
     }
 
-    const existing = await getDb().collection(COL.bills)
+    const existing = await billsCol()
       .where("user_id", "==", String(userId))
       .where("periode", "==", periode)
       .limit(1).get();
@@ -464,13 +463,13 @@ export const repository = {
       waktu_klaim: "",
       created_at: nowIso(),
     };
-    await getDb().collection(COL.bills).doc(id).set(bill);
+    await billsCol().doc(id).set(bill);
     return bill;
   },
 
   // ---------- TRANSACTIONS ----------
   async transactions_list(params: { tipe?: string; q?: string }): Promise<SheetTransaction[]> {
-    let query: FirebaseFirestore.Query = getDb().collection(COL.transactions);
+    let query: FirebaseFirestore.Query = txCol();
     if (params.tipe && params.tipe !== "semua") {
       query = query.where("tipe", "==", params.tipe);
     }
@@ -506,7 +505,7 @@ export const repository = {
       created_at: nowIso(),
     };
 
-    await getDb().collection(COL.transactions).doc(id).set({
+    await txCol().doc(id).set({
       ...tx,
       actor_id: p.actor_id,
     });
@@ -524,14 +523,14 @@ export const repository = {
   },
 
   async transactions_remove(id: string, actor_id: string): Promise<{ id: string }> {
-    const ref = getDb().collection(COL.transactions).doc(id);
+    const ref = txCol().doc(id);
     const snap = await ref.get();
     if (!snap.exists) throw new ValidationError("Transaksi tidak ditemukan");
     const tx = mapTxDoc(snap as unknown as FirebaseFirestore.QueryDocumentSnapshot);
     const detail = `${tx.tipe}|${tx.kategori}|${tx.nominal}|bill:${tx.bill_id ?? "-"}`;
 
     if (tx.bill_id) {
-      const billSnap = await getDb().collection(COL.bills).doc(tx.bill_id).get();
+      const billSnap = await billsCol().doc(tx.bill_id).get();
       const billStatus = billSnap.exists
         ? String((billSnap.data() as FirebaseFirestore.DocumentData).status ?? "")
         : "";
@@ -559,14 +558,14 @@ export const repository = {
     const why = String(reason || "").trim();
     if (!why) throw new ValidationError("Alasan pembatalan wajib diisi");
 
-    const ref = getDb().collection(COL.transactions).doc(id);
+    const ref = txCol().doc(id);
     const snap = await ref.get();
     if (!snap.exists) throw new ValidationError("Transaksi tidak ditemukan");
     const tx = mapTxDoc(snap as unknown as FirebaseFirestore.QueryDocumentSnapshot);
     if (!tx.bill_id) throw new ValidationError("Hanya transaksi iuran terverifikasi yang bisa dibatalkan (void)");
     if (tx.voided_at) throw new ValidationError("Transaksi sudah dibatalkan");
 
-    const billRef = getDb().collection(COL.bills).doc(tx.bill_id);
+    const billRef = billsCol().doc(tx.bill_id);
     const billSnap = await billRef.get();
     const billStatus = billSnap.exists
       ? String((billSnap.data() as FirebaseFirestore.DocumentData).status ?? "")
@@ -664,8 +663,8 @@ export const repository = {
   async summary_get(): Promise<SheetSummary> {
     const [usersSnap, billsSnap, txSnap, settings] = await Promise.all([
       getDb().collection(COL.users).get(),
-      getDb().collection(COL.bills).get(),
-      getDb().collection(COL.transactions).get(),
+      billsCol().get(),
+      txCol().get(),
       getSettings(),
     ]);
 
@@ -693,8 +692,8 @@ export const repository = {
       const [settingsPublic, summary, billsSnap, txSnap] = await Promise.all([
         this.settings_getPublic(),
         this.summary_get(),
-        getDb().collection(COL.bills).where("user_id", "==", String(userId)).get(),
-        getDb().collection(COL.transactions).orderBy("tanggal_iso", "desc").limit(50).get(),
+        billsCol().where("user_id", "==", String(userId)).get(),
+        txCol().orderBy("tanggal_iso", "desc").limit(50).get(),
       ]);
       return {
         summary,
@@ -706,8 +705,8 @@ export const repository = {
 
     const [summary, txSnap, pendingSnap] = await Promise.all([
       this.summary_get(),
-      getDb().collection(COL.transactions).orderBy("tanggal_iso", "desc").limit(50).get(),
-      getDb().collection(COL.bills).where("status", "==", "menunggu_verifikasi").get(),
+      txCol().orderBy("tanggal_iso", "desc").limit(50).get(),
+      billsCol().where("status", "==", "menunggu_verifikasi").get(),
     ]);
 
     return {
