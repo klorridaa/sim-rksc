@@ -42,6 +42,11 @@ export type SheetTransaction = {
   tanggal_iso: string;
   keterangan: string;
   created_at: string;
+  bill_id?: string;
+  actor_id?: string;
+  voided_at?: string;
+  void_reason?: string;
+  voided_by?: string;
 };
 
 export type SheetSettings = {
@@ -99,6 +104,7 @@ export type AppsScriptAction =
   | "transactions.list"
   | "transactions.create"
   | "transactions.remove"
+  | "transactions.void"
   | "audit.list"
   | "summary.get";
 

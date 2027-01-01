@@ -44,6 +44,7 @@ type ActionResult = {
   "transactions.list": SheetTransaction[];
   "transactions.create": SheetTransaction;
   "transactions.remove": { id: string };
+  "transactions.void": { id: string; bill_reverted: boolean };
   "audit.list": SheetAudit[];
   "summary.get": SheetSummary;
 };
@@ -184,6 +185,13 @@ export async function callAppsScript<A extends AppsScriptAction>(
       const id = typeof payload.id === "string" ? payload.id : "";
       const actor_id = typeof payload.actor_id === "string" ? payload.actor_id : "admin";
       return (await repository.transactions_remove(id, actor_id)) as ActionResult[A];
+    }
+
+    case "transactions.void": {
+      const id = typeof payload.id === "string" ? payload.id : "";
+      const reason = typeof payload.reason === "string" ? payload.reason : "";
+      const actor_id = typeof payload.actor_id === "string" ? payload.actor_id : "admin";
+      return (await repository.transactions_void(id, reason, actor_id)) as ActionResult[A];
     }
 
     case "audit.list": {
@@ -343,6 +351,8 @@ export const sheets = {
   }) => callAppsScript("transactions.create", p),
   removeTransaction: (id: string, actorId: string) =>
     callAppsScript("transactions.remove", { id, actor_id: actorId }),
+  voidTransaction: (id: string, reason: string, actorId: string) =>
+    callAppsScript("transactions.void", { id, reason, actor_id: actorId }),
 
   listAudit: () => callAppsScript("audit.list"),
   getSummary: () => callAppsScript("summary.get"),

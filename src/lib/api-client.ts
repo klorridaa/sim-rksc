@@ -174,6 +174,15 @@ export async function apiAdminDeleteTransaction(id: string): Promise<ApiResult<{
   return res;
 }
 
+export async function apiAdminVoidTransaction(id: string, reason: string): Promise<ApiResult<{ id: string; bill_reverted: boolean }>> {
+  const res = await apiFetch<{ id: string; bill_reverted: boolean }>(`/api/admin/transactions/${encodeURIComponent(id)}/void`, {
+    method: "POST",
+    body: { reason },
+  });
+  if (res.ok) { swrInvalidate("GET /api/admin/transactions"); swrInvalidate("GET /api/admin/bills"); swrInvalidate("GET /api/dashboard"); swrInvalidate("GET /api/bills"); }
+  return res;
+}
+
 export function apiAdminGetSettings(): Promise<ApiResult<SheetSettings>> {
   return cachedGet<SheetSettings>("GET /api/admin/settings");
 }

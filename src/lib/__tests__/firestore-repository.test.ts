@@ -430,3 +430,81 @@ describe("slim queries", () => {
     expect(fullBillsScans).toBeLessThanOrEqual(3);
   });
 });
+
+describe("transactions remove/void", () => {
+  it("hapus transaksi manual (tanpa bill_id) boleh dan audit informatif", async () => {
+    state.collections.set("transactions", [
+      { id: "t1", data: { id: "t1", tipe: "keluar", kategori: "Konsumsi", nominal: 5000, tanggal_iso: "2026-01-01T00:00:00Z", keterangan: "rapat", created_at: "" } },
+    ]);
+
+    const res = await repository.transactions_remove("t1", "admin1");
+    expect(res).toEqual({ id: "t1" });
+    expect(state.deletes).toContainEqual({ col: "transactions", id: "t1" });
+    const audit = state.adds.find((a) => a.col === "audit" && a.data.action === "transactions.remove");
+    expect(audit?.data.detail).toContain("keluar");
+    expect(audit?.data.detail).toContain("5000");
+  });
+
+  it("tolak hapus transaksi yang bill-nya masih lunas", async () => {
+    state.collections.set("transactions", [
+      { id: "t2", data: { id: "t2", tipe: "masuk", kategori: "Iuran Kelas", nominal: 2000, tanggal_iso: "2026-01-01T00:00:00Z", keterangan: "x", created_at: "", bill_id: "b1" } },
+    ]);
+    state.collections.set("bills", [
+      { id: "b1", data: { id: "b1", user_id: "u1", periode: "2026-W01", nominal: 2000, status: "lunas", kode_konfirmasi: "ABCD", waktu_klaim: "", created_at: "" } },
+    ]);
+
+    await expect(repository.transactions_remove("t2", "admin1")).rejects.toThrow(/void/i);
+    expect(state.deletes.find((d) => d.col === "transactions" && d.id === "t2")).toBeFalsy();
+  });
+
+  it("void transaksi lunas: revert bill ke belum_bayar dan soft-delete tx + audit detail", async () => {
+    state.collections.set("transactions", [
+      { id: "t3", data: { id: "t3", tipe: "masuk", kategori: "Iuran Kelas", nominal: 2000, tanggal_iso: "2026-01-01T00:00:00Z", keterangan: "x", created_at: "", bill_id: "b2" } },
+    ]);
+    state.collections.set("bills", [
+      { id: "b2", data: { id: "b2", user_id: "u1", periode: "2026-W01", nominal: 2000, status: "lunas", kode_konfirmasi: "WXYZ", waktu_klaim: "2026-01-01T00:00:00Z", created_at: "" } },
+    ]);
+
+    const res = await repository.transactions_void("t3", "salah input", "admin1");
+    expect(res).toEqual({ id: "t3", bill_reverted: true });
+
+    const billUpdate = state.updates.find((u) => u.col === "bills" && u.id === "b2");
+    expect(billUpdate?.data.status).toBe("belum_bayar");
+    expect(billUpdate?.data.kode_konfirmasi).toBe("");
+
+    const txUpdate = state.updates.find((u) => u.col === "transactions" && u.id === "t3");
+    expect(txUpdate?.data.void_reason).toBe("salah input");
+    expect(String(txUpdate?.data.voided_by)).toBe("admin1");
+    expect(String(txUpdate?.data.voided_at || "")).not.toBe("");
+
+    const audit = state.adds.find((a) => a.col === "audit" && a.data.action === "transactions.void");
+    expect(audit?.data.detail).toContain("bill:b2");
+    expect(audit?.data.detail).toContain("reason:salah input");
+  });
+
+  it("void tolak tanpa bill_id atau reason kosong", async () => {
+    state.collections.set("transactions", [
+      { id: "t4", data: { id: "t4", tipe: "keluar", kategori: "Konsumsi", nominal: 1000, tanggal_iso: "2026-01-01T00:00:00Z", keterangan: "", created_at: "" } },
+    ]);
+
+    await expect(repository.transactions_void("t4", "alasan", "admin1")).rejects.toThrow(/iuran terverifikasi/i);
+
+    state.collections.set("transactions", [
+      { id: "t5", data: { id: "t5", tipe: "masuk", kategori: "Iuran Kelas", nominal: 2000, tanggal_iso: "2026-01-01T00:00:00Z", keterangan: "", created_at: "", bill_id: "b9" } },
+    ]);
+    state.collections.set("bills", [
+      { id: "b9", data: { id: "b9", user_id: "u1", periode: "2026-W01", nominal: 2000, status: "lunas", kode_konfirmasi: "X", waktu_klaim: "", created_at: "" } },
+    ]);
+    await expect(repository.transactions_void("t5", "   ", "admin1")).rejects.toThrow(/alasan/i);
+  });
+
+  it("transactions_list menyembunyikan transaksi voided (sumber export)", async () => {
+    state.collections.set("transactions", [
+      { id: "t1", data: { id: "t1", tipe: "masuk", kategori: "Iuran", nominal: 2000, tanggal_iso: "2026-01-02T00:00:00Z", keterangan: "a", created_at: "" } },
+      { id: "t2", data: { id: "t2", tipe: "masuk", kategori: "Iuran", nominal: 2000, tanggal_iso: "2026-01-01T00:00:00Z", keterangan: "b", created_at: "", voided_at: "2026-01-03T00:00:00Z" } },
+    ]);
+
+    const rows = await repository.transactions_list({});
+    expect(rows.map((r) => r.id)).toEqual(["t1"]);
+  });
+});

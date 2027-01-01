@@ -98,16 +98,22 @@ function mapBillDoc(doc: FirebaseFirestore.QueryDocumentSnapshot): SheetBill {
 }
 
 function mapTxDoc(doc: FirebaseFirestore.QueryDocumentSnapshot): SheetTransaction {
-  const x = doc.data();
-  return {
+  const x = doc.data() as FirebaseFirestore.DocumentData;
+  const tx: SheetTransaction = {
     id: String(doc.id),
-    tipe: String((x as FirebaseFirestore.DocumentData).tipe ?? "masuk") === "keluar" ? "keluar" : "masuk",
-    kategori: String((x as FirebaseFirestore.DocumentData).kategori ?? ""),
-    nominal: Number((x as FirebaseFirestore.DocumentData).nominal ?? 0) || 0,
-    tanggal_iso: String((x as FirebaseFirestore.DocumentData).tanggal_iso ?? ""),
-    keterangan: String((x as FirebaseFirestore.DocumentData).keterangan ?? ""),
-    created_at: String((x as FirebaseFirestore.DocumentData).created_at ?? ""),
+    tipe: String(x.tipe ?? "masuk") === "keluar" ? "keluar" : "masuk",
+    kategori: String(x.kategori ?? ""),
+    nominal: Number(x.nominal ?? 0) || 0,
+    tanggal_iso: String(x.tanggal_iso ?? ""),
+    keterangan: String(x.keterangan ?? ""),
+    created_at: String(x.created_at ?? ""),
   };
+  if (x.bill_id) tx.bill_id = String(x.bill_id);
+  if (x.actor_id) tx.actor_id = String(x.actor_id);
+  if (x.voided_at) tx.voided_at = String(x.voided_at);
+  if (x.void_reason) tx.void_reason = String(x.void_reason);
+  if (x.voided_by) tx.voided_by = String(x.voided_by);
+  return tx;
 }
 
 function mapSettingsDoc(doc: FirebaseFirestore.DocumentSnapshot): SheetSettings {
@@ -493,7 +499,7 @@ export const repository = {
       query = query.where("tipe", "==", params.tipe);
     }
     const snap = await query.orderBy("tanggal_iso", "desc").limit(500).get();
-    let txs = snap.docs.map(mapTxDoc);
+    let txs = snap.docs.map(mapTxDoc).filter((t) => !t.voided_at);
 
     const q = String(params.q || "").toLowerCase();
     if (q) {
@@ -542,7 +548,24 @@ export const repository = {
   },
 
   async transactions_remove(id: string, actor_id: string): Promise<{ id: string }> {
-    await getDb().collection(COL.transactions).doc(id).delete();
+    const ref = getDb().collection(COL.transactions).doc(id);
+    const snap = await ref.get();
+    if (!snap.exists) throw new Error("Transaksi tidak ditemukan");
+    const tx = mapTxDoc(snap as unknown as FirebaseFirestore.QueryDocumentSnapshot);
+    const detail = `${tx.tipe}|${tx.kategori}|${tx.nominal}|bill:${tx.bill_id ?? "-"}`;
+
+    if (tx.bill_id) {
+      const billSnap = await getDb().collection(COL.bills).doc(tx.bill_id).get();
+      const billStatus = billSnap.exists
+        ? String((billSnap.data() as FirebaseFirestore.DocumentData).status ?? "")
+        : "";
+      if (billStatus === "lunas") {
+        throw new Error("Transaksi iuran lunas tidak bisa dihapus; gunakan pembatalan (void)");
+      }
+      // orphan / bill belum lunas: hapus tetap diizinkan, audit tetap informatif.
+    }
+
+    await ref.delete();
 
     await getDb().collection(COL.audit).add({
       id: uid("a"),
@@ -550,10 +573,55 @@ export const repository = {
       actor_id: actor_id || "admin",
       action: "transactions.remove",
       target: String(id),
-      detail: "",
+      detail,
     });
 
     return { id };
+  },
+
+  async transactions_void(id: string, reason: string, actor_id: string): Promise<{ id: string; bill_reverted: boolean }> {
+    const why = String(reason || "").trim();
+    if (!why) throw new Error("Alasan pembatalan wajib diisi");
+
+    const ref = getDb().collection(COL.transactions).doc(id);
+    const snap = await ref.get();
+    if (!snap.exists) throw new Error("Transaksi tidak ditemukan");
+    const tx = mapTxDoc(snap as unknown as FirebaseFirestore.QueryDocumentSnapshot);
+    if (!tx.bill_id) throw new Error("Hanya transaksi iuran terverifikasi yang bisa dibatalkan (void)");
+    if (tx.voided_at) throw new Error("Transaksi sudah dibatalkan");
+
+    const billRef = getDb().collection(COL.bills).doc(tx.bill_id);
+    const billSnap = await billRef.get();
+    const billStatus = billSnap.exists
+      ? String((billSnap.data() as FirebaseFirestore.DocumentData).status ?? "")
+      : "";
+    let billReverted = false;
+    if (billStatus === "lunas") {
+      await billRef.update({
+        status: "belum_bayar",
+        kode_konfirmasi: "",
+        waktu_klaim: "",
+        updated_at: nowIso(),
+      });
+      billReverted = true;
+    }
+
+    await ref.update({
+      voided_at: nowIso(),
+      void_reason: why,
+      voided_by: actor_id || "admin",
+    });
+
+    await getDb().collection(COL.audit).add({
+      id: uid("a"),
+      waktu_iso: nowIso(),
+      actor_id: actor_id || "admin",
+      action: "transactions.void",
+      target: String(id),
+      detail: `bill:${tx.bill_id}|nominal:${tx.nominal}|bill_status:${billStatus || "-"}|reverted:${billReverted}|reason:${why}`,
+    });
+
+    return { id: String(id), bill_reverted: billReverted };
   },
 
   // ---------- SETTINGS ----------

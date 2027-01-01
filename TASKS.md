@@ -18,10 +18,10 @@ Turunan operasional dari `02_IMPROVEMENT_PROMPT.md`. Centang tiap item selesai. 
 - [x] **1.1** Rate limiting login & register (in-memory sliding window, 429 response) + test.
 - [x] **1.2** Mitigasi timing attack login (dummy hash saat user tidak ditemukan).
 - [x] **1.3** Perbaiki open redirect `?next=` di `login/page.tsx` (whitelist path internal).
-- [ ] **1.4** Perbaiki `transactions_remove` vs status bill:
-  - [ ] Tolak hapus transaksi ber-`bill_id` yang bill-nya masih `lunas`.
-  - [ ] Implementasi `transactions_void(id, reason, actor_id)` (revert status bill + audit detail jelas).
-  - [ ] Test untuk kedua jalur.
+- [x] **1.4** Perbaiki `transactions_remove` vs status bill:
+  - [x] Tolak hapus transaksi ber-`bill_id` yang bill-nya masih `lunas`.
+  - [x] Implementasi `transactions_void(id, reason, actor_id)` (revert status bill + audit detail jelas).
+  - [x] Test untuk kedua jalur.
 - [ ] **1.5** Fitur reset password (admin-assisted):
   - [ ] Field `must_change_password` di `SheetUser`.
   - [ ] Endpoint `POST /api/admin/users/[id]/reset-password`.
@@ -89,3 +89,5 @@ Turunan operasional dari `02_IMPROVEMENT_PROMPT.md`. Centang tiap item selesai. 
 - 2026-01-01 — 1.2 — Login selalu jalankan `verifyPassword()` (dummy saat user tidak ada) untuk samakan biaya PBKDF2; dummy tetap di `src/lib/auth.ts` (`DUMMY_SALT` 32 hex/16B, `DUMMY_HASH` 64 hex/32B, sama format asli). Urutan tetap: rate-limit cek dulu, lalu fetch user, lalu verify dummy/asli, lalu hit/clear limit. Fix kecil: tambah `salah` ke `CLIENT_ERROR_PATTERN` agar pesan login 400 (bukan 500). Test: route spy verifyPassword saat user missing + dummy length. Test+lint+build hijau.
 - 2026-01-01 — 1.2 tindak lanjut — `CLIENT_ERROR_PATTERN`: token tunggal pakai word-boundary (`\b salah/wajib/harus/ditolak \b`) agar tidak overmatch substring (contoh `kesalahan`); audit pesan throw: aman, tidak ada `kewajiban/diwajibkan/seharusnya/pengharusan`.
 - 2026-01-01 — 1.3 — Tambah `src/lib/safe-next.ts` (`safeNextPath`: hanya path internal `/...`, tolak `//`, `://`, `\\`). Dipakai login page (query user-controlled) + proxy (defense-in-depth; `pathname` server-controlled, diberi komentar). Test safe-next. Test+lint+build hijau.
+- 2026-01-01 — 1.3 follow-up — Harden `safeNextPath`: decode penuh bounded (max 3), tolak malformed/encoded/double-encoded bypass (`%2F%2F`,`%5C`,`%252F`) + control char; return path decoded. Test tambahan.
+- 2026-01-01 — 1.4 — `SheetTransaction` tambah field opsional `bill_id/actor_id/voided_*` (non-destructive). `transactions_remove`: baca tx dulu, audit detail `tipe|kategori|nominal|bill:*` (termasuk orphan/manual); tolak bila bill terkait masih `lunas` (arahkan void). `transactions_void(id,reason,actor_id)`: wajib reason+bill_id, soft-delete (`voided_at/reason/by`), revert bill lunas -> `belum_bayar` + reset kode/waktu klaim (non-lunas: tidak diubah), audit detail lengkap. `transactions_list` exclude voided (sumber export ikut bersih). Route `POST /api/admin/transactions/[id]/void`, facade+api-client ditambah. Test repo: remove manual, tolak remove lunas, void revert+soft-delete+audit, tolak reason/bill_id kosong, list exclude voided. Test+lint+build hijau.
