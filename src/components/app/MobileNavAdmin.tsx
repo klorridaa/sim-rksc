@@ -1,23 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { Menu } from "lucide-react";
 
 import { cn } from "cn";
-import { KASKELAS_NAV, MEMBER_NAV, type AdminNotifications } from "@/components/app/Admin/admin-nav";
+import { KASKELAS_NAV, MEMBER_NAV } from "@/components/app/Admin/admin-nav";
 
 export function MobileNavAdmin({
   activeHref,
-  notifications,
-  onMenuClick,
   role = "admin",
 }: {
   activeHref?: string;
-  notifications: AdminNotifications;
-  onMenuClick: () => void;
   role?: "member" | "admin";
 }) {
-  const inSystem = notifications.hasPendingVerif || notifications.hasPendingUsers;
   const items = role === "admin" ? KASKELAS_NAV : MEMBER_NAV;
 
   return (
@@ -42,17 +36,6 @@ export function MobileNavAdmin({
             </Link>
           );
         })}
-        {role === "admin" ? (
-          <button
-            type="button"
-            onClick={onMenuClick}
-            className="relative inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-white px-3.5 py-2 text-primary"
-          >
-            <Menu className="size-3.5" aria-hidden="true" />
-            Sistem
-            {inSystem ? <span className="size-2 rounded-full bg-destructive" aria-label="Ada item baru" /> : null}
-          </button>
-        ) : null}
       </div>
     </nav>
   );

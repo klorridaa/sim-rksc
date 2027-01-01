@@ -1,7 +1,9 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { toast } from "sonner";
+import { ArrowLeftRight, ClipboardList, MessageCircle, QrCode, ShieldCheck } from "lucide-react";
 
 import { AuthGate } from "@/components/app/AuthGate";
 import { ConfirmModal } from "@/components/app/ConfirmModal";
@@ -12,6 +14,14 @@ import {
   apiKaskelasReset,
   apiKaskelasUpdateSettings,
 } from "@/lib/kaskelas-client";
+
+const SISTEM_LINKS = [
+  { href: "/dashboard/admin/verifikasi", label: "Verifikasi", desc: "Cek & setujui pembayaran masuk", icon: ShieldCheck },
+  { href: "/dashboard/admin/transaksi", label: "Transaksi", desc: "Riwayat transaksi & pencatatan manual", icon: ArrowLeftRight },
+  { href: "/dashboard/admin/tagihan", label: "Kelola Tagihan", desc: "Pengaturan tagihan kas kelas", icon: ClipboardList },
+  { href: "/dashboard/admin/qris", label: "Kelola QRIS", desc: "Atur QRIS statis untuk pembayaran", icon: QrCode },
+  { href: "/dashboard/admin/whatsapp", label: "Kelola WhatsApp", desc: "Nomor & template pesan WhatsApp", icon: MessageCircle },
+] as const;
 
 export default function AdminPengaturanPage() {
   return (
@@ -137,6 +147,34 @@ function PengaturanInner() {
           </KaskelasCard>
         </div>
       </div>
+
+      <KaskelasCard>
+        <div className="mb-4">
+          <p className="cipher-num text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Manajemen Lanjutan</p>
+          <h2 className="cipher-title mt-1 text-base font-bold text-primary">Sistem Kas Kelas</h2>
+          <p className="cipher-sub mt-1 text-xs text-muted-foreground">Akses fitur admin lanjutan: verifikasi, transaksi, QRIS, dan WhatsApp.</p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {SISTEM_LINKS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="group flex items-start gap-3 rounded-[8px] border border-border bg-white p-4 transition-colors hover:border-primary/30 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <span className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-[6px] bg-primary/5 text-primary group-hover:bg-primary group-hover:text-white">
+                  <Icon className="size-4" aria-hidden="true" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-bold text-primary">{item.label}</span>
+                  <span className="cipher-sub mt-0.5 block text-xs text-muted-foreground">{item.desc}</span>
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </KaskelasCard>
 
       <ConfirmModal
         open={resetOpen}

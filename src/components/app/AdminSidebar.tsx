@@ -4,7 +4,7 @@ import type { ComponentType } from "react";
 import Link from "next/link";
 import { cn } from "cn";
 
-import { ADMIN_NAV, KASKELAS_NAV, MEMBER_NAV, hasNotification, type AdminNotifications } from "@/components/app/Admin/admin-nav";
+import { KASKELAS_NAV, MEMBER_NAV } from "@/components/app/Admin/admin-nav";
 
 function NavLink({
   href,
@@ -38,11 +38,9 @@ function NavLink({
 
 export function AdminSidebar({
   activeHref,
-  notifications,
   role = "admin",
 }: {
   activeHref?: string;
-  notifications: AdminNotifications;
   role?: "member" | "admin";
 }) {
   const mainNav = role === "admin" ? KASKELAS_NAV : MEMBER_NAV;
@@ -65,23 +63,6 @@ export function AdminSidebar({
               ))}
             </div>
           </div>
-          {role === "admin" ? (
-            <div>
-              <div className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Sistem Kas Kelas</div>
-              <div className="space-y-1">
-                {ADMIN_NAV.map((item) => (
-                  <NavLink
-                    key={item.href}
-                    href={item.href}
-                    label={item.label}
-                    icon={item.icon}
-                    active={activeHref === item.href}
-                    dot={hasNotification(item.href, notifications)}
-                  />
-                ))}
-              </div>
-            </div>
-          ) : null}
         </nav>
 
         <div className="border-t border-border px-5 py-4">

@@ -1,13 +1,9 @@
 import {
-  ArrowLeftRight,
   ArrowUpRight,
   BriefcaseBusiness,
   ClipboardList,
   LayoutDashboard,
-  MessageCircle,
-  QrCode,
   Settings,
-  ShieldCheck,
   Users,
   Wallet,
 } from "lucide-react";
@@ -26,14 +22,6 @@ export const KASKELAS_NAV = [
 export const MEMBER_NAV = KASKELAS_NAV.filter((i) =>
   ["/dashboard", "/dashboard/admin/siswa", "/dashboard/admin/rekap", "/dashboard/admin/dompet", "/dashboard/admin/penarikan"].includes(i.href)
 );
-
-// Fitur inti SIM Kas Kelas yang dipertahankan.
-export const ADMIN_NAV = [
-  { href: "/dashboard/admin/verifikasi", label: "Verifikasi", short: "Verif", icon: ShieldCheck },
-  { href: "/dashboard/admin/transaksi", label: "Transaksi", short: "Tx", icon: ArrowLeftRight },
-  { href: "/dashboard/admin/qris", label: "Kelola QRIS", short: "QRIS", icon: QrCode },
-  { href: "/dashboard/admin/whatsapp", label: "Kelola WhatsApp", short: "WhatsApp", icon: MessageCircle },
-] as const;
 
 export type AdminNotifications = {
   hasPendingVerif: boolean;
