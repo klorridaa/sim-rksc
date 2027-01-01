@@ -37,14 +37,8 @@ export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <KaskelasCard className="lg:col-span-2">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <h2 className="cipher-title text-base font-bold text-primary">Performa Kas</h2>
-            </div>
-            <div className="text-right">
-              <p className="cipher-num text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Realisasi / Target</p>
-              <p className="cipher-num whitespace-nowrap text-sm font-bold text-primary">{formatRupiahBulat(snapshot.saldoKas)} / {formatRupiahBulat(snapshot.expectedKas)}</p>
-            </div>
+          <div>
+            <h2 className="cipher-title text-base font-bold text-primary">Performa Kas</h2>
           </div>
           <div className="mt-5 flex items-baseline gap-2">
             <p className="cipher-num text-4xl font-bold text-primary">{snapshot.progressPercent}%</p>
