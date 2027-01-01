@@ -9,7 +9,12 @@ import { StatusMonitorBoard } from "@/components/app/kaskelas/StatusMonitorBoard
 type TrendRow = { label: string; masuk: number; keluar: number; masukKumulatif: number; keluarKumulatif: number };
 
 function formatRpAxis(v: number) {
-  return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Math.round(v));
+  const n = Math.round(v);
+  const abs = Math.abs(n);
+  if (abs >= 1_000_000_000) return `Rp ${(n / 1_000_000_000).toLocaleString("id-ID", { maximumFractionDigits: 1 })}M`;
+  if (abs >= 1_000_000) return `Rp ${(n / 1_000_000).toLocaleString("id-ID", { maximumFractionDigits: 1 })}jt`;
+  if (abs >= 1_000) return `Rp ${(n / 1_000).toLocaleString("id-ID", { maximumFractionDigits: 1 })}rb`;
+  return `Rp ${n.toLocaleString("id-ID")}`;
 }
 
 function TrendTooltip({ active, payload }: { active?: boolean; payload?: readonly { payload?: TrendRow }[] }) {
@@ -52,10 +57,10 @@ export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
             <p className="cipher-num mt-2 text-3xl font-bold text-primary">{formatRupiahBulat(snapshot.saldoKas)}</p>
           </div>
           <div className="mt-6">
-            <div className="h-[260px] min-h-[260px] w-full">
+            <div className="h-[180px] min-h-[180px] w-full sm:h-[220px] sm:min-h-[220px]">
               {chartData.length ? (
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={chartData} margin={{ top: 10, right: 16, left: 8, bottom: 0 }}>
+                  <AreaChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 4 }}>
                     <defs>
                       <linearGradient id="kasMasuk" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="5%" stopColor="#16a34a" stopOpacity={0.35} />
@@ -68,7 +73,7 @@ export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                     <XAxis dataKey="label" tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} minTickGap={24} />
-                    <YAxis tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} tickFormatter={formatRpAxis} width={88} allowDecimals={false} />
+                    <YAxis tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} tickFormatter={formatRpAxis} width={52} allowDecimals={false} />
                     <Tooltip content={<TrendTooltip />} cursor={{ stroke: "var(--border)", strokeDasharray: "4 4" }} />
                     <Legend verticalAlign="bottom" align="center" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, paddingTop: 10 }} />
                     <Area type="monotone" dataKey="masukKumulatif" name="Pemasukan" stroke="#16a34a" strokeWidth={2.5} fill="url(#kasMasuk)" fillOpacity={1} dot={{ r: 4, fill: "#ffffff", stroke: "#16a34a", strokeWidth: 2 }} activeDot={{ r: 6 }} />
