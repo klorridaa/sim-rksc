@@ -49,6 +49,7 @@ export type MeResponse = {
   email: string;
   namaLengkap: string;
   nomorWa: string;
+  nim?: string;
   member: Member | null;
 };
 export type LoginResponse = { role: "member" | "admin"; user: Member; mustChangePassword?: boolean };

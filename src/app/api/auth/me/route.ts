@@ -12,6 +12,7 @@ export async function GET() {
       email: session.email ?? row?.email ?? "",
       namaLengkap: row?.nama ?? "",
       nomorWa: row?.nomor_wa ?? "",
+      nim: row?.nim ?? "",
       mustChangePassword: session.mustChangePassword === true,
       member: session.role === "member" && row ? toMember(row) : null,
     };

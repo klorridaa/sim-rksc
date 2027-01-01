@@ -9,10 +9,21 @@ export function formatPeriodeLabel(raw?: string) {
   if (!s) return "-";
   return formatPeriodeLabelHuman(s);
 }
-export function buildWaLink({ waNumber, memberName, email, nominal, kodeKonfirmasi }: { waNumber: string; memberName: string; email: string; nominal: number; kodeKonfirmasi: string }) {
+export function buildWaLink({ waNumber, memberName, nim, nominal, kodeKonfirmasi }: { waNumber: string; memberName: string; nim?: string; nominal: number; kodeKonfirmasi: string }) {
   const digits = digitsOnly(waNumber);
   const finalKode = kodeKonfirmasi.trim().toUpperCase() || "(tersedia di sistem)";
-  const text = encodeURIComponent(["Halo Bendahara, saya telah melakukan pembayaran kas dengan rincian berikut:", "", `• *Nama:* ${memberName}`, `• *Email:* ${email}`, `• *Nominal:* Rp ${nominal.toLocaleString("id-ID")}`, `• *Kode Konfirmasi:* \`${finalKode}\``, "", "Bukti transfer saya lampirkan di bawah pesan ini. Mohon bantuannya untuk verifikasi. Terima kasih!"].join("\n"));
+  const nimVal = String(nim ?? "").trim();
+  const lines = [
+    "Halo Bendahara, aku udah bayar kas ya 🙂‍↕️",
+    "",
+    `*Nama    :* ${memberName}`,
+    ...(nimVal ? [`*NIM     :* ${nimVal}`] : []),
+    `*Nominal :* Rp${nominal.toLocaleString("id-ID")}`,
+    `*Kode    :* \`${finalKode}\``,
+    "",
+    "Tolong diverifikasi ya, makasiee!",
+  ];
+  const text = encodeURIComponent(lines.join("\n"));
   if (!digits) return "";
   return `https://wa.me/${digits}?text=${text}`;
 }

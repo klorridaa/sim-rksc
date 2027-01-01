@@ -19,12 +19,17 @@ export async function POST(_req: Request, ctx: { params: Promise<{ id: string }>
       sheets.getPublicSettings(),
       sheets.getUserById(session.sub),
     ]);
+    const nimVal = String(user?.nim ?? "").trim();
+    const nominal = Number(own.nominal);
     const text = [
-      `Halo Admin, saya ${user?.nama ?? ""} (${user?.email ?? session.email}).`,
-      `Periode: ${own.periode}`,
-      `Nominal tagihan: Rp ${Number(own.nominal).toLocaleString("id-ID")}`,
-      `Kode konfirmasi: ${kodeKonfirmasi}`,
-      "Mohon dicek pembayaran saya. (Bukti transfer saya lampirkan manual di chat WhatsApp)",
+      "Halo Bendahara, aku udah bayar kas ya 🙂‍↕️",
+      "",
+      `*Nama    :* ${user?.nama ?? ""}`,
+      ...(nimVal ? [`*NIM     :* ${nimVal}`] : []),
+      `*Nominal :* Rp${nominal.toLocaleString("id-ID")}`,
+      `*Kode    :* \`${kodeKonfirmasi}\``,
+      "",
+      "Tolong diverifikasi ya, makasiee!",
     ].join("\n");
 
     return {

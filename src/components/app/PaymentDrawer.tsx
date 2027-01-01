@@ -13,7 +13,7 @@ type Step = 1 | 2 | 3;
 export function PaymentDrawer({
   nominal,
   memberName,
-  email,
+  nim,
   status,
   waNumber,
   qrisDataUrl,
@@ -21,7 +21,7 @@ export function PaymentDrawer({
 }: {
   nominal: number;
   memberName: string;
-  email: string;
+  nim?: string;
   status: "belum_bayar" | "menunggu_verifikasi" | "lunas" | "ditolak";
   waNumber: string;
   qrisDataUrl?: string;
@@ -44,19 +44,20 @@ export function PaymentDrawer({
 
   const waText = React.useMemo(() => {
     const finalKode = kode.trim().toUpperCase() || "(tersedia di sistem)";
+    const nimVal = String(nim ?? "").trim();
     return encodeURIComponent(
       [
-        "Halo Bendahara, saya telah melakukan pembayaran kas dengan rincian berikut:",
+        "Halo Bendahara, aku udah bayar kas ya 🙂‍↕️",
         "",
-        `• *Nama:* ${memberName}`,
-        `• *Email:* ${email}`,
-        `• *Nominal:* Rp ${nominal.toLocaleString("id-ID")}`,
-        `• *Kode Konfirmasi:* \`${finalKode}\``,
+        `*Nama    :* ${memberName}`,
+        ...(nimVal ? [`*NIM     :* ${nimVal}`] : []),
+        `*Nominal :* Rp${nominal.toLocaleString("id-ID")}`,
+        `*Kode    :* \`${finalKode}\``,
         "",
-        "Bukti transfer saya lampirkan di bawah pesan ini. Mohon bantuannya untuk verifikasi. Terima kasih!",
+        "Tolong diverifikasi ya, makasiee!",
       ].join("\n")
     );
-  }, [kode, memberName, email, nominal]);
+  }, [kode, memberName, nim, nominal]);
 
   async function handleSubmitKonfirmasi() {
     setError(null);
@@ -94,7 +95,7 @@ export function PaymentDrawer({
             <div className="mt-2 text-2xl font-black text-primary cipher-num">
               Rp {nominal.toLocaleString("id-ID")}
             </div>
-            <div className="mt-1 text-xs text-muted-foreground break-words">Untuk {memberName} ({email})</div>
+            <div className="mt-1 text-xs text-muted-foreground break-words">Untuk {memberName}{nim ? ` (${nim})` : ""}</div>
           </div>
 
           <QrisPreview amount={nominal} dataUrl={qrisDataUrl} />

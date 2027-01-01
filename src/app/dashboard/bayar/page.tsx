@@ -25,7 +25,7 @@ function BayarInner() {
   const nominal = activeBill?.nominal ?? 0;
   const kodeKonfirmasi = String(activeBill?.kodeKonfirmasi ?? "").trim();
   const alreadyVerified = status === "menunggu_verifikasi" || status === "lunas";
-  const waLink = buildWaLink({ waNumber, memberName, email: me?.email ?? "", nominal, kodeKonfirmasi });
+  const waLink = buildWaLink({ waNumber, memberName, nim: me?.nim ?? "", nominal, kodeKonfirmasi });
 
   const history = [...bills].sort((a, b) => String(b.periode?.label ?? "").localeCompare(String(a.periode?.label ?? "")));
 
@@ -126,7 +126,7 @@ function BayarInner() {
       </div>
 
       {qrisOpen && payBill ? (
-        <PaymentDrawer nominal={payBill.nominal ?? 0} memberName={memberName} email={me?.email ?? ""} status={payBill.status ?? "belum_bayar"} waNumber={waNumber} qrisDataUrl={qrisDataUrl} onSubmitKonfirmasi={submitKonfirmasi} />
+        <PaymentDrawer nominal={payBill.nominal ?? 0} memberName={memberName} nim={me?.nim ?? ""} status={payBill.status ?? "belum_bayar"} waNumber={waNumber} qrisDataUrl={qrisDataUrl} onSubmitKonfirmasi={submitKonfirmasi} />
       ) : null}
     </div>
   );

@@ -18,7 +18,7 @@ export function MemberPaymentPanel() {
   const periodeText = formatPeriodeLabel(activeBill?.periode?.label);
   const kodeKonfirmasi = String(activeBill?.kodeKonfirmasi ?? "").trim();
   const alreadyVerified = status === "menunggu_verifikasi" || status === "lunas";
-  const waLink = buildWaLink({ waNumber, memberName, email: me?.email ?? "", nominal, kodeKonfirmasi });
+  const waLink = buildWaLink({ waNumber, memberName, nim: me?.nim ?? "", nominal, kodeKonfirmasi });
 
   // Tampilan bersih: sembunyikan bila periode aktif lunas & tidak ada tunggakan.
   if (status === "lunas" && !arrearsBill) return null;
@@ -84,7 +84,7 @@ export function MemberPaymentPanel() {
       ) : null}
 
       {qrisOpen && payBill ? (
-        <PaymentDrawer nominal={payBill.nominal ?? 0} memberName={memberName} email={me?.email ?? ""} status={payBill.status ?? "belum_bayar"} waNumber={waNumber} qrisDataUrl={qrisDataUrl} onSubmitKonfirmasi={submitKonfirmasi} />
+        <PaymentDrawer nominal={payBill.nominal ?? 0} memberName={memberName} nim={me?.nim ?? ""} status={payBill.status ?? "belum_bayar"} waNumber={waNumber} qrisDataUrl={qrisDataUrl} onSubmitKonfirmasi={submitKonfirmasi} />
       ) : null}
     </div>
   );
