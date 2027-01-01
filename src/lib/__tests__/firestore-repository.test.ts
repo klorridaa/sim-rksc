@@ -163,7 +163,7 @@ vi.mock("@/lib/firestore", () => {
 import { repository, resetEnsureMarker } from "@/lib/repository";
 import { toMember, toBill, toSettings, toSummary, toDashboard } from "@/lib/apps-script";
 import { chunkArray, chunkBatches } from "@/lib/firestore-batch";
-import { clearServerCache } from "@/lib/server-cache";
+import { clearServerCache } from "@/lib/ttl-cache";
 import type { SheetBill, SheetSettings, SheetSummary, SheetUser } from "@/lib/sheets-contract";
 
 beforeEach(() => {

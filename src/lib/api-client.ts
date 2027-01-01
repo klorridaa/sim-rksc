@@ -9,7 +9,7 @@ import type {
 import type { ApiResult } from "@/lib/api-types";
 import { apiFetch } from "@/lib/api-http";
 import type { SheetSettings, SheetUserStatus } from "@/lib/sheets-contract";
-import { swrInvalidate, swrIsFresh, swrPeek, swrSet } from "@/lib/swr-cache";
+import { swrInvalidate, swrIsFresh, swrPeek, swrSet } from "@/lib/ttl-cache";
 
 const SWR_TTL_MS = 30_000;
 const inflight = new Map<string, Promise<unknown>>();

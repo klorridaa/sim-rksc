@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { swrPeek, swrSet, swrInvalidate, clearSwrCache, swrIsFresh } from "@/lib/swr-cache";
+import { swrPeek, swrSet, swrInvalidate, clearSwrCache, swrIsFresh } from "@/lib/ttl-cache";
 
 describe("swr-cache", () => {
   beforeEach(() => clearSwrCache());

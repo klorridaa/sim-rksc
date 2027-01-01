@@ -13,7 +13,7 @@ import { MobileNav } from "@/components/app/MobileNav";
 import { LogoutButton } from "@/components/app/LogoutButton";
 import { apiAdminGetBills, apiAdminGetUsers, apiGetMe } from "@/lib/api-client";
 import type { MeResponse } from "@/lib/api-client";
-import { swrPeek } from "@/lib/swr-cache";
+import { swrPeek } from "@/lib/ttl-cache";
 
 export default function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? undefined;

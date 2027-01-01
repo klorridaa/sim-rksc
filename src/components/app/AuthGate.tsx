@@ -5,7 +5,7 @@ import { useRouter, usePathname } from "next/navigation";
 
 import { apiGetMe } from "@/lib/api-client";
 import type { MeResponse } from "@/lib/api-client";
-import { swrPeek } from "@/lib/swr-cache";
+import { swrPeek } from "@/lib/ttl-cache";
 
 export function AuthGate({ children, role }: { children: React.ReactNode; role?: "member" | "admin" }) {
   const router = useRouter();

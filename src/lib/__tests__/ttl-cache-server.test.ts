@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { cached, invalidateKey, invalidatePrefix, clearServerCache } from "@/lib/server-cache";
+import { cached, invalidateKey, invalidatePrefix, clearServerCache } from "@/lib/ttl-cache";
 
 describe("server-cache", () => {
   beforeEach(() => clearServerCache());

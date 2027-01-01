@@ -13,7 +13,7 @@ import type {
 
 import { v4 as uuidv4 } from "uuid";
 import { chunkArray } from "@/lib/firestore-batch";
-import { cached, invalidateKey } from "@/lib/server-cache";
+import { cached, invalidateKey } from "@/lib/ttl-cache";
 import { toNumberOrZero } from "@/lib/format";
 import { ValidationError } from "@/lib/errors";
 
