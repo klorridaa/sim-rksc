@@ -9,7 +9,6 @@ import { ConfirmModal } from "@/components/app/ConfirmModal";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Table } from "@/components/ui/table";
 
 import { apiAdminGetBills, apiAdminVerifyBill } from "@/lib/api-client";
 import type { Bill } from "@/lib/app-types";
@@ -125,43 +124,37 @@ function AdminVerifikasiInner() {
         />
       ) : (
         <div className="cipher-card p-4 md:p-5">
-          <div className="space-y-3 sm:hidden">
+          <div className="space-y-3 md:hidden">
             {pending.map((b) => (
               <div key={b.id} className="rounded-xl border bg-muted/50 p-4">
-                <div className="flex items-start justify-between gap-2">
+                <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="text-sm font-bold text-primary break-words">{b.namaLengkap ?? "-"}</div>
                     <div className="mt-0.5 text-xs font-semibold text-muted-foreground break-all">{b.email ?? "-"}</div>
                   </div>
-                  <StatusBadge status={b.status} className="shrink-0" />
+                  <StatusBadge status={b.status} className="shrink-0 whitespace-nowrap" />
                 </div>
-                <div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 text-xs">
+                <div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs">
                   <div>
-                    <div className="cipher-th">Periode</div>
-                    <div className="mt-1 font-semibold text-primary">{b.periode.label}</div>
+                    <div className="cipher-th">Periode & Nominal</div>
+                    <div className="mt-1 font-bold text-primary cipher-num">{formatRupiah(b.nominal)}</div>
+                    <div className="mt-0.5 font-semibold text-muted-foreground">{b.periode.label}</div>
                   </div>
                   <div>
-                    <div className="cipher-th">Nominal</div>
-                    <div className="mt-1 font-semibold text-primary cipher-num">{formatRupiah(b.nominal)}</div>
-                  </div>
-                  <div>
-                    <div className="cipher-th">Kode</div>
-                    <div className="mt-1 font-semibold tracking-[0.2em] text-primary cipher-num">{(b.kodeKonfirmasi ?? "").slice(0, 4)}</div>
-                  </div>
-                  <div>
-                    <div className="cipher-th">Waktu klaim</div>
-                    <div className="mt-1 font-semibold text-muted-foreground">{formatDateTime(b.waktuKlaimISO)}</div>
+                    <div className="cipher-th">Kode & Waktu</div>
+                    <div className="mt-1 font-bold tracking-[0.2em] text-primary cipher-num">{(b.kodeKonfirmasi ?? "-").slice(0, 8)}</div>
+                    <div className="mt-0.5 font-semibold text-muted-foreground">{formatDateTime(b.waktuKlaimISO)}</div>
                   </div>
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <Button
-                    className="bg-emerald-500/15 text-emerald-800 hover:bg-emerald-500/20"
+                    className="whitespace-nowrap bg-emerald-500/15 text-emerald-800 hover:bg-emerald-500/20"
                     onClick={() => setModal({ open: true, billId: b.id, action: "approve" })}
                   >
                     Setujui
                   </Button>
                   <Button
-                    className="border border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20"
+                    className="whitespace-nowrap border border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20"
                     onClick={() => setModal({ open: true, billId: b.id, action: "reject" })}
                   >
                     Tolak
@@ -171,43 +164,45 @@ function AdminVerifikasiInner() {
             ))}
           </div>
 
-          <div className="hidden overflow-x-auto sm:block">
-            <Table>
+          <div className="hidden overflow-x-auto rounded-[6px] border border-border md:block">
+            <table className="min-w-full border-separate border-spacing-0 text-xs">
               <thead>
-                <tr className="text-left cipher-th">
-                  <th className="min-w-[180px]">Nama</th>
-                  <th className="min-w-[180px]">Email</th>
-                  <th className="min-w-[140px]">Periode</th>
-                  <th className="min-w-[140px]">Nominal</th>
-                  <th className="min-w-[150px]">Kode Konfirmasi</th>
-                  <th className="min-w-[190px]">Waktu Klaim</th>
-                  <th className="min-w-[210px]">Aksi</th>
+                <tr className="text-left text-white">
+                  <th className="whitespace-nowrap bg-primary px-3 py-2.5 font-bold">Siswa</th>
+                  <th className="whitespace-nowrap bg-primary px-3 py-2.5 font-bold">Periode & Nominal</th>
+                  <th className="whitespace-nowrap bg-primary px-3 py-2.5 font-bold">Kode & Waktu</th>
+                  <th className="whitespace-nowrap bg-primary px-3 py-2.5 font-bold">Status</th>
+                  <th className="whitespace-nowrap bg-primary px-3 py-2.5 text-right font-bold">Aksi</th>
                 </tr>
               </thead>
               <tbody>
                 {pending.map((b) => (
-                  <tr key={b.id} className="border-t">
-                    <td className="py-3 text-sm font-semibold text-primary">{b.namaLengkap ?? "-"}</td>
-                    <td className="py-3 text-sm font-semibold text-muted-foreground">{b.email ?? "-"}</td>
-                    <td className="py-3 text-sm font-semibold text-primary">{b.periode.label}</td>
-                    <td className="py-3 text-sm font-semibold text-primary">{formatRupiah(b.nominal)}</td>
-                    <td className="py-3 text-sm font-semibold">
-                      <span className="cipher-num tracking-[0.3em]">{(b.kodeKonfirmasi ?? "").slice(0, 4)}</span>
+                  <tr key={b.id} className="hover:[&>td]:bg-muted/40">
+                    <td className="border-b border-border bg-white px-3 py-3 align-top">
+                      <div className="whitespace-nowrap text-sm font-bold text-primary">{b.namaLengkap ?? "-"}</div>
+                      <div className="mt-0.5 whitespace-nowrap text-[11px] font-semibold text-muted-foreground">{b.email ?? "-"}</div>
                     </td>
-                    <td className="py-3 text-sm font-semibold text-muted-foreground">{formatDateTime(b.waktuKlaimISO)}</td>
-                    <td className="py-3">
-                      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                        <div className="flex-1">
-                          <StatusBadge status={b.status} className="w-full justify-center" />
-                        </div>
+                    <td className="border-b border-border bg-white px-3 py-3 align-top">
+                      <div className="cipher-num whitespace-nowrap text-sm font-bold text-primary">{formatRupiah(b.nominal)}</div>
+                      <div className="mt-0.5 whitespace-nowrap text-[11px] font-semibold text-muted-foreground">{b.periode.label}</div>
+                    </td>
+                    <td className="border-b border-border bg-white px-3 py-3 align-top">
+                      <div className="cipher-num whitespace-nowrap text-sm font-bold tracking-[0.2em] text-primary">{(b.kodeKonfirmasi ?? "-").slice(0, 8)}</div>
+                      <div className="mt-0.5 whitespace-nowrap text-[11px] font-semibold text-muted-foreground">{formatDateTime(b.waktuKlaimISO)}</div>
+                    </td>
+                    <td className="border-b border-border bg-white px-3 py-3 align-top">
+                      <StatusBadge status={b.status} className="inline-flex whitespace-nowrap" />
+                    </td>
+                    <td className="border-b border-border bg-white px-3 py-3 align-top">
+                      <div className="flex items-center justify-end gap-2">
                         <Button
-                          className="bg-emerald-500/15 text-emerald-800 hover:bg-emerald-500/20"
+                          className="h-9 whitespace-nowrap bg-emerald-500/15 px-3 text-emerald-800 hover:bg-emerald-500/20"
                           onClick={() => setModal({ open: true, billId: b.id, action: "approve" })}
                         >
                           Setujui
                         </Button>
                         <Button
-                          className="border border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20"
+                          className="h-9 whitespace-nowrap border border-destructive/30 bg-destructive/10 px-3 text-destructive hover:bg-destructive/20"
                           onClick={() => setModal({ open: true, billId: b.id, action: "reject" })}
                         >
                           Tolak
@@ -217,7 +212,7 @@ function AdminVerifikasiInner() {
                   </tr>
                 ))}
               </tbody>
-            </Table>
+            </table>
           </div>
         </div>
       )}
