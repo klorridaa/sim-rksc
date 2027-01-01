@@ -32,12 +32,11 @@ export async function proxy(request: NextRequest) {
   if (session.role !== "admin") {
     // Admin-only area (legacy /admin prefix).
     if (path.startsWith("/admin")) return NextResponse.redirect(new URL("/dashboard", request.url));
-    // Admin-only dashboard pages (member boleh akses read-only: siswa, rekap, dompet, penarikan).
+    // Admin-only dashboard pages (member boleh akses read-only: rekap, dompet, penarikan).
     const memberAllowed = new Set([
       "/dashboard",
       "/dashboard/riwayat",
       "/dashboard/anggota",
-      "/dashboard/admin/siswa",
       "/dashboard/admin/rekap",
       "/dashboard/admin/dompet",
       "/dashboard/admin/penarikan",

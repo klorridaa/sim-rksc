@@ -20,7 +20,7 @@ export const KASKELAS_NAV = [
 ] as const;
 
 export const MEMBER_NAV = KASKELAS_NAV.filter((i) =>
-  ["/dashboard", "/dashboard/admin/siswa", "/dashboard/admin/rekap", "/dashboard/admin/dompet", "/dashboard/admin/penarikan"].includes(i.href)
+  ["/dashboard", "/dashboard/admin/rekap", "/dashboard/admin/dompet", "/dashboard/admin/penarikan"].includes(i.href)
 );
 
 export type AdminNotifications = {
