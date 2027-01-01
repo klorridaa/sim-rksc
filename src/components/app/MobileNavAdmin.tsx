@@ -15,7 +15,7 @@ export function MobileNavAdmin({
     return (
       <nav
         aria-label="Navigasi utama"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/90 lg:hidden"
+        className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-white shadow-lg lg:hidden"
       >
         <div className="mx-auto grid h-[72px] max-w-lg grid-cols-5 items-end px-2 pb-[max(env(safe-area-inset-bottom),8px)]">
           {MEMBER_BOTTOM_NAV.map((item) => {
@@ -31,8 +31,8 @@ export function MobileNavAdmin({
                   className="flex flex-col items-center justify-end gap-1"
                 >
                   <span className={cn(
-                    "grid size-14 -mt-7 place-items-center rounded-full border-4 border-white shadow-[0_8px_20px_rgba(15,20,50,0.22)] transition-transform active:scale-95",
-                    active ? "bg-accent text-primary" : "bg-primary text-white"
+                    "-mt-5 grid size-14 place-items-center rounded-full border-4 border-white bg-accent text-primary shadow-[0_8px_20px_rgba(15,20,50,0.22)] transition-transform active:scale-95",
+                    active ? "ring-2 ring-primary/20" : ""
                   )}>
                     <Icon className="size-6" aria-hidden="true" />
                   </span>

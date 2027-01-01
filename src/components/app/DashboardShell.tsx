@@ -29,31 +29,34 @@ export default function DashboardShell({ children }: { children: React.ReactNode
   const isAdmin = role === "admin";
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-muted">
-      <AdminSidebar activeHref={pathname} role={role} />
-      <div className="min-h-screen lg:ml-[260px]">
-        <main className="flex min-w-0 flex-1 flex-col">
-          <MobileNavAdmin activeHref={pathname} role={role} />
-          <header className="sticky top-0 z-30 border-b border-border bg-white">
-            <div className="flex h-[52px] items-center justify-between gap-3 px-4 md:px-6">
-              <div className="flex items-center gap-3">
-                <div className="relative h-9 w-9 shrink-0 lg:hidden">
-                  <Image src="/assets/brand/CIPHER_LogoIcon_On-Navy.png" alt="CIPHER" fill className="object-contain" sizes="36px" />
+    <div className="min-h-screen w-full bg-muted">
+      <div className="overflow-x-hidden">
+        <AdminSidebar activeHref={pathname} role={role} />
+        <div className="min-h-screen lg:ml-[260px]">
+          <main className="flex min-w-0 flex-1 flex-col">
+            <header className="sticky top-0 z-30 border-b border-border bg-white">
+              <div className="flex h-[52px] items-center justify-between gap-3 px-4 md:px-6">
+                <div className="flex items-center gap-3">
+                  <div className="relative h-9 w-9 shrink-0 lg:hidden">
+                    <Image src="/assets/brand/CIPHER_LogoIcon_On-Navy.png" alt="CIPHER" fill className="object-contain" sizes="36px" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="cipher-title text-sm font-bold tracking-[-0.03em] text-primary">SIM Kas Kelas</div>
+                    <div className="cipher-sub text-sm text-muted-foreground">{isAdmin ? "Dashboard Admin" : "Dashboard Anggota"}</div>
+                  </div>
                 </div>
-                <div className="min-w-0">
-                  <div className="cipher-title text-sm font-bold tracking-[-0.03em] text-primary">SIM Kas Kelas</div>
-                  <div className="cipher-sub text-sm text-muted-foreground">{isAdmin ? "Dashboard Admin" : "Dashboard Anggota"}</div>
-                </div>
+                <LogoutButton />
               </div>
-              <LogoutButton />
-            </div>
-          </header>
+            </header>
+            {isAdmin ? <MobileNavAdmin activeHref={pathname} role={role} /> : null}
 
-          <div className={cn("flex-1 px-4 py-5 md:px-6", !isAdmin ? "pb-24 lg:pb-5" : "")}>
-            <div className="mx-auto w-full max-w-[1100px]">{children}</div>
-          </div>
-        </main>
+            <div className={cn("flex-1 px-4 py-5 md:px-6", !isAdmin ? "pb-24 lg:pb-0" : "")}>
+              <div className="mx-auto w-full max-w-[1100px]">{children}</div>
+            </div>
+          </main>
+        </div>
       </div>
+      {!isAdmin ? <MobileNavAdmin activeHref={pathname} role={role} /> : null}
     </div>
   );
 }
