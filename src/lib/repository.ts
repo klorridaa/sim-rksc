@@ -66,20 +66,21 @@ function uid(prefix: string) {
 }
 
 function mapUserDoc(doc: FirebaseFirestore.QueryDocumentSnapshot): SheetUser {
-  const x = doc.data();
+  const x = doc.data() as FirebaseFirestore.DocumentData;
   return {
     id: String(doc.id),
-    nim: String((x as FirebaseFirestore.DocumentData).nim ?? ""),
-    nama: String((x as FirebaseFirestore.DocumentData).nama ?? ""),
-    email: String((x as FirebaseFirestore.DocumentData).email ?? ""),
-    pin_hash: String((x as FirebaseFirestore.DocumentData).pin_hash ?? ""),
-    salt: String((x as FirebaseFirestore.DocumentData).salt ?? ""),
-    password_hash: String((x as FirebaseFirestore.DocumentData).password_hash ?? ""),
-    role: String((x as FirebaseFirestore.DocumentData).role) === "admin" ? "admin" : "anggota",
-    status: mapUserStatus((x as FirebaseFirestore.DocumentData).status),
-    nomor_wa: String((x as FirebaseFirestore.DocumentData).nomor_wa ?? ""),
-    nominal_override: Number((x as FirebaseFirestore.DocumentData).nominal_override ?? 0) || 0,
-    created_at: String((x as FirebaseFirestore.DocumentData).created_at ?? ""),
+    nim: String(x.nim ?? ""),
+    nama: String(x.nama ?? ""),
+    email: String(x.email ?? ""),
+    pin_hash: String(x.pin_hash ?? ""),
+    salt: String(x.salt ?? ""),
+    password_hash: String(x.password_hash ?? ""),
+    role: String(x.role) === "admin" ? "admin" : "anggota",
+    status: mapUserStatus(x.status),
+    nomor_wa: String(x.nomor_wa ?? ""),
+    nominal_override: Number(x.nominal_override ?? 0) || 0,
+    created_at: String(x.created_at ?? ""),
+    must_change_password: x.must_change_password === true,
   };
 }
 
@@ -287,6 +288,57 @@ export const repository = {
     const snap = await getDb().collection(COL.users).doc(id).get();
     if (!snap.exists) throw new Error("Data user tidak ditemukan");
     return mapUserDoc(snap as unknown as FirebaseFirestore.QueryDocumentSnapshot);
+  },
+
+  async users_resetPassword(id: string, password_hash: string, salt: string, actor_id: string): Promise<SheetUser> {
+    // Catatan keamanan (S8 session stateless): reset tidak meng-invalidasi sesi
+    // HMAC yang sudah terbit. User yang masih login aktif bisa tetap jalan sampai
+    // exp token; cocok untuk "lupa password", BUKAN respons insiden akun diambil alih.
+    const ref = getDb().collection(COL.users).doc(id);
+    const snap = await ref.get();
+    if (!snap.exists) throw new Error("Data user tidak ditemukan");
+    await ref.update({
+      password_hash,
+      salt,
+      must_change_password: true,
+      updated_at: nowIso(),
+    });
+
+    await getDb().collection(COL.audit).add({
+      id: uid("a"),
+      waktu_iso: nowIso(),
+      actor_id: actor_id || "admin",
+      action: "users.resetPassword",
+      target: id,
+      detail: "must_change_password=true", // jangan simpan password/plaintext
+    });
+
+    const snap2 = await ref.get();
+    return mapUserDoc(snap2 as unknown as FirebaseFirestore.QueryDocumentSnapshot);
+  },
+
+  async users_setPassword(id: string, password_hash: string, salt: string, actor_id: string): Promise<SheetUser> {
+    const ref = getDb().collection(COL.users).doc(id);
+    const snap = await ref.get();
+    if (!snap.exists) throw new Error("Data user tidak ditemukan");
+    await ref.update({
+      password_hash,
+      salt,
+      must_change_password: false,
+      updated_at: nowIso(),
+    });
+
+    await getDb().collection(COL.audit).add({
+      id: uid("a"),
+      waktu_iso: nowIso(),
+      actor_id: actor_id || String(id),
+      action: "users.changePassword",
+      target: id,
+      detail: "must_change_password=false",
+    });
+
+    const snap2 = await ref.get();
+    return mapUserDoc(snap2 as unknown as FirebaseFirestore.QueryDocumentSnapshot);
   },
 
   // ---------- BILLS ----------

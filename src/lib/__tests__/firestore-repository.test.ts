@@ -508,3 +508,32 @@ describe("transactions remove/void", () => {
     expect(rows.map((r) => r.id)).toEqual(["t1"]);
   });
 });
+
+describe("reset/change password", () => {
+  it("reset password set hash baru + must_change_password true, audit tanpa plaintext", async () => {
+    state.collections.set("users", [
+      { id: "u1", data: { id: "u1", email: "a@x.com", nama: "A", role: "anggota", status: "aktif", password_hash: "old", salt: "oldsalt", must_change_password: false } },
+    ]);
+
+    const out = await repository.users_resetPassword("u1", "newhash", "newsalt", "admin1");
+    expect(out.must_change_password).toBe(true);
+    expect(out.password_hash).toBe("newhash");
+    expect(out.salt).toBe("newsalt");
+
+    const audit = state.adds.find((a) => a.col === "audit" && a.data.action === "users.resetPassword");
+    expect(audit?.data.detail).toContain("must_change_password=true");
+    expect(JSON.stringify(audit?.data)).not.toContain("newhash");
+    expect(JSON.stringify(audit?.data)).not.toContain("newsalt");
+  });
+
+  it("setPassword clear must_change_password", async () => {
+    state.collections.set("users", [
+      { id: "u1", data: { id: "u1", email: "a@x.com", nama: "A", role: "anggota", status: "aktif", password_hash: "old", salt: "oldsalt", must_change_password: true } },
+    ]);
+
+    const out = await repository.users_setPassword("u1", "nh", "ns", "u1");
+    expect(out.must_change_password).toBe(false);
+    const audit = state.adds.find((a) => a.col === "audit" && a.data.action === "users.changePassword");
+    expect(audit?.data.detail).toContain("must_change_password=false");
+  });
+});

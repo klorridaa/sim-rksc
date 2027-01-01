@@ -22,10 +22,10 @@ Turunan operasional dari `02_IMPROVEMENT_PROMPT.md`. Centang tiap item selesai. 
   - [x] Tolak hapus transaksi ber-`bill_id` yang bill-nya masih `lunas`.
   - [x] Implementasi `transactions_void(id, reason, actor_id)` (revert status bill + audit detail jelas).
   - [x] Test untuk kedua jalur.
-- [ ] **1.5** Fitur reset password (admin-assisted):
-  - [ ] Field `must_change_password` di `SheetUser`.
-  - [ ] Endpoint `POST /api/admin/users/[id]/reset-password`.
-  - [ ] Halaman `/force-password-change` + guard di `proxy.ts`.
+- [x] **1.5** Fitur reset password (admin-assisted):
+  - [x] Field `must_change_password` di `SheetUser`.
+  - [x] Endpoint `POST /api/admin/users/[id]/reset-password`.
+  - [x] Halaman `/force-password-change` + guard di `proxy.ts`.
 - [ ] **1.6** Security headers di `next.config.ts` (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `CSP` dasar).
 - [ ] Review: `npm run test && npm run lint && npm run build` hijau. Deploy ke staging/preview, smoke-test manual alur login, klaim, verifikasi.
 
@@ -91,3 +91,4 @@ Turunan operasional dari `02_IMPROVEMENT_PROMPT.md`. Centang tiap item selesai. 
 - 2026-01-01 — 1.3 — Tambah `src/lib/safe-next.ts` (`safeNextPath`: hanya path internal `/...`, tolak `//`, `://`, `\\`). Dipakai login page (query user-controlled) + proxy (defense-in-depth; `pathname` server-controlled, diberi komentar). Test safe-next. Test+lint+build hijau.
 - 2026-01-01 — 1.3 follow-up — Harden `safeNextPath`: decode penuh bounded (max 3), tolak malformed/encoded/double-encoded bypass (`%2F%2F`,`%5C`,`%252F`) + control char; return path decoded. Test tambahan.
 - 2026-01-01 — 1.4 — `SheetTransaction` tambah field opsional `bill_id/actor_id/voided_*` (non-destructive). `transactions_remove`: baca tx dulu, audit detail `tipe|kategori|nominal|bill:*` (termasuk orphan/manual); tolak bila bill terkait masih `lunas` (arahkan void). `transactions_void(id,reason,actor_id)`: wajib reason+bill_id, soft-delete (`voided_at/reason/by`), revert bill lunas -> `belum_bayar` + reset kode/waktu klaim (non-lunas: tidak diubah), audit detail lengkap. `transactions_list` exclude voided (sumber export ikut bersih). Route `POST /api/admin/transactions/[id]/void`, facade+api-client ditambah. Test repo: remove manual, tolak remove lunas, void revert+soft-delete+audit, tolak reason/bill_id kosong, list exclude voided. Test+lint+build hijau.
+- 2026-01-01 — 1.5 — Reset password admin-assisted. Field opsional `must_change_password` di `SheetUser`/`Member` (default false, non-destructive). `generateSecureCode/generateTemporaryPassword` (12 char, unambiguous, rejection sampling) reuse generator qris. Endpoint admin `POST /api/admin/users/[id]/reset-password` hash temp password, set flag true, audit tanpa plaintext, return temp password sekali. `POST /api/auth/change-password` (allow must-change) validasi+hash+clear flag+issue sesi baru. `MustChangePasswordError` + `requireAuth/requireAdmin` default block (allowlist hanya me/change-password). Proxy redirect paksa ke `/force-password-change`; login bawa `mustChangePassword`. Halaman `/force-password-change`. Caveat sesi stateless didokumentasi di repo+`ARCHITECTURE.md` §7. Test repo+auth. Test+lint+build hijau.

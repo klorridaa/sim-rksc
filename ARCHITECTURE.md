@@ -163,3 +163,4 @@ Index implisit dibutuhkan: `(user_id, periode)` unique-check dilakukan via query
 - Tidak ada scheduler eksternal untuk generate tagihan periode baru — bergantung pada request pertama di periode tsb (lazy trigger). Rencana perbaikan: Vercel Cron (lihat Improvement Prompt Fase 5.2).
 - Tidak ada rate limiting bawaan (lihat Improvement Prompt Fase 1.1).
 - Session tidak bisa di-revoke dari server (stateless HMAC) — logout hanya menghapus cookie di browser pemilik.
+- Reset password admin (`users.resetPassword`) tidak meng-invalidate sesi HMAC yang sudah terbit sebelumnya. Claim `mustChangePassword` di-embed saat token dibuat (bukan dibaca ulang dari DB tiap request), sehingga sesi lama tetap aktif sampai `exp` (7 hari) dan tidak otomatis dipaksa ganti password. Cocok untuk kasus "lupa password"; **bukan** mekanisme respons insiden akun diambil alih (butuh mekanisme revokasi sesi/rotasi secret terpisah).

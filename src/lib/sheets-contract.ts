@@ -21,6 +21,7 @@ export type SheetUser = {
   nomor_wa: string;
   nominal_override: number;
   created_at: string;
+  must_change_password?: boolean;
 };
 
 export type SheetBill = {
@@ -91,6 +92,8 @@ export type AppsScriptAction =
   | "users.list"
   | "users.setStatus"
   | "users.setNominal"
+  | "users.resetPassword"
+  | "users.setPassword"
   | "settings.getAdmin"
   | "settings.getPublic"
   | "settings.update"

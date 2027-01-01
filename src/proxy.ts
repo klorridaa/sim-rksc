@@ -22,6 +22,13 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  if (session.mustChangePassword && path !== "/force-password-change") {
+    return NextResponse.redirect(new URL("/force-password-change", request.url));
+  }
+  if (!session.mustChangePassword && path === "/force-password-change") {
+    return NextResponse.redirect(new URL("/dashboard", request.url));
+  }
+
   if (path.startsWith("/admin") && session.role !== "admin") {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
@@ -30,5 +37,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/riwayat/:path*", "/anggota/:path*", "/admin/:path*"],
+  matcher: ["/dashboard/:path*", "/riwayat/:path*", "/anggota/:path*", "/admin/:path*", "/force-password-change"],
 };

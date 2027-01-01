@@ -10,6 +10,7 @@ export type Member = {
   statusAdmin: AuthStatus;
   nomorWa?: string;
   nominalOverride?: number;
+  mustChangePassword?: boolean;
 };
 
 export type Bill = {

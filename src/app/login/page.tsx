@@ -59,6 +59,10 @@ export default function LoginPage() {
         return;
       }
       toast.success("Login berhasil");
+      if (res.data.mustChangePassword) {
+        router.replace("/force-password-change");
+        return;
+      }
       router.replace(res.data.role === "admin" ? "/dashboard/admin" : next);
     } finally {
       setBusy(false);

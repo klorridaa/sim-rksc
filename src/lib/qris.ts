@@ -2,7 +2,7 @@ import QRCode from "qrcode";
 
 export type Tlv = { tag: string; length: number; value: string };
 
-const UNAMBIGUOUS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const UNAMBIGUOUS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // tanpa 0/O/1/I/L (mudah salah baca)
 
 export function crc16Ccitt(input: string): string {
   let crc = 0xffff;
@@ -81,18 +81,28 @@ export function convertStaticToDynamicQris(staticQris: string, nominal: number):
   return withCrcHeader + crc16Ccitt(withCrcHeader);
 }
 
-export function generateConfirmationCode(): string {
-  const bytes = new Uint8Array(4);
+export function generateSecureCode(length: number): string {
+  if (!Number.isInteger(length) || length <= 0) throw new Error("Panjang kode tidak valid");
+  const bytes = new Uint8Array(length);
   const limit = 256 - (256 % UNAMBIGUOUS.length); // rejection sampling, tanpa bias modulo
   let out = "";
-  while (out.length < 4) {
+  while (out.length < length) {
     crypto.getRandomValues(bytes);
     for (const b of bytes) {
       if (b < limit) out += UNAMBIGUOUS[b % UNAMBIGUOUS.length];
-      if (out.length === 4) break;
+      if (out.length === length) break;
     }
   }
   return out;
+}
+
+export function generateConfirmationCode(): string {
+  return generateSecureCode(4);
+}
+
+export function generateTemporaryPassword(): string {
+  // 12 char unambiguous, aman disampaikan manual (WA/lisan) tanpa salah baca.
+  return generateSecureCode(12);
 }
 
 export async function generateQrisImage(payload: string): Promise<{ dataUrl: string; svg: string }> {

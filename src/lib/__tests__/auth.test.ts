@@ -52,4 +52,10 @@ describe("session token", () => {
     process.env.SESSION_SECRET = "";
     await expect(createSessionToken({ sub: "u1", role: "member" })).rejects.toThrow(/SESSION_SECRET/i);
   });
+
+  it("bawa mustChangePassword claim", async () => {
+    const token = await createSessionToken({ sub: "u1", role: "member", mustChangePassword: true });
+    const session = await verifySessionToken(token);
+    expect(session?.mustChangePassword).toBe(true);
+  });
 });

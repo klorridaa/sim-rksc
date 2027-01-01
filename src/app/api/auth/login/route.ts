@@ -45,8 +45,9 @@ export async function POST(req: Request) {
     clearRateLimit(ipKey);
     clearRateLimit(emailKey);
     const role = row.role === "admin" ? "admin" : "member";
-    const token = await createSessionToken({ sub: String(row.id), role, email: String(row.email) });
+    const mustChangePassword = row.must_change_password === true;
+    const token = await createSessionToken({ sub: String(row.id), role, email: String(row.email), mustChangePassword });
     await setSessionCookie(token);
-    return { role, user: toMember(row) };
+    return { role, mustChangePassword, user: toMember(row) };
   });
 }

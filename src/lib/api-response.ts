@@ -1,4 +1,4 @@
-import { AuthError } from "@/lib/auth";
+import { AuthError, MustChangePasswordError } from "@/lib/auth";
 import { ConfigError } from "@/lib/apps-script";
 import { RateLimitError } from "@/lib/rate-limit";
 
@@ -17,6 +17,9 @@ const CLIENT_ERROR_PATTERN = /tidak valid|\bwajib\b|tidak ditemukan|sudah terdaf
 export function apiErr(error: unknown) {
   if (error instanceof AuthError) {
     return Response.json({ ok: false, error: error.message }, { status: error.status });
+  }
+  if (error instanceof MustChangePasswordError) {
+    return Response.json({ ok: false, error: error.message, code: "MUST_CHANGE_PASSWORD" }, { status: error.status });
   }
   if (error instanceof RateLimitError) {
     return Response.json({ ok: false, error: error.message }, { status: error.status });

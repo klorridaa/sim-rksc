@@ -31,6 +31,8 @@ type ActionResult = {
   "users.list": SheetUser[];
   "users.setStatus": SheetUser;
   "users.setNominal": SheetUser;
+  "users.resetPassword": SheetUser;
+  "users.setPassword": SheetUser;
   "settings.getAdmin": SheetSettings;
   "settings.getPublic": SheetPublicSettings;
   "settings.update": SheetSettings;
@@ -123,6 +125,22 @@ export async function callAppsScript<A extends AppsScriptAction>(
           : null;
       const actor_id = typeof payload.actor_id === "string" ? payload.actor_id : "admin";
       return (await repository.users_setNominal(id, nominal_override, actor_id)) as ActionResult[A];
+    }
+
+    case "users.resetPassword": {
+      const id = typeof payload.id === "string" ? payload.id : "";
+      const password_hash = typeof payload.password_hash === "string" ? payload.password_hash : "";
+      const salt = typeof payload.salt === "string" ? payload.salt : "";
+      const actor_id = typeof payload.actor_id === "string" ? payload.actor_id : "admin";
+      return (await repository.users_resetPassword(id, password_hash, salt, actor_id)) as ActionResult[A];
+    }
+
+    case "users.setPassword": {
+      const id = typeof payload.id === "string" ? payload.id : "";
+      const password_hash = typeof payload.password_hash === "string" ? payload.password_hash : "";
+      const salt = typeof payload.salt === "string" ? payload.salt : "";
+      const actor_id = typeof payload.actor_id === "string" ? payload.actor_id : "admin";
+      return (await repository.users_setPassword(id, password_hash, salt, actor_id)) as ActionResult[A];
     }
 
     case "bills.getByUser": {
@@ -226,6 +244,7 @@ export function toMember(row: SheetUser): Member {
     statusAdmin: row.status === "aktif" ? "active" : row.status === "ditolak" ? "rejected" : "pending",
     nomorWa: row.nomor_wa ? String(row.nomor_wa) : undefined,
     nominalOverride: Number(row.nominal_override) > 0 ? Number(row.nominal_override) : undefined,
+    mustChangePassword: row.must_change_password === true,
   };
 }
 
@@ -325,6 +344,10 @@ export const sheets = {
     callAppsScript("users.setStatus", { id, status, actor_id: actorId }),
   setUserNominal: (id: string, nominalOverride: number | null, actorId: string) =>
     callAppsScript("users.setNominal", { id, nominal_override: nominalOverride, actor_id: actorId }),
+  resetUserPassword: (id: string, password_hash: string, salt: string, actorId: string) =>
+    callAppsScript("users.resetPassword", { id, password_hash, salt, actor_id: actorId }),
+  setUserPassword: (id: string, password_hash: string, salt: string, actorId: string) =>
+    callAppsScript("users.setPassword", { id, password_hash, salt, actor_id: actorId }),
 
   getBillsByUser: (userId: string) => callAppsScript("bills.getByUser", { userId }),
   listBills: () => callAppsScript("bills.list"),

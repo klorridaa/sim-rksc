@@ -7,6 +7,7 @@ export type Session = {
   sub: string;
   role: SessionRole;
   email?: string;
+  mustChangePassword?: boolean;
   iat: number;
   exp: number;
 };
@@ -17,6 +18,14 @@ export class AuthError extends Error {
     super(message);
     this.name = "AuthError";
     this.status = status;
+  }
+}
+
+export class MustChangePasswordError extends Error {
+  readonly status = 403;
+  constructor(message = "Wajib ganti password sebelum melanjutkan") {
+    super(message);
+    this.name = "MustChangePasswordError";
   }
 }
 
@@ -100,7 +109,7 @@ export async function verifyPassword(password: string, hash: string, salt: strin
 }
 
 export async function createSessionToken(
-  data: { sub: string; role: SessionRole; email?: string },
+  data: { sub: string; role: SessionRole; email?: string; mustChangePassword?: boolean },
   ttlSeconds = DEFAULT_TTL_SECONDS
 ): Promise<string> {
   const now = Math.floor(Date.now() / 1000);
@@ -133,14 +142,17 @@ export async function getSession(): Promise<Session | null> {
   return verifySessionToken(store.get(SESSION_COOKIE)?.value);
 }
 
-export async function requireAuth(): Promise<Session> {
+export async function requireAuth(opts?: { allowMustChangePassword?: boolean }): Promise<Session> {
   const session = await getSession();
   if (!session) throw new AuthError("Sesi tidak valid, silakan login kembali", 401);
+  if (session.mustChangePassword && !opts?.allowMustChangePassword) {
+    throw new MustChangePasswordError();
+  }
   return session;
 }
 
-export async function requireAdmin(): Promise<Session> {
-  const session = await requireAuth();
+export async function requireAdmin(opts?: { allowMustChangePassword?: boolean }): Promise<Session> {
+  const session = await requireAuth(opts);
   if (session.role !== "admin") throw new AuthError("Akses ditolak: khusus admin", 403);
   return session;
 }

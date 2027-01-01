@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   crc16Ccitt,
   generateConfirmationCode,
+  generateTemporaryPassword,
   parseTlv,
   verifyQrisCrc,
   convertStaticToDynamicQris,
@@ -57,6 +58,15 @@ describe("qris", () => {
       const code = generateConfirmationCode();
       expect(code).toMatch(/^[A-Z0-9]{4}$/);
       for (const ch of code) expect(chars).toContain(ch);
+    }
+  });
+
+  it("temporary password 12 karakter unambiguous", () => {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    for (let i = 0; i < 30; i++) {
+      const pwd = generateTemporaryPassword();
+      expect(pwd).toHaveLength(12);
+      for (const ch of pwd) expect(chars).toContain(ch);
     }
   });
 });

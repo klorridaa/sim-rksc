@@ -51,7 +51,7 @@ export type MeResponse = {
   nomorWa: string;
   member: Member | null;
 };
-export type LoginResponse = { role: "member" | "admin"; user: Member };
+export type LoginResponse = { role: "member" | "admin"; user: Member; mustChangePassword?: boolean };
 export type QrisResponse = {
   billId: string;
   periode: string;

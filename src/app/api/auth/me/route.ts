@@ -4,7 +4,7 @@ import { requireAuth } from "@/lib/auth";
 
 export async function GET() {
   return runRoute(async () => {
-    const session = await requireAuth();
+    const session = await requireAuth({ allowMustChangePassword: true });
     const row = await sheets.getUserById(session.sub);
     return {
       id: session.sub,
@@ -12,6 +12,7 @@ export async function GET() {
       email: session.email ?? row?.email ?? "",
       namaLengkap: row?.nama ?? "",
       nomorWa: row?.nomor_wa ?? "",
+      mustChangePassword: session.mustChangePassword === true,
       member: session.role === "member" && row ? toMember(row) : null,
     };
   });
