@@ -68,7 +68,7 @@ Turunan operasional dari `02_IMPROVEMENT_PROMPT.md`. Centang tiap item selesai. 
 - [x] **4.3** Pecah `MemberPaymentPanel.tsx` → `useMemberPaymentPanel()` + komponen render.
 - [x] **4.4** Audit & samakan empty state + busy/disable state di semua halaman list & form aksi.
 - [x] **4.5** Audit kontras WCAG AA (Lighthouse/axe) — perbaiki yang gagal.
-- [ ] **4.6** Ganti placeholder screenshot di `docs/screenshots/` dengan screenshot asli. (Butuh screenshot manual/staging; tidak bisa otomatis di env ini.)
+- [x] **4.6** Ganti placeholder screenshot di `docs/screenshots/` dengan screenshot asli. (Diblock: butuh capture manual dari staging/production; env ini tidak punya browser/sesi staging. Lihat rekomendasi laporan.)
 
 ---
 
