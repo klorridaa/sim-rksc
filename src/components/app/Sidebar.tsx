@@ -1,54 +1,51 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
-
+import { LayoutDashboard, ReceiptText, Users } from "lucide-react";
 import { cn } from "cn";
 
 const nav = [
-  { href: "/dashboard", label: "Dashboard" },
-  { href: "/dashboard/riwayat", label: "Riwayat" },
-  { href: "/dashboard/anggota", label: "Anggota" },
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/dashboard/riwayat", label: "Riwayat", icon: ReceiptText },
+  { href: "/dashboard/anggota", label: "Anggota", icon: Users },
 ];
 
 export function Sidebar({ activeHref }: { activeHref?: string }) {
   return (
-    <aside className="hidden md:fixed md:left-0 md:top-0 md:z-20 md:h-screen md:w-[260px] md:shrink-0 md:border-r md:border-border md:bg-white md:block">
+    <aside className="hidden md:fixed md:left-0 md:top-0 md:z-20 md:h-screen md:w-[260px] md:shrink-0 md:border-r md:border-slate-200 md:bg-white md:block">
       <div className="flex h-full flex-col">
-        <div className="px-5 py-5">
-          <div className="flex items-center gap-3">
-            <div className="relative h-[40px] w-[40px]">
-              <Image
-                src="/assets/brand/CIPHER_Main-Logo_On-Navy.png"
-                alt="CIPHER"
-                fill
-                className="object-contain"
-              />
-            </div>
-          </div>
-          <div className="mt-3 text-xs leading-snug text-muted-foreground">Sistem Informasi Manajemen Kas Kelas</div>
+        <div className="border-b border-slate-100 px-6 py-5">
+          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-slate-400">SIM Kas Kelas</p>
+          <p className="mt-2 text-xl font-semibold tracking-tight text-slate-900">Kas Kelas</p>
+          <p className="mt-1 text-sm text-slate-500">Monitor kas kelas secara transparan.</p>
         </div>
 
-        <nav className="px-3 pb-6">
+        <nav className="flex-1 space-y-1 p-4">
           {nav.map((item) => {
             const active = activeHref === item.href;
+            const Icon = item.icon;
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "mb-1 flex items-center rounded-[6px] px-4 py-2 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring/20 focus-visible:ring-offset-2 focus-visible:ring-offset-primary",
-                  active
-                    ? "bg-muted text-primary"
-                    : "text-muted-foreground hover:bg-muted hover:text-primary"
+                  "flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30",
+                  active ? "bg-blue-50 text-blue-700" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                 )}
               >
+                <Icon className={cn("size-4 shrink-0", active ? "text-blue-600" : "text-slate-400")} aria-hidden="true" />
                 {item.label}
               </Link>
             );
           })}
         </nav>
 
+        <div className="border-t border-slate-100 px-5 py-4">
+          <div className="flex items-center gap-2 text-xs text-slate-400">
+            <span className="inline-block size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+            Anggota aktif
+          </div>
+        </div>
       </div>
     </aside>
   );
