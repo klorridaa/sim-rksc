@@ -13,13 +13,15 @@ export type InvoiceShareData = {
 export function buildInvoiceWaText(data: InvoiceShareData, origin: string) {
   const nimVal = String(data.nim ?? "").trim();
   const status = data.status === "lunas" ? "LUNAS" : "MENUNGGU VERIFIKASI";
-  const detail = [
-    `Nama    : ${data.nama}`,
-    ...(nimVal ? [`NIM     : ${nimVal}`] : []),
-    `Nominal : Rp${Number(data.nominal || 0).toLocaleString("id-ID")}`,
-    `Kode    : ${data.kode || "-"}`,
-    `Status  : ${status}`,
-  ].join("\n");
+  const rows: Array<[string, string]> = [
+    ["Nama", data.nama],
+    ...(nimVal ? ([["NIM", nimVal]] as Array<[string, string]>) : []),
+    ["Nominal", `Rp${Number(data.nominal || 0).toLocaleString("id-ID")}`],
+    ["Kode", data.kode || "-"],
+    ["Status", status],
+  ];
+  const w = Math.max(...rows.map(([k]) => k.length));
+  const detail = rows.map(([k, v]) => `${k.padEnd(w, " ")} : ${v}`).join("\n");
   const lines = [
     "Halo Bendahara, aku udah bayar kas ya 🙂‍↕️",
     "",

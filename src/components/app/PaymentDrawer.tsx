@@ -45,12 +45,14 @@ export function PaymentDrawer({
   const waText = React.useMemo(() => {
     const finalKode = kode.trim().toUpperCase() || "(tersedia di sistem)";
     const nimVal = String(nim ?? "").trim();
-    const detail = [
-      `Nama    : ${memberName}`,
-      ...(nimVal ? [`NIM     : ${nimVal}`] : []),
-      `Nominal : Rp${nominal.toLocaleString("id-ID")}`,
-      `Kode    : ${finalKode}`,
-    ].join("\n");
+    const rows: Array<[string, string]> = [
+      ["Nama", memberName],
+      ...(nimVal ? ([["NIM", nimVal]] as Array<[string, string]>) : []),
+      ["Nominal", `Rp${nominal.toLocaleString("id-ID")}`],
+      ["Kode", finalKode],
+    ];
+    const w = Math.max(...rows.map(([k]) => k.length));
+    const detail = rows.map(([k, v]) => `${k.padEnd(w, " ")} : ${v}`).join("\n");
     return encodeURIComponent(
       [
         "Halo Bendahara, aku udah bayar kas ya 🙂‍↕️",

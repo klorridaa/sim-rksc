@@ -13,12 +13,14 @@ export function buildWaLink({ waNumber, memberName, nim, nominal, kodeKonfirmasi
   const digits = digitsOnly(waNumber);
   const finalKode = kodeKonfirmasi.trim().toUpperCase() || "(tersedia di sistem)";
   const nimVal = String(nim ?? "").trim();
-  const detail = [
-    `Nama    : ${memberName}`,
-    ...(nimVal ? [`NIM     : ${nimVal}`] : []),
-    `Nominal : Rp${nominal.toLocaleString("id-ID")}`,
-    `Kode    : ${finalKode}`,
-  ].join("\n");
+  const rows: Array<[string, string]> = [
+    ["Nama", memberName],
+    ...(nimVal ? ([["NIM", nimVal]] as Array<[string, string]>) : []),
+    ["Nominal", `Rp${nominal.toLocaleString("id-ID")}`],
+    ["Kode", finalKode],
+  ];
+  const w = Math.max(...rows.map(([k]) => k.length));
+  const detail = rows.map(([k, v]) => `${k.padEnd(w, " ")} : ${v}`).join("\n");
   const lines = [
     "Halo Bendahara, aku udah bayar kas ya 🙂‍↕️",
     "",
