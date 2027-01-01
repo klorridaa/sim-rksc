@@ -74,7 +74,7 @@ export function PaymentDrawer({
   }
 
   return (
-    <div className="cipher-card p-4 md:p-6" aria-label="Alur Pembayaran QRIS">
+    <div className="cipher-card mb-4 p-4 md:p-6" aria-label="Alur Pembayaran QRIS">
       <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
         <div className="min-w-0">
           <div className="text-sm font-semibold text-primary">Alur Pembayaran QRIS</div>
@@ -87,7 +87,7 @@ export function PaymentDrawer({
         <StatusBadge status={status} />
       </div>
 
-      <div className="mt-5 grid gap-4 md:grid-cols-2 md:items-start">
+      <div className="mt-5 grid gap-4 md:grid-cols-2 md:items-start md:gap-6">
         <div className="space-y-3">
           <div className="rounded-xl border bg-muted p-3">
             <div className="text-xs font-bold text-primary">Tagihan</div>

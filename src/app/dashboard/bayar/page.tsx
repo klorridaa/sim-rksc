@@ -30,7 +30,7 @@ function BayarInner() {
   const history = [...bills].sort((a, b) => String(b.periode?.label ?? "").localeCompare(String(a.periode?.label ?? "")));
 
   return (
-    <div className="space-y-6 pb-28 lg:pb-8">
+    <div className="space-y-6 pb-32 lg:pb-10">
       {error ? <div className="rounded-[10px] border border-destructive/20 bg-destructive/5 p-4 text-sm font-semibold text-destructive">{error}</div> : null}
       <div>
         <div className="flex items-center gap-3">
