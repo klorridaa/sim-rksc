@@ -49,17 +49,15 @@ export function PaymentDrawer({
       ["Nama", memberName],
       ...(nimVal ? ([["NIM", nimVal]] as Array<[string, string]>) : []),
       ["Nominal", `Rp${nominal.toLocaleString("id-ID")}`],
-      ["Kode", finalKode],
+      ["Kode", `\`${finalKode}\``],
     ];
     const w = Math.max(...rows.map(([k]) => k.length));
-    const detail = rows.map(([k, v]) => `${k.padEnd(w, " ")} : ${v}`).join("\n");
+    const detail = rows.map(([k, v]) => `*${k}*${" ".repeat(w - k.length)} : ${v}`).join("\n");
     return encodeURIComponent(
       [
         "Halo Bendahara, aku udah bayar kas ya 🙂‍↕️",
         "",
-        "```",
         detail,
-        "```",
         "",
         "Tolong diverifikasi ya, makasiee!",
       ].join("\n")

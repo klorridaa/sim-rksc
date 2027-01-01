@@ -32,17 +32,15 @@ function BayarInner() {
       ["Nama", memberName],
       ...(nimVal ? ([["NIM", nimVal]] as Array<[string, string]>) : []),
       ["Nominal", `Rp${Number(nominal || 0).toLocaleString("id-ID")}`],
-      ["Kode", kode],
+      ["Kode", `\`${kode}\``],
       ["Status", status === "lunas" ? "LUNAS" : "MENUNGGU VERIFIKASI"],
     ];
     const w = Math.max(...rows.map(([k]) => k.length));
-    const detail = rows.map(([k, v]) => `${k.padEnd(w, " ")} : ${v}`).join("\n");
+    const detail = rows.map(([k, v]) => `*${k}*${" ".repeat(w - k.length)} : ${v}`).join("\n");
     const text = [
       "Halo Bendahara, aku udah bayar kas ya 🙂‍↕️",
       "",
-      "```",
       detail,
-      "```",
       "",
       "Tolong diverifikasi ya, makasiee!",
     ].join("\n");

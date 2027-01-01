@@ -25,16 +25,14 @@ export async function POST(_req: Request, ctx: { params: Promise<{ id: string }>
       ["Nama", user?.nama ?? ""],
       ...(nimVal ? ([["NIM", nimVal]] as Array<[string, string]>) : []),
       ["Nominal", `Rp${nominal.toLocaleString("id-ID")}`],
-      ["Kode", kodeKonfirmasi],
+      ["Kode", `\`${kodeKonfirmasi}\``],
     ];
     const w = Math.max(...rows.map(([k]) => k.length));
-    const detail = rows.map(([k, v]) => `${k.padEnd(w, " ")} : ${v}`).join("\n");
+    const detail = rows.map(([k, v]) => `*${k}*${" ".repeat(w - k.length)} : ${v}`).join("\n");
     const text = [
       "Halo Bendahara, aku udah bayar kas ya 🙂‍↕️",
       "",
-      "```",
       detail,
-      "```",
       "",
       "Tolong diverifikasi ya, makasiee!",
     ].join("\n");
