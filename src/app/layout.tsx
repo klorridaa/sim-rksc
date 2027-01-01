@@ -23,6 +23,11 @@ const fontMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "SIM Kas Kelas",
   description: "Sistem Informasi Manajemen Kas Kelas",
+  icons: {
+    icon: "/assets/brand/CIPHER_Icon_White.png",
+    shortcut: "/assets/brand/CIPHER_Icon_White.png",
+    apple: "/assets/brand/CIPHER_Icon_White.png",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
