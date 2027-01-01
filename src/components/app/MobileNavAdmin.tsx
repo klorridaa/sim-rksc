@@ -52,7 +52,7 @@ export function MobileNavAdmin({
                   className="flex flex-col items-center justify-end gap-1"
                 >
                   <span className={cn(
-                    "-mt-5 grid size-14 place-items-center rounded-none border-4 border-white bg-accent text-primary shadow-[0_8px_18px_rgba(255,170,1,0.35)] transition-transform active:scale-95",
+                    "-mt-5 grid size-14 place-items-center rounded-none border-4 border-white bg-accent text-primary shadow-[0_8px_18px_rgba(0,0,0,0.28)] transition-transform active:scale-95",
                     active ? "ring-2 ring-primary/20" : ""
                   )}>
                     <Icon className="size-6" aria-hidden="true" />
@@ -107,7 +107,7 @@ export function MobileNavAdmin({
                   className="flex flex-col items-center justify-end gap-1"
                 >
                   <span className={cn(
-                    "-mt-5 grid size-14 place-items-center rounded-none border-4 border-white bg-accent text-primary shadow-[0_8px_18px_rgba(255,170,1,0.35)] transition-transform active:scale-95",
+                    "-mt-5 grid size-14 place-items-center rounded-none border-4 border-white bg-accent text-primary shadow-[0_8px_18px_rgba(0,0,0,0.28)] transition-transform active:scale-95",
                     active ? "ring-2 ring-primary/20" : ""
                   )}>
                     <Icon className="size-6" aria-hidden="true" />
