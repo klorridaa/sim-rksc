@@ -32,7 +32,6 @@ export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
         <KaskelasCard>
           <p className="text-xs font-semibold text-muted-foreground">Total Saldo Kas</p>
           <p className="cipher-num mt-4 text-2xl font-bold text-emerald-600 sm:text-3xl">{formatRupiahBulat(snapshot.saldoKas)}</p>
-          <p className="cipher-sub mt-1 text-xs text-muted-foreground">Dana berjalan</p>
         </KaskelasCard>
       </div>
 
