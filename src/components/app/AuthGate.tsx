@@ -40,14 +40,14 @@ export function AuthGate({ children, role }: { children: React.ReactNode; role?:
   if (!ready) {
     return (
       <div className="space-y-4" aria-busy="true" aria-label="Memuat halaman">
-        <div className="h-8 w-48 animate-pulse rounded bg-border" />
-        <div className="h-4 w-72 max-w-full animate-pulse rounded bg-muted" />
+        <div className="h-8 w-48 animate-pulse rounded-none bg-border" />
+        <div className="h-4 w-72 max-w-full animate-pulse rounded-none bg-muted" />
         <div className="grid gap-4 md:grid-cols-3">
-          <div className="h-28 animate-pulse rounded-[12px] border border-border bg-white" />
-          <div className="h-28 animate-pulse rounded-[12px] border border-border bg-white" />
-          <div className="h-28 animate-pulse rounded-[12px] border border-border bg-white" />
+          <div className="h-28 animate-pulse rounded-none border border-border bg-white" />
+          <div className="h-28 animate-pulse rounded-none border border-border bg-white" />
+          <div className="h-28 animate-pulse rounded-none border border-border bg-white" />
         </div>
-        <div className="h-40 animate-pulse rounded-[12px] border border-border bg-white" />
+        <div className="h-40 animate-pulse rounded-none border border-border bg-white" />
       </div>
     );
   }

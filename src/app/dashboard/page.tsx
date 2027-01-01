@@ -21,18 +21,18 @@ function DashboardInner() {
     <div className="space-y-6">
       <div>
         <div className="flex items-center gap-3">
-          <span className="h-7 w-1 rounded-full bg-accent" aria-hidden="true" />
+          <span className="h-7 w-1 rounded-none bg-accent" aria-hidden="true" />
           <h1 className="cipher-title text-2xl font-bold tracking-[-0.03em] text-primary sm:text-[28px]">Ringkasan Kas Kelas</h1>
         </div>
       </div>
 
       {kaskelas.error ? (
-        <div className="rounded-[10px] border border-destructive/20 bg-destructive/5 p-4 text-sm font-semibold text-destructive">
+        <div className="rounded-none border border-destructive/20 bg-destructive/5 p-4 text-sm font-semibold text-destructive">
           Gagal memuat ringkasan kas: {kaskelas.error}
         </div>
       ) : null}
       {kaskelas.loading && !kaskelas.data ? (
-        <div className="rounded-[10px] border border-border bg-white p-4 text-sm text-muted-foreground">Memuat ringkasan kas...</div>
+        <div className="rounded-none border border-border bg-white p-4 text-sm text-muted-foreground">Memuat ringkasan kas...</div>
       ) : null}
       {kaskelas.data ? <RefDashboard snapshot={kaskelas.data} /> : null}
     </div>

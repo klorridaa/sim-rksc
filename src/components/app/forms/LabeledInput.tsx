@@ -25,7 +25,7 @@ export function LabeledInput({
       <Input
         id={id}
         {...props}
-        className={["h-11 rounded-[6px] border-border focus-visible:ring-[3px] focus-visible:ring-ring/20", props.className].filter(Boolean).join(" ")}
+        className={["h-11 rounded-none border-border focus-visible:ring-[3px] focus-visible:ring-ring/20", props.className].filter(Boolean).join(" ")}
       />
       {hint ? <div className="text-xs text-muted-foreground">{hint}</div> : null}
       {error ? <div className="text-xs font-semibold text-destructive">{error}</div> : null}

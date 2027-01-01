@@ -10,7 +10,7 @@ function TrendTooltip({ active, payload }: { active?: boolean; payload?: readonl
   const row = payload?.[0]?.payload;
   if (!active || !row) return null;
   return (
-    <div className="rounded-[8px] border border-border bg-white px-3 py-2 shadow">
+    <div className="rounded-none border border-border bg-white px-3 py-2 shadow">
       <div className="text-[11px] text-muted-foreground">{row.label}</div>
       <div className="mt-1 space-y-1">
         <div className="flex items-center justify-between gap-4"><span className="text-[11px] font-semibold text-muted-foreground">Pemasukan</span><span className="cipher-num text-[12px] font-bold text-emerald-600">{formatRupiahBulat(row.masuk)}</span></div>
@@ -75,7 +75,7 @@ export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
                 const student = snapshot.students.find((s) => s.id === p.student_id);
                 return (
                   <li key={p.id} className="flex items-center gap-3">
-                    <span className="size-2 shrink-0 rounded-full bg-accent" />
+                    <span className="size-2 shrink-0 rounded-none bg-accent" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-bold text-primary">{student?.nama ?? "Siswa"}</p>
                       <p className="cipher-sub text-[11px] text-muted-foreground">{formatShortDate(p.tanggal_bayar)} · {p.metode}</p>
@@ -95,11 +95,11 @@ export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
             <h2 className="cipher-title text-base font-bold text-primary">Penunggak Tertinggi</h2>
           </div>
           {snapshot.topDebtors.length === 0 ? (
-            <p className="rounded-[8px] bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">Semua siswa aman</p>
+            <p className="rounded-none bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">Semua siswa aman</p>
           ) : (
             <ul className="space-y-3">
               {snapshot.topDebtors.map((item) => (
-                <li key={item.studentId} className="flex items-center justify-between gap-2 rounded-[8px] border border-destructive/20 px-3 py-2.5">
+                <li key={item.studentId} className="flex items-center justify-between gap-2 rounded-none border border-destructive/20 px-3 py-2.5">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-bold text-primary">{item.nama}</p>
                     <p className="cipher-sub text-[11px] text-muted-foreground">{item.outstandingDays} {(snapshot.settings.mode_periode ?? "harian") === "mingguan" ? "minggu" : "hari"} menunggak</p>

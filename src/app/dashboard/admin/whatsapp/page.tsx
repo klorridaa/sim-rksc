@@ -134,18 +134,18 @@ function AdminWhatsappInner() {
       </div>
 
       {loading ? (
-        <div className="rounded-[12px] border border-border bg-white p-4 md:p-5">Memuat…</div>
+        <div className="rounded-none border border-border bg-white p-4 md:p-5">Memuat…</div>
       ) : error ? (
-        <div className="rounded-[12px] border border-border bg-white p-4 text-sm font-semibold text-destructive">{error}</div>
+        <div className="rounded-none border border-border bg-white p-4 text-sm font-semibold text-destructive">{error}</div>
       ) : !settings ? (
-        <div className="rounded-[12px] border border-border bg-white p-4 text-sm font-semibold text-destructive">
+        <div className="rounded-none border border-border bg-white p-4 text-sm font-semibold text-destructive">
           Gagal memuat setting WhatsApp. Coba muat ulang halaman.
         </div>
       ) : (
         <div className="space-y-4">
           <div className="grid gap-4 md:grid-cols-3">
             {displayEntries.map((e, idx) => (
-              <div key={idx} className="space-y-3 rounded-[12px] border border-border bg-white p-4">
+              <div key={idx} className="space-y-3 rounded-none border border-border bg-white p-4">
                 <div className="flex items-center justify-between gap-3">
                   <div className="text-sm font-bold text-primary">Nomor {idx + 1}</div>
                   <label className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
@@ -169,7 +169,7 @@ function AdminWhatsappInner() {
                     })
                   }
                   placeholder="6281234567890"
-                  className="h-11 rounded-[6px] border-border focus-visible:ring-[3px] focus-visible:ring-ring/20"
+                  className="h-11 rounded-none border-border focus-visible:ring-[3px] focus-visible:ring-ring/20"
                 />
               </div>
             ))}
@@ -177,7 +177,7 @@ function AdminWhatsappInner() {
 
           <div className="flex items-center justify-between gap-3">
             <div className="text-xs text-muted-foreground">Nomor aktif dipakai untuk pengiriman WhatsApp anggota.</div>
-            <Button className="h-10 rounded-[6px] bg-accent px-5 text-primary hover:bg-accent/90" onClick={onSave} disabled={saveBusy}>
+            <Button className="h-10 rounded-none bg-accent px-5 text-primary hover:bg-accent/90" onClick={onSave} disabled={saveBusy}>
               {saveBusy ? "Menyimpan…" : "Simpan"}
             </Button>
           </div>

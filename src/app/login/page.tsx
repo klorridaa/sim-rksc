@@ -93,12 +93,12 @@ export default function LoginPage() {
         <PasswordInput id="password" value={password} onChange={setPassword} />
 
         {globalError ? (
-          <div role="alert" className="rounded-[6px] border border-destructive/30 bg-destructive/5 p-3 text-xs font-semibold break-words text-destructive">
+          <div role="alert" className="rounded-none border border-destructive/30 bg-destructive/5 p-3 text-xs font-semibold break-words text-destructive">
             {globalError}
           </div>
         ) : null}
 
-        <Button type="submit" disabled={busy} className="h-11 w-full rounded-[6px] bg-accent text-primary hover:bg-accent/90">
+        <Button type="submit" disabled={busy} className="h-11 w-full rounded-none bg-accent text-primary hover:bg-accent/90">
           {busy ? "Mohon tunggu…" : "Masuk"}
         </Button>
 

@@ -93,7 +93,7 @@ function KasHarianInner() {
     <div className="space-y-5">
       <KaskelasPageHeader title="Kas Harian" subtitle="Catat pembayaran kas siswa. Pembayaran otomatis tercatat dan menambah saldo dompet." />
 
-      {error ? <div className="rounded-[10px] border border-destructive/20 bg-destructive/5 p-4 text-sm font-semibold text-destructive">Gagal memuat data: {error}</div> : null}
+      {error ? <div className="rounded-none border border-destructive/20 bg-destructive/5 p-4 text-sm font-semibold text-destructive">Gagal memuat data: {error}</div> : null}
       <KaskelasCard>
         {role !== "admin" ? (
           <p className="text-sm text-muted-foreground">Mode lihat saja. Hanya admin/bendahara yang bisa mencatat pembayaran kas harian.</p>
@@ -107,7 +107,7 @@ function KasHarianInner() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Ketik nama atau NIM"
-                className="cipher-input mt-1 h-10 w-full rounded-[6px] border border-border bg-white px-3 text-sm text-primary"
+                className="cipher-input mt-1 h-10 w-full rounded-none border border-border bg-white px-3 text-sm text-primary"
               />
             </div>
             <div>
@@ -117,7 +117,7 @@ function KasHarianInner() {
                 value={effectiveStudentId}
                 onChange={(e) => setStudentId(e.target.value)}
                 required
-                className="cipher-input mt-1 h-10 w-full rounded-[6px] border border-border bg-white px-3 text-sm text-primary"
+                className="cipher-input mt-1 h-10 w-full rounded-none border border-border bg-white px-3 text-sm text-primary"
               >
                 <option value="">{loading ? "Memuat…" : "Pilih siswa"}</option>
                 {filtered.map((s) => (
@@ -134,7 +134,7 @@ function KasHarianInner() {
                 value={tanggalBayar}
                 onChange={(e) => setTanggalBayar(e.target.value)}
                 required
-                className="cipher-input mt-1 h-10 w-full rounded-[6px] border border-border bg-white px-3 text-sm text-primary"
+                className="cipher-input mt-1 h-10 w-full rounded-none border border-border bg-white px-3 text-sm text-primary"
               />
             </div>
 
@@ -146,7 +146,7 @@ function KasHarianInner() {
                     key={n}
                     type="button"
                     onClick={() => applyDurasi(n)}
-                    className={`h-9 rounded-[6px] border px-3 text-xs font-semibold ${durasi === n ? "border-primary bg-primary text-white" : "border-border bg-white text-primary hover:bg-muted"}`}
+                    className={`h-9 rounded-none border px-3 text-xs font-semibold ${durasi === n ? "border-primary bg-primary text-white" : "border-border bg-white text-primary hover:bg-muted"}`}
                   >
                     +{n} {unit}{n === 4 ? " (1 bulan)" : ""}
                   </button>
@@ -159,7 +159,7 @@ function KasHarianInner() {
                     step={1}
                     value={durasi}
                     onChange={(e) => applyDurasi(Number(e.target.value || 1))}
-                    className="cipher-input cipher-num h-9 w-20 rounded-[6px] border border-border bg-white px-2 text-sm text-primary"
+                    className="cipher-input cipher-num h-9 w-20 rounded-none border border-border bg-white px-2 text-sm text-primary"
                   />
                   <span>{unit}</span>
                 </label>
@@ -181,7 +181,7 @@ function KasHarianInner() {
                 value={nominalValue}
                 onChange={(e) => setNominal(e.target.value)}
                 required
-                className="cipher-input cipher-num mt-1 h-10 w-full rounded-[6px] border border-border bg-white px-3 text-sm text-primary"
+                className="cipher-input cipher-num mt-1 h-10 w-full rounded-none border border-border bg-white px-3 text-sm text-primary"
               />
               <p className="mt-1 text-[11px] text-muted-foreground">Nominal otomatis ikut durasi, bisa diedit manual.</p>
             </div>
@@ -201,7 +201,7 @@ function KasHarianInner() {
                     key={s.id}
                     type="button"
                     onClick={() => setStudentId(s.id)}
-                    className={`rounded-[8px] border px-3 py-2 text-left text-sm transition-colors ${effectiveStudentId === s.id ? "border-accent bg-accent/10" : "border-border bg-white hover:border-primary/30"}`}
+                    className={`rounded-none border px-3 py-2 text-left text-sm transition-colors ${effectiveStudentId === s.id ? "border-accent bg-accent/10" : "border-border bg-white hover:border-primary/30"}`}
                   >
                     <p className="font-bold text-primary">{s.nama}</p>
                     <p className="cipher-num text-[11px] text-muted-foreground">NIM {s.nis || "-"}</p>
@@ -211,7 +211,7 @@ function KasHarianInner() {
             )}
           </div>
           <div className="md:col-span-2">
-            <button type="submit" disabled={busy || !effectiveStudentId} className="cipher-btn h-11 w-full rounded-[6px] bg-primary text-sm font-bold text-white hover:opacity-90 disabled:opacity-50">
+            <button type="submit" disabled={busy || !effectiveStudentId} className="cipher-btn h-11 w-full rounded-none bg-primary text-sm font-bold text-white hover:opacity-90 disabled:opacity-50">
               {busy ? "Menyimpan…" : "Catat Pembayaran"}
             </button>
           </div>

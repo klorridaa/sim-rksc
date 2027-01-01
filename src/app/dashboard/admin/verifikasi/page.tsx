@@ -108,7 +108,7 @@ function AdminVerifikasiInner() {
 
         <div className="flex w-full flex-col gap-2 md:w-auto md:flex-row md:items-center">
           <div className="w-full md:w-[320px]">
-            <Input className="w-full rounded-[6px] border-border" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama/email/kode" />
+            <Input className="w-full rounded-none border-border" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama/email/kode" />
           </div>
           <div className="text-xs font-semibold text-muted-foreground">{pending.length} item</div>
         </div>
@@ -127,7 +127,7 @@ function AdminVerifikasiInner() {
         <div className="cipher-card p-4 md:p-5">
           <div className="space-y-3 md:hidden">
             {pending.map((b) => (
-              <div key={b.id} className="rounded-xl border bg-muted/50 p-4">
+              <div key={b.id} className="rounded-none border bg-muted/50 p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="text-sm font-bold text-primary break-words">{b.namaLengkap ?? "-"}</div>
@@ -149,7 +149,7 @@ function AdminVerifikasiInner() {
                 <div className="mt-3 grid gap-2">
                   <InvoiceShareButton
                     waNumber=""
-                    className="h-9 w-full rounded-[6px] border-border text-xs font-semibold"
+                    className="h-9 w-full rounded-none border-border text-xs font-semibold"
                     data={{
                       id: b.id,
                       kode: b.kodeKonfirmasi || "-",
@@ -178,7 +178,7 @@ function AdminVerifikasiInner() {
             ))}
           </div>
 
-          <div className="hidden overflow-x-auto rounded-[6px] border border-border md:block">
+          <div className="hidden overflow-x-auto rounded-none border border-border md:block">
             <table className="min-w-full border-separate border-spacing-0 text-xs">
               <thead>
                 <tr className="text-left text-white">
@@ -210,7 +210,7 @@ function AdminVerifikasiInner() {
                       <div className="flex items-center justify-end gap-2">
                         <InvoiceShareButton
                           waNumber=""
-                          className="h-9 whitespace-nowrap rounded-[6px] border-border px-3 text-xs font-semibold"
+                          className="h-9 whitespace-nowrap rounded-none border-border px-3 text-xs font-semibold"
                           label="Invoice WA"
                           data={{
                             id: b.id,

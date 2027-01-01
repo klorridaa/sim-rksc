@@ -52,7 +52,7 @@ export function MobileNavAdmin({
                   className="flex flex-col items-center justify-end gap-1"
                 >
                   <span className={cn(
-                    "-mt-5 grid size-14 place-items-center rounded-full border-4 border-white bg-accent text-primary shadow-[0_8px_20px_rgba(15,20,50,0.22)] transition-transform active:scale-95",
+                    "-mt-5 grid size-14 place-items-center rounded-none border-4 border-white bg-accent text-primary shadow-[0_8px_20px_rgba(15,20,50,0.22)] transition-transform active:scale-95",
                     active ? "ring-2 ring-primary/20" : ""
                   )}>
                     <Icon className="size-6" aria-hidden="true" />
@@ -74,7 +74,7 @@ export function MobileNavAdmin({
               >
                 <span className="relative inline-flex">
                   <Icon className={cn("size-5", active ? "text-accent" : "text-muted-foreground")} aria-hidden="true" />
-                  {showDot ? <span className="absolute -right-1 -top-1 inline-flex size-2 rounded-full bg-destructive" aria-label="Ada verifikasi menunggu" /> : null}
+                  {showDot ? <span className="absolute -right-1 -top-1 inline-flex size-2 rounded-none bg-destructive" aria-label="Ada verifikasi menunggu" /> : null}
                 </span>
                 <span className="truncate">{item.label}</span>
               </Link>
@@ -107,7 +107,7 @@ export function MobileNavAdmin({
                   className="flex flex-col items-center justify-end gap-1"
                 >
                   <span className={cn(
-                    "-mt-5 grid size-14 place-items-center rounded-full border-4 border-white bg-accent text-primary shadow-[0_8px_20px_rgba(15,20,50,0.22)] transition-transform active:scale-95",
+                    "-mt-5 grid size-14 place-items-center rounded-none border-4 border-white bg-accent text-primary shadow-[0_8px_20px_rgba(15,20,50,0.22)] transition-transform active:scale-95",
                     active ? "ring-2 ring-primary/20" : ""
                   )}>
                     <Icon className="size-6" aria-hidden="true" />
@@ -161,7 +161,7 @@ export function MobileNavAdmin({
                 <p className="cipher-num text-[10px] font-bold uppercase tracking-[0.24em] text-muted-foreground">KasKelas</p>
                 <p className="cipher-title mt-1 text-base font-bold text-primary">Menu Admin</p>
               </div>
-              <button type="button" onClick={() => setOpen(false)} aria-label="Tutup menu" className="inline-flex size-9 items-center justify-center rounded-[6px] border border-border text-primary">
+              <button type="button" onClick={() => setOpen(false)} aria-label="Tutup menu" className="inline-flex size-9 items-center justify-center rounded-none border border-border text-primary">
                 <X className="size-4" aria-hidden="true" />
               </button>
             </div>
@@ -177,14 +177,14 @@ export function MobileNavAdmin({
                       onClick={() => setOpen(false)}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "relative flex items-center gap-3 rounded-[6px] px-3.5 py-2.5 text-sm font-semibold transition-colors",
+                        "relative flex items-center gap-3 rounded-none px-3.5 py-2.5 text-sm font-semibold transition-colors",
                         active ? "bg-primary text-white" : "text-primary/75 hover:bg-muted hover:text-primary"
                       )}
                     >
-                      {active ? <span className="absolute left-0 top-1 bottom-1 w-[3px] rounded-full bg-accent" aria-hidden="true" /> : null}
+                      {active ? <span className="absolute left-0 top-1 bottom-1 w-[3px] rounded-none bg-accent" aria-hidden="true" /> : null}
                       <Icon className={cn("size-4 shrink-0", active ? "text-accent" : "text-muted-foreground")} aria-hidden="true" />
                       <span className="flex-1 truncate">{item.label}</span>
-                      {role === "admin" && item.href === "/dashboard/admin/verifikasi" && pendingVerif > 0 ? <span className="inline-flex size-2 rounded-full bg-destructive" aria-label="Ada verifikasi menunggu" /> : null}
+                      {role === "admin" && item.href === "/dashboard/admin/verifikasi" && pendingVerif > 0 ? <span className="inline-flex size-2 rounded-none bg-destructive" aria-label="Ada verifikasi menunggu" /> : null}
                     </Link>
                   );
                 })}

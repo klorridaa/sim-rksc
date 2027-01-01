@@ -53,7 +53,7 @@ function AnggotaInner() {
         <div className="cipher-card p-4">
           <div className="space-y-3 sm:hidden">
             {members.map((m) => (
-              <div key={m.id} className="rounded-xl border bg-muted/50 p-3">
+              <div key={m.id} className="rounded-none border bg-muted/50 p-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="text-sm font-bold text-primary break-words">{m.namaLengkap}</div>

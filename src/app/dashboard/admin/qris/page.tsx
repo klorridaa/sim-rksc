@@ -103,16 +103,16 @@ function AdminQrisInner() {
       </div>
 
       {loading ? (
-        <div className="rounded-[12px] border border-border bg-white p-4 md:p-5">Memuat…</div>
+        <div className="rounded-none border border-border bg-white p-4 md:p-5">Memuat…</div>
       ) : error ? (
-        <div className="rounded-[12px] border border-border bg-white p-4 text-sm font-semibold text-destructive">{error}</div>
+        <div className="rounded-none border border-border bg-white p-4 text-sm font-semibold text-destructive">{error}</div>
       ) : !settings ? (
-        <div className="rounded-[12px] border border-border bg-white p-4 text-sm font-semibold text-destructive">
+        <div className="rounded-none border border-border bg-white p-4 text-sm font-semibold text-destructive">
           Gagal memuat setting QRIS. Coba muat ulang halaman.
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 md:gap-6">
-          <div className="rounded-[12px] border border-border bg-white p-4 md:p-5">
+          <div className="rounded-none border border-border bg-white p-4 md:p-5">
             <div className="text-sm font-bold text-primary">qris_static</div>
             <div className="mt-1 text-xs text-destructive">Simpan aman. Jangan bagikan ke user.</div>
 
@@ -121,7 +121,7 @@ function AdminQrisInner() {
                 <div className="text-xs font-semibold text-muted-foreground">Nilai statis</div>
                 <Button
                   variant="outline"
-                  className="h-9 rounded-[6px] border-border bg-transparent px-3 text-xs text-primary hover:bg-muted"
+                  className="h-9 rounded-none border-border bg-transparent px-3 text-xs text-primary hover:bg-muted"
                   onClick={() => setShowStatic((s) => !s)}
                 >
                   {showStatic ? "Sembunyikan" : "Lihat"}
@@ -133,7 +133,7 @@ function AdminQrisInner() {
                 value={showStatic ? qrisDraft : maskHint(qrisDraft)}
                 onChange={(e) => setQrisDraft(e.target.value)}
                 placeholder="Tempel qris_static"
-                className="h-11 rounded-[6px] border-border focus-visible:ring-[3px] focus-visible:ring-ring/20"
+                className="h-11 rounded-none border-border focus-visible:ring-[3px] focus-visible:ring-ring/20"
               />
 
               <div className="text-xs text-muted-foreground">
@@ -141,7 +141,7 @@ function AdminQrisInner() {
               </div>
 
               <Button
-                className="h-10 w-full rounded-[6px] bg-accent text-primary hover:bg-accent/90"
+                className="h-10 w-full rounded-none bg-accent text-primary hover:bg-accent/90"
                 onClick={onSave}
                 disabled={saveBusy}
               >
@@ -150,18 +150,18 @@ function AdminQrisInner() {
             </div>
           </div>
 
-          <div className="rounded-[12px] border border-border bg-white p-4 md:p-5">
+          <div className="rounded-none border border-border bg-white p-4 md:p-5">
             <div className="text-sm font-bold text-primary">Preview QRIS dinamis</div>
             <div className="mt-1 text-xs text-muted-foreground">Gunakan nominal uji (admin-only)</div>
 
             <div className="mt-4 space-y-3">
               <div className="space-y-1">
                 <div className="text-xs font-semibold text-muted-foreground">Nominal uji coba</div>
-                <Input type="number" value={previewNominal} onChange={(e) => setPreviewNominal(e.target.value)} className="h-11 rounded-[6px] border-border" />
+                <Input type="number" value={previewNominal} onChange={(e) => setPreviewNominal(e.target.value)} className="h-11 rounded-none border-border" />
               </div>
               <Button
                 variant="outline"
-                className="h-10 w-full rounded-[6px] border-border bg-transparent text-primary hover:bg-muted"
+                className="h-10 w-full rounded-none border-border bg-transparent text-primary hover:bg-muted"
                 onClick={onPreview}
                 disabled={previewBusy}
               >

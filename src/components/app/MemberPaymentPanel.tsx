@@ -24,7 +24,7 @@ export function MemberPaymentPanel() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-[12px] border border-border bg-white p-4 md:p-5">
+      <div className="rounded-none border border-border bg-white p-4 md:p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Tagihan Kas Anda</div>
@@ -35,7 +35,7 @@ export function MemberPaymentPanel() {
 
         {alreadyVerified ? (
           <div className="mt-4 space-y-3">
-            <div className="rounded-[12px] border border-border bg-muted p-3">
+            <div className="rounded-none border border-border bg-muted p-3">
               <div className="text-xs font-semibold text-muted-foreground">Kode Konfirmasi</div>
               <div className="mt-1 cipher-num text-lg font-bold tracking-[0.3em] text-primary">{kodeKonfirmasi ? kodeKonfirmasi.toUpperCase() : "-"}</div>
             </div>
@@ -43,7 +43,7 @@ export function MemberPaymentPanel() {
               <div className="text-xs font-semibold text-muted-foreground">Kirim bukti ke WhatsApp admin</div>
               <div className="mt-2">
                 <a href={waLink} target="_blank" rel="noreferrer" aria-disabled={!waLink}>
-                  <Button className="h-10 w-full rounded-[6px] bg-accent font-semibold text-primary hover:bg-accent/90" disabled={!waLink}>Kirim Bukti via WhatsApp</Button>
+                  <Button className="h-10 w-full rounded-none bg-accent font-semibold text-primary hover:bg-accent/90" disabled={!waLink}>Kirim Bukti via WhatsApp</Button>
                 </a>
               </div>
             </div>
@@ -52,7 +52,7 @@ export function MemberPaymentPanel() {
           <div className="mt-4">
             <div className="text-sm text-muted-foreground">Klik untuk menampilkan QRIS lalu mulai klaim.</div>
             <div className="mt-3">
-              <Button className="h-10 w-full rounded-[6px] bg-accent text-primary hover:bg-accent/90 sm:w-auto sm:px-6" onClick={() => void openQrisFor(activeBill)} disabled={qrisBusy || !activeBill || nominal <= 0}>
+              <Button className="h-10 w-full rounded-none bg-accent text-primary hover:bg-accent/90 sm:w-auto sm:px-6" onClick={() => void openQrisFor(activeBill)} disabled={qrisBusy || !activeBill || nominal <= 0}>
                 {qrisBusy ? "Menyiapkan QRIS…" : "Tampilkan QRIS"}
               </Button>
             </div>
@@ -61,7 +61,7 @@ export function MemberPaymentPanel() {
       </div>
 
       {arrearsBill ? (
-        <div className="rounded-[12px] border border-border bg-white p-4 md:p-5">
+        <div className="rounded-none border border-border bg-white p-4 md:p-5">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Tunggakan</div>
@@ -72,7 +72,7 @@ export function MemberPaymentPanel() {
           <div className="mt-4">
             <div className="text-sm text-muted-foreground">Lunasi tunggakan agar kas kamu kembali tertib.</div>
             <div className="mt-3">
-              <Button className="h-10 w-full rounded-[6px] bg-accent text-primary hover:bg-accent/90 sm:w-auto sm:px-6" onClick={() => void openQrisFor(arrearsBill)} disabled={qrisBusy || Number(arrearsBill.nominal ?? 0) <= 0}>
+              <Button className="h-10 w-full rounded-none bg-accent text-primary hover:bg-accent/90 sm:w-auto sm:px-6" onClick={() => void openQrisFor(arrearsBill)} disabled={qrisBusy || Number(arrearsBill.nominal ?? 0) <= 0}>
                 {qrisBusy ? "Menyiapkan QRIS…" : "Tampilkan QRIS Tunggakan"}
               </Button>
             </div>

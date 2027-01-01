@@ -110,7 +110,7 @@ function PengaturanInner() {
           <form className="space-y-4" onSubmit={onSubmit}>
             <div>
               <label htmlFor="settingKasPerHari" className="text-xs font-semibold text-muted-foreground">Kas per Minggu (Rp)</label>
-              <input id="settingKasPerHari" type="number" min="500" step="500" value={formKasPerHari} onChange={(e) => { setDirty(true); setKasPerHari(e.target.value); }} required className="cipher-input mt-1 h-10 w-full rounded-[6px] border border-border bg-white px-3 text-sm text-primary" />
+              <input id="settingKasPerHari" type="number" min="500" step="500" value={formKasPerHari} onChange={(e) => { setDirty(true); setKasPerHari(e.target.value); }} required className="cipher-input mt-1 h-10 w-full rounded-none border border-border bg-white px-3 text-sm text-primary" />
             </div>
             <div>
               <p className="text-xs font-semibold text-muted-foreground">Hari Kas / Jadwal Pemungutan</p>
@@ -129,7 +129,7 @@ function PengaturanInner() {
                         setDirty(true);
                         setHariKas(normalized);
                       }}
-                      className={`h-9 rounded-[6px] border px-3 text-xs font-semibold ${active ? "border-primary bg-primary text-white" : "border-border bg-white text-primary hover:bg-muted"}`}
+                      className={`h-9 rounded-none border px-3 text-xs font-semibold ${active ? "border-primary bg-primary text-white" : "border-border bg-white text-primary hover:bg-muted"}`}
                     >
                       {d.label}
                     </button>
@@ -137,7 +137,7 @@ function PengaturanInner() {
                 })}
               </div>
             </div>
-            <button type="submit" disabled={busy} className="cipher-btn h-11 w-full rounded-[6px] bg-primary text-sm font-bold text-white hover:opacity-90 disabled:opacity-50">
+            <button type="submit" disabled={busy} className="cipher-btn h-11 w-full rounded-none bg-primary text-sm font-bold text-white hover:opacity-90 disabled:opacity-50">
               {busy ? "Menyimpan…" : "Simpan Pengaturan"}
             </button>
           </form>
@@ -148,8 +148,8 @@ function PengaturanInner() {
             <h2 className="cipher-title text-base font-bold text-primary">Backup &amp; Import</h2>
             <p className="cipher-sub mt-1 text-xs text-muted-foreground">Unduh cadangan data Firestore atau impor file JSON hasil backup.</p>
             <div className="mt-4 space-y-2">
-              <button type="button" onClick={() => void handleBackup()} className="h-10 w-full rounded-[6px] border border-border bg-white text-sm font-bold text-primary hover:bg-muted">Backup Data</button>
-              <button type="button" onClick={() => fileRef.current?.click()} className="h-10 w-full rounded-[6px] border border-border bg-white text-sm font-bold text-primary hover:bg-muted">Import Data</button>
+              <button type="button" onClick={() => void handleBackup()} className="h-10 w-full rounded-none border border-border bg-white text-sm font-bold text-primary hover:bg-muted">Backup Data</button>
+              <button type="button" onClick={() => fileRef.current?.click()} className="h-10 w-full rounded-none border border-border bg-white text-sm font-bold text-primary hover:bg-muted">Import Data</button>
               <input ref={fileRef} type="file" accept="application/json" onChange={(e) => void handleImport(e)} className="hidden" />
             </div>
           </KaskelasCard>
@@ -170,9 +170,9 @@ function PengaturanInner() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="group flex items-start gap-3 rounded-[8px] border border-border bg-white p-4 transition-colors hover:border-primary/30 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="group flex items-start gap-3 rounded-none border border-border bg-white p-4 transition-colors hover:border-primary/30 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
-                <span className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-[6px] bg-primary/5 text-primary group-hover:bg-primary group-hover:text-white">
+                <span className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-none bg-primary/5 text-primary group-hover:bg-primary group-hover:text-white">
                   <Icon className="size-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
@@ -187,7 +187,7 @@ function PengaturanInner() {
           <KaskelasCard className="border-destructive/30">
             <h2 className="cipher-title text-base font-bold text-destructive">Zona Berbahaya</h2>
             <p className="cipher-sub mt-1 text-xs text-muted-foreground">Reset semua data kas, siswa, dompet, penarikan, dan histori KasKelas di Firestore.</p>
-            <button type="button" onClick={() => setResetOpen(true)} className="mt-4 h-10 w-full rounded-[6px] border border-destructive/40 bg-destructive/5 text-sm font-bold text-destructive hover:bg-destructive/10">
+            <button type="button" onClick={() => setResetOpen(true)} className="mt-4 h-10 w-full rounded-none border border-destructive/40 bg-destructive/5 text-sm font-bold text-destructive hover:bg-destructive/10">
               Reset Data
             </button>
           </KaskelasCard>

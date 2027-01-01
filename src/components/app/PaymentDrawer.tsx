@@ -95,7 +95,7 @@ export function PaymentDrawer({
 
       <div className="mt-5 grid gap-4 md:grid-cols-2 md:items-start md:gap-6">
         <div className="space-y-3">
-          <div className="rounded-xl border bg-muted p-3">
+          <div className="rounded-none border bg-muted p-3">
             <div className="text-xs font-bold text-primary">Tagihan</div>
             <div className="mt-2 text-2xl font-black text-primary cipher-num">
               Rp {nominal.toLocaleString("id-ID")}
@@ -108,7 +108,7 @@ export function PaymentDrawer({
 
         <div className="space-y-3">
           {stepToRender === 1 ? (
-            <div className="rounded-xl border p-4">
+            <div className="rounded-none border p-4">
               <div className="text-sm font-semibold text-primary">Step 1 — Scan QRIS</div>
               <div className="mt-2 text-xs text-muted-foreground">
                 Scan QRIS untuk melakukan transfer sesuai nominal tagihan.
@@ -129,7 +129,7 @@ export function PaymentDrawer({
           ) : null}
 
           {stepToRender === 2 ? (
-            <div className="rounded-xl border p-4">
+            <div className="rounded-none border p-4">
               <div className="text-sm font-semibold text-primary">Step 2 — Kode Konfirmasi</div>
               <div className="mt-2 text-xs text-muted-foreground">
                 Sistem akan membuat kode konfirmasi 4 karakter setelah pembayaran diklaim.
@@ -148,13 +148,13 @@ export function PaymentDrawer({
           ) : null}
 
           {stepToRender === 3 ? (
-            <div className="rounded-xl border p-4">
+            <div className="rounded-none border p-4">
               <div className="text-sm font-semibold text-primary">Step 3 — Kirim Bukti via WhatsApp</div>
               <div className="mt-2 text-xs text-muted-foreground">
                 Foto bukti transfer dilampirkan manual di WhatsApp. Web tidak upload file.
               </div>
               {kode ? (
-                <div className="mt-3 rounded-xl border bg-muted p-3">
+                <div className="mt-3 rounded-none border bg-muted p-3">
                   <div className="text-xs font-semibold text-muted-foreground">Kode Konfirmasi</div>
                   <div className="mt-1 cipher-num text-lg font-bold tracking-[0.3em] text-primary">{kode}</div>
                 </div>
@@ -175,7 +175,7 @@ export function PaymentDrawer({
           ) : null}
 
           {status === "ditolak" ? (
-            <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm font-semibold text-primary">
+            <div className="rounded-none border border-destructive/30 bg-destructive/10 p-4 text-sm font-semibold text-primary">
               Pembayaran ditolak. Ulangi dari Step 1.
             </div>
           ) : null}

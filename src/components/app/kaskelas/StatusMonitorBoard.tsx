@@ -46,7 +46,7 @@ export function StatusMonitorBoard({
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">
           {shown.map((item) => (
-            <div key={item.studentId} className="rounded-[8px] border border-border bg-white p-3.5">
+            <div key={item.studentId} className="rounded-none border border-border bg-white p-3.5">
               <div className="flex items-center justify-between gap-2">
                 <p className="truncate text-sm font-bold text-primary">{item.nama}</p>
                 <KaskelasStatusPill text={item.badgeText} tone={item.badgeTone} />
@@ -67,7 +67,7 @@ export function StatusMonitorBoard({
         {showLink ? (
           <Link
             href="/dashboard/admin/rekap"
-            className="inline-flex h-9 items-center rounded-[6px] border border-border bg-white px-3 text-xs font-bold text-primary hover:bg-muted"
+            className="inline-flex h-9 items-center rounded-none border border-border bg-white px-3 text-xs font-bold text-primary hover:bg-muted"
           >
             Lihat Rekap Lengkap
           </Link>

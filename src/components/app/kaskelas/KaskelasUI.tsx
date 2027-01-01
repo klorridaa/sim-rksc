@@ -87,5 +87,5 @@ export function KaskelasStatusPill({ text, tone }: { text: string; tone: "rose" 
           : tone === "slate"
             ? "bg-slate-100 text-slate-600"
             : "bg-muted text-primary";
-  return <span className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold ${cls}`}>{text}</span>;
+  return <span className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-none px-2.5 py-0.5 text-[11px] font-bold ${cls}`}>{text}</span>;
 }

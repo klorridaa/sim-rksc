@@ -20,7 +20,7 @@ function ChartTooltip({ active, payload }: { active?: boolean; payload?: readonl
   const row = payload?.[0]?.payload;
   if (!active || !row) return null;
   return (
-    <div className="rounded-[8px] border border-border bg-white px-3 py-2 shadow" style={{ fontFamily: "var(--font-mono)", fontVariantNumeric: "tabular-nums" }}>
+    <div className="rounded-none border border-border bg-white px-3 py-2 shadow" style={{ fontFamily: "var(--font-mono)", fontVariantNumeric: "tabular-nums" }}>
       <div className="text-[11px] text-muted-foreground">{formatLocalDate(row.key)}</div>
       <div className="mt-1 space-y-1">
         <div className="flex items-center justify-between gap-4"><span className="text-[11px] font-semibold text-muted-foreground">Pemasukan</span><span className="text-[12px] font-bold text-emerald-600">{formatRp(row.masuk)}</span></div>
@@ -48,7 +48,7 @@ export function CashflowChart({ transactions, range, onRangeChange }: { transact
               const label = k === "semua" ? "Semua" : k;
               const active = k === quickActive;
               return (
-                <button key={k} type="button" className={"h-9 rounded-[999px] border px-3 text-xs font-semibold transition " + (active ? "border-accent bg-accent/10 text-primary" : "border-border bg-transparent text-primary hover:bg-muted")} onClick={() => onRangeChange(computeQuickRange(k))}>
+                <button key={k} type="button" className={"h-9 rounded-none border px-3 text-xs font-semibold transition " + (active ? "border-accent bg-accent/10 text-primary" : "border-border bg-transparent text-primary hover:bg-muted")} onClick={() => onRangeChange(computeQuickRange(k))}>
                   {label}
                 </button>
               );
@@ -58,27 +58,27 @@ export function CashflowChart({ transactions, range, onRangeChange }: { transact
           <div className="flex flex-wrap items-center gap-2">
             <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Mode</div>
             <div className="flex gap-2">
-              <button type="button" className={"h-9 rounded-[999px] border px-3 text-xs font-semibold " + (mode === "saldo" ? "border-accent bg-accent/10" : "border-border bg-transparent hover:bg-muted")} onClick={() => setModeAndDefaults("saldo")}>Saldo (Area)</button>
-              <button type="button" className={"h-9 rounded-[999px] border px-3 text-xs font-semibold " + (mode === "arusKas" ? "border-accent bg-accent/10" : "border-border bg-transparent hover:bg-muted")} onClick={() => setModeAndDefaults("arusKas")}>Arus Kas</button>
+              <button type="button" className={"h-9 rounded-none border px-3 text-xs font-semibold " + (mode === "saldo" ? "border-accent bg-accent/10" : "border-border bg-transparent hover:bg-muted")} onClick={() => setModeAndDefaults("saldo")}>Saldo (Area)</button>
+              <button type="button" className={"h-9 rounded-none border px-3 text-xs font-semibold " + (mode === "arusKas" ? "border-accent bg-accent/10" : "border-border bg-transparent hover:bg-muted")} onClick={() => setModeAndDefaults("arusKas")}>Arus Kas</button>
             </div>
           </div>
         </div>
       </div>
 
       {points.length === 0 ? (
-        <div className="mt-3 flex h-[260px] items-center justify-center rounded-[12px] border border-dashed border-border bg-white">
+        <div className="mt-3 flex h-[260px] items-center justify-center rounded-none border border-dashed border-border bg-white">
           <div className="text-center">
             <div className="cipher-num text-sm font-bold text-primary">Belum ada data</div>
             <div className="mt-1 text-xs text-muted-foreground">Tidak ada transaksi pada rentang tanggal ini.</div>
           </div>
         </div>
       ) : (
-        <div className="mt-3 rounded-[12px] border border-border bg-white p-3">
+        <div className="mt-3 rounded-none border border-border bg-white p-3">
           <div className="relative h-[260px] md:h-[280px]">
             <div className="absolute left-3 top-3 z-10 flex flex-wrap gap-2">
-              <button type="button" className={"h-8 rounded-[999px] border px-3 text-xs font-semibold " + (enabled.masuk ? "border-emerald-500 bg-emerald-500/10 text-primary" : "border-border bg-transparent text-primary hover:bg-muted")} onClick={() => setEnabled((e) => ({ ...e, masuk: !e.masuk }))} disabled={mode !== "arusKas"}>Pemasukan</button>
-              <button type="button" className={"h-8 rounded-[999px] border px-3 text-xs font-semibold " + (enabled.keluar ? "border-destructive bg-destructive/10 text-primary" : "border-border bg-transparent text-primary hover:bg-muted")} onClick={() => setEnabled((e) => ({ ...e, keluar: !e.keluar }))} disabled={mode !== "arusKas"}>Pengeluaran</button>
-              <button type="button" className={"h-8 rounded-[999px] border px-3 text-xs font-semibold " + (enabled.saldo ? "border-accent bg-accent/10 text-primary" : "border-border bg-transparent text-primary hover:bg-muted")} onClick={() => setEnabled((e) => ({ ...e, saldo: !e.saldo }))} disabled={mode !== "saldo"}>Saldo</button>
+              <button type="button" className={"h-8 rounded-none border px-3 text-xs font-semibold " + (enabled.masuk ? "border-emerald-500 bg-emerald-500/10 text-primary" : "border-border bg-transparent text-primary hover:bg-muted")} onClick={() => setEnabled((e) => ({ ...e, masuk: !e.masuk }))} disabled={mode !== "arusKas"}>Pemasukan</button>
+              <button type="button" className={"h-8 rounded-none border px-3 text-xs font-semibold " + (enabled.keluar ? "border-destructive bg-destructive/10 text-primary" : "border-border bg-transparent text-primary hover:bg-muted")} onClick={() => setEnabled((e) => ({ ...e, keluar: !e.keluar }))} disabled={mode !== "arusKas"}>Pengeluaran</button>
+              <button type="button" className={"h-8 rounded-none border px-3 text-xs font-semibold " + (enabled.saldo ? "border-accent bg-accent/10 text-primary" : "border-border bg-transparent text-primary hover:bg-muted")} onClick={() => setEnabled((e) => ({ ...e, saldo: !e.saldo }))} disabled={mode !== "saldo"}>Saldo</button>
             </div>
 
             <ResponsiveContainer width="100%" height="100%">

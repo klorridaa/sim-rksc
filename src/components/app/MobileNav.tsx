@@ -30,7 +30,7 @@ export function MobileNav({ activeHref }: { activeHref?: string }) {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "shrink-0 rounded-full border px-3.5 py-2 transition-colors",
+                "shrink-0 rounded-none border px-3.5 py-2 transition-colors",
                 active ? "border-primary bg-primary text-white" : "border-border bg-white text-primary/80"
               )}
             >
@@ -41,7 +41,7 @@ export function MobileNav({ activeHref }: { activeHref?: string }) {
         <button
           type="button"
           onClick={async () => { await apiLogout(); router.replace("/login"); }}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-white px-3.5 py-2 text-destructive"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-none border border-border bg-white px-3.5 py-2 text-destructive"
         >
           <LogOut className="size-3.5" aria-hidden="true" />
           Keluar

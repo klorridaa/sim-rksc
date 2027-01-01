@@ -27,12 +27,12 @@ export function KpiCard({
   const t = toneStyles[tone];
   return (
     <div className={`cipher-card relative overflow-hidden border-l-4 ${t.border} ${hero ? "p-5 md:p-7" : "p-4 md:p-5"} ${hero ? "bg-[linear-gradient(135deg,var(--color-base)_0%,color-mix(in srgb, var(--accent) 8%, white)_100%)]" : ""}`}>
-      {hero ? <div className="pointer-events-none absolute right-0 top-0 h-24 w-24 rounded-full bg-accent/10 blur-2xl" aria-hidden="true" /> : null}
+      {hero ? <div className="pointer-events-none absolute right-0 top-0 h-24 w-24 rounded-none bg-accent/10 blur-2xl" aria-hidden="true" /> : null}
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             {icon ? (
-              <span className={`inline-flex shrink-0 items-center justify-center rounded-[8px] ${t.iconBg} ${t.iconText} ${hero ? "size-10" : "size-8"}`}>
+              <span className={`inline-flex shrink-0 items-center justify-center rounded-none ${t.iconBg} ${t.iconText} ${hero ? "size-10" : "size-8"}`}>
                 {icon}
               </span>
             ) : null}

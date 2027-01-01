@@ -86,7 +86,7 @@ function RiwayatInner() {
         <div className="cipher-card p-4">
           <div className="space-y-3 sm:hidden">
             {filtered.map((b) => (
-              <div key={b.id} className="rounded-xl border bg-muted/50 p-3">
+              <div key={b.id} className="rounded-none border bg-muted/50 p-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="text-xs font-semibold text-muted-foreground">Tanggal</div>

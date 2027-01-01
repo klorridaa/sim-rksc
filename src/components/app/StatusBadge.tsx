@@ -71,7 +71,7 @@ export function StatusBadge({ status, className }: Props) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold",
+        "inline-flex items-center whitespace-nowrap rounded-none border px-2.5 py-1 text-xs font-semibold",
         cfg.bg,
         cfg.fg,
         cfg.bd,

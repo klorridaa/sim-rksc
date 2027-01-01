@@ -38,7 +38,7 @@ export function StatusMatrix({
         <p className="cipher-sub text-xs text-muted-foreground">Klik sel untuk melihat rincian status siswa. Kolom mengikuti jadwal hari kas.</p>
       </div>
 
-      <div className="overflow-x-auto rounded-[6px] border border-border">
+      <div className="overflow-x-auto rounded-none border border-border">
         <table className="min-w-full border-separate border-spacing-0 text-xs">
           <thead>
             <tr className="text-white">
@@ -78,7 +78,7 @@ export function StatusMatrix({
                             date: formatShortDate(cell.date),
                             status: cell.status === "lunas" ? "Lunas" : "Belum bayar",
                           })}
-                          className={`h-6 w-6 rounded-[4px] text-[10px] font-bold transition-transform hover:scale-110 ${cell.status === "lunas" ? "bg-emerald-500 text-white" : "bg-destructive/12 text-destructive"}`}
+                          className={`h-6 w-6 rounded-none text-[10px] font-bold transition-transform hover:scale-110 ${cell.status === "lunas" ? "bg-emerald-500 text-white" : "bg-destructive/12 text-destructive"}`}
                         >
                           {cell.status === "lunas" ? "✓" : "×"}
                         </button>
@@ -96,8 +96,8 @@ export function StatusMatrix({
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-        <span className="inline-flex items-center gap-1.5"><span className="inline-block size-3 rounded-[4px] bg-emerald-500" /> Lunas</span>
-        <span className="inline-flex items-center gap-1.5"><span className="inline-block size-3 rounded-[4px] bg-destructive/60" /> Belum bayar</span>
+        <span className="inline-flex items-center gap-1.5"><span className="inline-block size-3 rounded-none bg-emerald-500" /> Lunas</span>
+        <span className="inline-flex items-center gap-1.5"><span className="inline-block size-3 rounded-none bg-destructive/60" /> Belum bayar</span>
         {selected ? (
           <span className="ml-auto inline-flex items-center gap-2 border-l border-border pl-4 font-bold text-primary">
             {selected.student} · {selected.date}

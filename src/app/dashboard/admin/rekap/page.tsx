@@ -30,7 +30,7 @@ function RekapInner() {
       />
 
       {error ? (
-        <div className="rounded-[10px] border border-destructive/20 bg-destructive/5 p-4 text-sm font-semibold text-destructive">
+        <div className="rounded-none border border-destructive/20 bg-destructive/5 p-4 text-sm font-semibold text-destructive">
           Gagal memuat data rekap: {error}
         </div>
       ) : null}
@@ -47,13 +47,13 @@ function RekapInner() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Cari siswa / NIM"
               aria-label="Cari siswa"
-              className="cipher-input h-9 w-48 rounded-[6px] border border-border bg-white px-3 text-xs text-primary"
+              className="cipher-input h-9 w-48 rounded-none border border-border bg-white px-3 text-xs text-primary"
             />
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as "tunggakan" | "nama")}
               aria-label="Urutkan rekap"
-              className="cipher-input h-9 rounded-[6px] border border-border bg-white px-3 text-xs font-semibold text-primary"
+              className="cipher-input h-9 rounded-none border border-border bg-white px-3 text-xs font-semibold text-primary"
             >
               <option value="tunggakan">Tunggakan terbanyak</option>
               <option value="nama">Nama A–Z</option>

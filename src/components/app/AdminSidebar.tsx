@@ -25,14 +25,14 @@ function NavLink({
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "relative flex items-center gap-3 rounded-[6px] px-3.5 py-2.5 text-sm font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent",
+        "relative flex items-center gap-3 rounded-none px-3.5 py-2.5 text-sm font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent",
         active ? "bg-primary text-white" : "text-primary/75 hover:bg-muted hover:text-primary"
       )}
     >
-      {active ? <span className="absolute left-0 top-1 bottom-1 w-[3px] rounded-full bg-accent" aria-hidden="true" /> : null}
+      {active ? <span className="absolute left-0 top-1 bottom-1 w-[3px] rounded-none bg-accent" aria-hidden="true" /> : null}
       <Icon className={cn("size-4 shrink-0", active ? "text-accent" : "text-muted-foreground")} aria-hidden="true" />
       <span className="flex-1 truncate">{label}</span>
-      {dot ? <span className="inline-flex size-2 rounded-full bg-destructive" aria-label="Ada item baru" /> : null}
+      {dot ? <span className="inline-flex size-2 rounded-none bg-destructive" aria-label="Ada item baru" /> : null}
     </Link>
   );
 }
@@ -78,7 +78,7 @@ export function AdminSidebar({
 
         <div className="border-t border-border px-5 py-4">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <span className="inline-block size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+            <span className="inline-block size-1.5 rounded-none bg-emerald-500" aria-hidden="true" />
             {role === "admin" ? "Panel admin aktif" : "Mode lihat saja"}
           </div>
         </div>

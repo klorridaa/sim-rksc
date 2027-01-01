@@ -77,7 +77,7 @@ function AkunAnggotaSection() {
               </div>
               <div className="space-y-3 sm:hidden">
                 {list.map((u) => (
-                  <div key={u.id} className="rounded-xl border bg-muted/50 p-4">
+                  <div key={u.id} className="rounded-none border bg-muted/50 p-4">
                     <div className="min-w-0">
                       <div className="text-sm font-bold text-primary break-words">{u.namaLengkap}</div>
                       <div className="mt-0.5 text-xs font-semibold text-muted-foreground break-all">{u.email}</div>

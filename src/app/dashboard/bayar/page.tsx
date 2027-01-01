@@ -20,7 +20,7 @@ export default function BayarKasPage() {
 function BayarInner() {
   const { loading, error, me, activeBill, arrearsBill, payBill, bills, memberName, waNumber, qrisOpen, qrisBusy, qrisDataUrl, openQrisFor, submitKonfirmasi } = useMemberPaymentPanel();
 
-  if (loading) return <div className="rounded-[10px] border border-border bg-white p-4 text-sm text-muted-foreground">Memuat data pembayaran...</div>;
+  if (loading) return <div className="rounded-none border border-border bg-white p-4 text-sm text-muted-foreground">Memuat data pembayaran...</div>;
 
   const status = activeBill?.status ?? "belum_bayar";
   const nominal = activeBill?.nominal ?? 0;
@@ -36,16 +36,16 @@ function BayarInner() {
 
   return (
     <div className="space-y-6 pb-32 lg:pb-10">
-      {error ? <div className="rounded-[10px] border border-destructive/20 bg-destructive/5 p-4 text-sm font-semibold text-destructive">{error}</div> : null}
+      {error ? <div className="rounded-none border border-destructive/20 bg-destructive/5 p-4 text-sm font-semibold text-destructive">{error}</div> : null}
       <div>
         <div className="flex items-center gap-3">
-          <span className="h-7 w-1 rounded-full bg-accent" aria-hidden="true" />
+          <span className="h-7 w-1 rounded-none bg-accent" aria-hidden="true" />
           <h1 className="cipher-title text-2xl font-bold tracking-[-0.03em] text-primary sm:text-[28px]">Bayar Kas</h1>
         </div>
         <p className="cipher-sub mt-2 pl-4 text-sm text-muted-foreground">Bayar tagihan kas kelas dan kirim bukti verifikasi.</p>
       </div>
 
-      <div className="rounded-[12px] border border-border bg-white p-4 md:p-5">
+      <div className="rounded-none border border-border bg-white p-4 md:p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Tagihan Kas Anda</div>
@@ -55,7 +55,7 @@ function BayarInner() {
         </div>
 
         <div className="mt-4 space-y-3">
-          <div className="rounded-[12px] border border-border bg-muted p-3">
+          <div className="rounded-none border border-border bg-muted p-3">
             <div className="text-xs font-semibold text-muted-foreground">Kode Konfirmasi</div>
             <div className="mt-1 cipher-num text-lg font-bold tracking-[0.3em] text-primary">{kodeKonfirmasi ? kodeKonfirmasi.toUpperCase() : "-"}</div>
             <div className="mt-1 text-[11px] text-muted-foreground">Kode muncul/setelah klaim untuk verifikasi admin.</div>
@@ -66,7 +66,7 @@ function BayarInner() {
               <div className="text-xs font-semibold text-muted-foreground">Kirim bukti ke WhatsApp admin</div>
               <div>
                 <a href={waLink || undefined} target="_blank" rel="noreferrer" aria-disabled={!waLink} className="block">
-                  <Button className="h-10 w-full rounded-[6px] bg-accent font-semibold text-primary hover:bg-accent/90 sm:w-auto sm:px-6" disabled={!waLink}>Kirim Bukti via WhatsApp</Button>
+                  <Button className="h-10 w-full rounded-none bg-accent font-semibold text-primary hover:bg-accent/90 sm:w-auto sm:px-6" disabled={!waLink}>Kirim Bukti via WhatsApp</Button>
                 </a>
               </div>
             </div>
@@ -74,7 +74,7 @@ function BayarInner() {
             <div>
               <div className="text-sm text-muted-foreground">Tampilkan QRIS, lalu klik &quot;Sudah Bayar / Klaim&quot; untuk dapat kode konfirmasi.</div>
               <div className="mt-3">
-                <Button className="h-10 w-full rounded-[6px] bg-accent text-primary hover:bg-accent/90 sm:w-auto sm:px-6" onClick={() => void openQrisFor(activeBill)} disabled={qrisBusy || !activeBill || nominal <= 0}>
+                <Button className="h-10 w-full rounded-none bg-accent text-primary hover:bg-accent/90 sm:w-auto sm:px-6" onClick={() => void openQrisFor(activeBill)} disabled={qrisBusy || !activeBill || nominal <= 0}>
                   {qrisBusy ? "Menyiapkan QRIS…" : "Tampilkan QRIS"}
                 </Button>
               </div>
@@ -84,7 +84,7 @@ function BayarInner() {
       </div>
 
       {arrearsBill ? (
-        <div className="rounded-[12px] border border-border bg-white p-4 md:p-5">
+        <div className="rounded-none border border-border bg-white p-4 md:p-5">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Tunggakan</div>
@@ -93,14 +93,14 @@ function BayarInner() {
             <StatusBadge status={arrearsBill.status} className="shrink-0" />
           </div>
           <div className="mt-3">
-            <Button className="h-10 w-full rounded-[6px] bg-accent text-primary hover:bg-accent/90 sm:w-auto sm:px-6" onClick={() => void openQrisFor(arrearsBill)} disabled={qrisBusy || Number(arrearsBill.nominal ?? 0) <= 0}>
+            <Button className="h-10 w-full rounded-none bg-accent text-primary hover:bg-accent/90 sm:w-auto sm:px-6" onClick={() => void openQrisFor(arrearsBill)} disabled={qrisBusy || Number(arrearsBill.nominal ?? 0) <= 0}>
               {qrisBusy ? "Menyiapkan QRIS…" : "Tampilkan QRIS Tunggakan"}
             </Button>
           </div>
         </div>
       ) : null}
 
-      <div className="rounded-[12px] border border-border bg-white p-4 md:p-5">
+      <div className="rounded-none border border-border bg-white p-4 md:p-5">
         <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Riwayat Pembayaran Saya</div>
         <div className="mt-4 overflow-x-auto">
           <table className="min-w-full text-sm">

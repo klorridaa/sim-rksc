@@ -45,7 +45,7 @@
   --chart-4: #10B981;
   --chart-5: #FF0020;
 
-  --radius: 0.375rem;
+  --radius: 0rem;
 
   --sidebar: #FFFFFF;
   --sidebar-foreground: #0F1432;
@@ -217,7 +217,7 @@
   }
 
   .cipher-card {
-    @apply rounded-[12px] border border-border bg-white transition-[transform,box-shadow] duration-150;
+    @apply rounded-none border border-border bg-white transition-[transform,box-shadow] duration-150;
   }
 
   .cipher-card-hover:hover {
@@ -265,7 +265,7 @@
   }
 
   .cipher-input {
-    @apply rounded-[6px] border border-border bg-white;
+    @apply rounded-none border border-border bg-white;
   }
 
   .cipher-focus {
