@@ -6,7 +6,6 @@ import {
   LayoutDashboard,
   MessageCircle,
   QrCode,
-  ReceiptText,
   Settings,
   ShieldCheck,
   Users,
@@ -28,7 +27,6 @@ export const KASKELAS_NAV = [
 export const ADMIN_NAV = [
   { href: "/dashboard/admin/verifikasi", label: "Verifikasi", short: "Verif", icon: ShieldCheck },
   { href: "/dashboard/admin/transaksi", label: "Transaksi", short: "Tx", icon: ArrowLeftRight },
-  { href: "/dashboard/admin/tagihan", label: "Kelola Tagihan", short: "Tagihan", icon: ReceiptText },
   { href: "/dashboard/admin/qris", label: "Kelola QRIS", short: "QRIS", icon: QrCode },
   { href: "/dashboard/admin/whatsapp", label: "Kelola WhatsApp", short: "WhatsApp", icon: MessageCircle },
 ] as const;
