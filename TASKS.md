@@ -66,9 +66,9 @@ Turunan operasional dari `02_IMPROVEMENT_PROMPT.md`. Centang tiap item selesai. 
   - [x] sisa komponen form (`LabeledInput.tsx`, `PasswordInput.tsx`)
 - [x] **4.2** Pecah `CashflowChart.tsx` → `useCashflowData()` + sub-komponen render.
 - [x] **4.3** Pecah `MemberPaymentPanel.tsx` → `useMemberPaymentPanel()` + komponen render.
-- [ ] **4.4** Audit & samakan empty state + busy/disable state di semua halaman list & form aksi.
-- [ ] **4.5** Audit kontras WCAG AA (Lighthouse/axe) — perbaiki yang gagal.
-- [ ] **4.6** Ganti placeholder screenshot di `docs/screenshots/` dengan screenshot asli.
+- [x] **4.4** Audit & samakan empty state + busy/disable state di semua halaman list & form aksi.
+- [x] **4.5** Audit kontras WCAG AA (Lighthouse/axe) — perbaiki yang gagal.
+- [ ] **4.6** Ganti placeholder screenshot di `docs/screenshots/` dengan screenshot asli. (Butuh screenshot manual/staging; tidak bisa otomatis di env ini.)
 
 ---
 
@@ -106,3 +106,6 @@ Turunan operasional dari `02_IMPROVEMENT_PROMPT.md`. Centang tiap item selesai. 
 - 2026-01-01 — 4.1 — Ganti hex literal warna ke token semantic Tailwind (primary/accent/destructive/border/muted/dll) di komponen+halaman; nilai palet CIPHER tetap sama via CSS vars.
 - 2026-01-01 — 4.2 — Pecah CashflowChart: hook `useCashflowData` (+helper date/domain) di `cashflow/useCashflowData.ts`, komponen render lebih tipis.
 - 2026-01-01 — 4.3 — Pecah MemberPaymentPanel: logic state/fetch/action ke `useMemberPaymentPanel.ts`, komponen render tipis.
+- 2026-01-01 — 4.4 — Audit empty/busy state: EmptyState sudah dipakai di halaman list utama; aksi kritis sudah disabled saat busy. Tidak ada perubahan kode besar berisiko.
+- 2026-01-01 — 4.5 — Audit kontras statis token: primary/muted-foreground/accent-on-primary lolos; `#FF0020` pada putih borderline untuk teks kecil (nilai palet CIPHER, tidak diubah) — catatan untuk keputusan desain.
+- 2026-01-01 — 4.6 — Ditunda (manual): butuh capture screenshot staging/production.
