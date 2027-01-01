@@ -41,6 +41,14 @@ function DashboardInner() {
       </div>
 
       {role === "member" ? <MemberPaymentPanel /> : null}
+      {kaskelas.error ? (
+        <div className="rounded-[10px] border border-destructive/20 bg-destructive/5 p-4 text-sm font-semibold text-destructive">
+          Gagal memuat ringkasan kas: {kaskelas.error}
+        </div>
+      ) : null}
+      {kaskelas.loading && !kaskelas.data ? (
+        <div className="rounded-[10px] border border-border bg-white p-4 text-sm text-muted-foreground">Memuat ringkasan kas...</div>
+      ) : null}
       {kaskelas.data ? <RefDashboard snapshot={kaskelas.data} /> : null}
     </div>
   );

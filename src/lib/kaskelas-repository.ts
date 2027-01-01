@@ -144,14 +144,86 @@ export async function listKaskelasStudents(): Promise<KaskelasStudent[]> {
     .sort((a, b) => a.nama.localeCompare(b.nama, "id"));
 }
 
+function isoDateOnly(value: string): string {
+  const s = String(value || "").trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const d = new Date(s);
+  if (Number.isNaN(d.getTime())) return todayWibISO();
+  return new Date(d.getTime() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+async function listLegacyKasPayments(settings: KaskelasSettings): Promise<KasPayment[]> {
+  const db = getDb();
+  const [txSnap, billsSnap] = await Promise.all([
+    db.collection(COL.legacyTransactions).where("tipe", "==", "masuk").get(),
+    db.collection("bills").get(),
+  ]);
+  const billUserById = new Map<string, string>();
+  for (const d of billsSnap.docs) {
+    const x = d.data() as FirebaseFirestore.DocumentData;
+    billUserById.set(String(d.id), String(x.user_id ?? ""));
+  }
+  const perDay = Math.max(1, toNumberOrZero(settings.kas_per_hari) || 1000);
+  return txSnap.docs
+    .map((d) => {
+      const x = d.data() as FirebaseFirestore.DocumentData;
+      if (x.voided_at) return null;
+      const jumlah = toNumberOrZero(x.nominal);
+      const tanggal = isoDateOnly(String(x.tanggal_iso ?? x.created_at ?? ""));
+      const billId = String(x.bill_id ?? "");
+      const student_id = (billId && billUserById.get(billId)) || String(x.actor_id ?? "") || "unknown";
+      const hariCover = Math.max(1, Math.round(jumlah / perDay));
+      return {
+        id: String(d.id),
+        student_id,
+        tanggal_bayar: tanggal,
+        jumlah,
+        metode: billId ? "qris" : "manual",
+        cover_dari: tanggal,
+        cover_sampai: tanggal,
+        hari_cover: hariCover,
+        ...(billId ? { bill_id: billId } : {}),
+        created_at: String(x.created_at ?? x.tanggal_iso ?? ""),
+      } satisfies KasPayment;
+    })
+    .filter((p): p is KasPayment => !!p && p.jumlah > 0)
+    .sort((a, b) => String(b.tanggal_bayar).localeCompare(String(a.tanggal_bayar)));
+}
+
+async function listLegacyWithdrawals(): Promise<KaskelasWithdrawal[]> {
+  const db = getDb();
+  const snap = await db.collection(COL.legacyTransactions).where("tipe", "==", "keluar").get();
+  return snap.docs
+    .map((d) => {
+      const x = d.data() as FirebaseFirestore.DocumentData;
+      if (x.voided_at) return null;
+      return {
+        id: String(d.id),
+        tanggal: isoDateOnly(String(x.tanggal_iso ?? x.created_at ?? "")),
+        jumlah: toNumberOrZero(x.nominal),
+        alasan: String(x.keterangan ?? x.kategori ?? "Pengeluaran"),
+        dibuat_oleh: String(x.actor_id ?? "admin"),
+        ...(x.actor_id ? { actor_id: String(x.actor_id) } : {}),
+        created_at: String(x.created_at ?? x.tanggal_iso ?? ""),
+      } satisfies KaskelasWithdrawal;
+    })
+    .filter((w): w is KaskelasWithdrawal => !!w && w.jumlah > 0)
+    .sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
+}
+
 export async function listKasPayments(): Promise<KasPayment[]> {
   const snap = await getDb().collection(COL.payments).get();
-  return snap.docs.map(mapPayment).sort((a, b) => String(b.tanggal_bayar).localeCompare(String(a.tanggal_bayar)));
+  const rows = snap.docs.map(mapPayment).sort((a, b) => String(b.tanggal_bayar).localeCompare(String(a.tanggal_bayar)));
+  if (rows.length > 0) return rows;
+  const settings = await getKaskelasSettings();
+  return listLegacyKasPayments(settings);
 }
 
 export async function listKaskelasWithdrawals(): Promise<KaskelasWithdrawal[]> {
   const snap = await getDb().collection(COL.withdrawals).get();
-  return snap.docs.map(mapWithdrawal).sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
+  const rows = snap.docs.map(mapWithdrawal).sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
+  if (rows.length > 0) return rows;
+  return listLegacyWithdrawals();
 }
 
 export async function getDompetBalance(): Promise<number> {
@@ -429,13 +501,17 @@ export async function revertQrisApprovalPayment(billId: string, actor_id: string
 
 export async function getKaskelasSnapshot(): Promise<KaskelasSnapshot> {
   return cached("kaskelas:snapshot", 10_000, async () => {
-    const [settings, students, payments, withdrawals, dompet] = await Promise.all([
-      getKaskelasSettings(),
+    const settings = await getKaskelasSettings();
+    const [students, payments, withdrawals] = await Promise.all([
       listKaskelasStudents(),
       listKasPayments(),
       listKaskelasWithdrawals(),
-      getDompetBalance(),
     ]);
+    // Sumber utama: kaskelas_* bila ada; fallback ke koleksi utama (transactions/bills/users).
+    const hasKaskelasPayments = !(await getDb().collection(COL.payments).limit(1).get()).empty;
+    const dompet = hasKaskelasPayments
+      ? await getDompetBalance()
+      : Math.max(0, payments.reduce((s, p) => s + p.jumlah, 0) - withdrawals.reduce((s, w) => s + w.jumlah, 0));
     const todayISO = todayWibISO();
     const recap = buildRecapData({ students, payments, settings, todayISO });
     const workingDays = getExpectedWorkingDays(settings, todayISO);
