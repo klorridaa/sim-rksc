@@ -1,15 +1,12 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { toast } from "sonner";
 
 import { AuthGate } from "@/components/app/AuthGate";
-import { QrisPreview } from "@/components/app/QrisPreview";
-import { KaskelasCard, KaskelasPageHeader, KaskelasStatusPill, formatRupiahBulat, useKaskelas } from "@/components/app/kaskelas/KaskelasUI";
-import { apiAdminGetBills, apiGenerateQris, apiGetMe, type QrisResponse } from "@/lib/api-client";
+import { KaskelasCard, KaskelasPageHeader, formatRupiahBulat, useKaskelas } from "@/components/app/kaskelas/KaskelasUI";
+import { apiGetMe } from "@/lib/api-client";
 import { apiKaskelasRecordKas } from "@/lib/kaskelas-client";
-import type { Bill } from "@/lib/app-types";
 
 export default function AdminKasHarianPage() {
   return (
@@ -25,9 +22,6 @@ function KasHarianInner() {
   const [studentId, setStudentId] = React.useState("");
   const [nominal, setNominal] = React.useState("");
   const [busy, setBusy] = React.useState(false);
-  const [bills, setBills] = React.useState<Bill[]>([]);
-  const [qris, setQris] = React.useState<QrisResponse | null>(null);
-  const [qrisBusy, setQrisBusy] = React.useState(false);
   const [role, setRole] = React.useState<"member" | "admin">("member");
   React.useEffect(() => { let m=true; apiGetMe().then((r)=>{ if(m&&r.ok) setRole(r.data.role); }); return ()=>{m=false;}; }, []);
 
@@ -42,18 +36,7 @@ function KasHarianInner() {
       : activeStudents;
   }, [activeStudents, search]);
 
-  React.useEffect(() => {
-    if (role !== "admin") return;
-    let mounted = true;
-    apiAdminGetBills().then((res) => { if (mounted && res.ok) setBills(res.data); });
-    return () => { mounted = false; };
-  }, [role]);
-
   const effectiveStudentId = studentId && filtered.some((s) => s.id === studentId) ? studentId : "";
-  const selected = activeStudents.find((s) => s.id === effectiveStudentId) ?? null;
-  const linkedBill = selected?.user_id
-    ? bills.find((b) => b.memberId === selected.user_id && (b.status === "belum_bayar" || b.status === "menunggu_verifikasi"))
-    : undefined;
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -64,18 +47,8 @@ function KasHarianInner() {
     setBusy(true);
     try {
       const ok = await mutate(() => apiKaskelasRecordKas({ student_id: effectiveStudentId, jumlah }), "Pembayaran kas tersimpan");
-      if (ok) { setNominal(""); setQris(null); }
+      if (ok) setNominal("");
     } finally { setBusy(false); }
-  }
-
-  async function generateStudentQris() {
-    if (!linkedBill) return;
-    setQrisBusy(true);
-    const res = await apiGenerateQris({ billId: linkedBill.id });
-    setQrisBusy(false);
-    if (!res.ok) { toast.error(res.error); return; }
-    setQris(res.data);
-    toast.success("QRIS dinamis dibuat");
   }
 
   return (
@@ -103,7 +76,7 @@ function KasHarianInner() {
               <select
                 id="kasStudent"
                 value={effectiveStudentId}
-                onChange={(e) => { setStudentId(e.target.value); setQris(null); }}
+                onChange={(e) => setStudentId(e.target.value)}
                 required
                 className="cipher-input mt-1 h-10 w-full rounded-[6px] border border-border bg-white px-3 text-sm text-primary"
               >
@@ -147,7 +120,7 @@ function KasHarianInner() {
                   <button
                     key={s.id}
                     type="button"
-                    onClick={() => { setStudentId(s.id); setQris(null); }}
+                    onClick={() => setStudentId(s.id)}
                     className={`rounded-[8px] border px-3 py-2 text-left text-sm transition-colors ${effectiveStudentId === s.id ? "border-accent bg-accent/10" : "border-border bg-white hover:border-primary/30"}`}
                   >
                     <p className="font-bold text-primary">{s.nama}</p>
@@ -165,44 +138,6 @@ function KasHarianInner() {
         </form>
         )}
       </KaskelasCard>
-
-      {role === "admin" ? (
-      <KaskelasCard>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="cipher-title text-base font-bold text-primary">Pembayaran via QRIS</h2>
-            <p className="cipher-sub mt-0.5 text-xs text-muted-foreground">
-              Tagihan QRIS siswa terhubung. Setelah disetujui di <Link href="/dashboard/admin/verifikasi" className="font-bold underline">Verifikasi</Link>, pembayaran otomatis menutup hari kas dan menambah dompet.
-            </p>
-          </div>
-          {linkedBill ? <KaskelasStatusPill text={linkedBill.status} tone="amber" /> : null}
-        </div>
-        {!selected ? (
-          <p className="mt-4 text-sm text-muted-foreground">Pilih siswa terlebih dahulu untuk melihat tagihan QRIS.</p>
-        ) : linkedBill ? (
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
-            <div className="space-y-2 text-sm">
-              <p className="font-bold text-primary">{selected.nama}</p>
-              <p className="text-muted-foreground">Periode: {linkedBill.namaPeriode}</p>
-              <p className="cipher-num font-bold text-primary">{formatRupiahBulat(linkedBill.nominal)}</p>
-              <button
-                type="button"
-                onClick={() => void generateStudentQris()}
-                disabled={qrisBusy}
-                className="cipher-btn mt-2 h-10 rounded-[6px] bg-primary px-4 text-sm font-bold text-white hover:opacity-90 disabled:opacity-50"
-              >
-                {qrisBusy ? "Membuat QRIS…" : "Tampilkan QRIS Dinamis"}
-              </button>
-            </div>
-            <div className="flex justify-center md:justify-end">
-              {qris ? <QrisPreview amount={qris.nominal} dataUrl={qris.dataUrl} /> : <p className="self-center text-xs text-muted-foreground">QRIS belum ditampilkan.</p>}
-            </div>
-          </div>
-        ) : (
-          <p className="mt-4 text-sm text-muted-foreground">Siswa ini belum memiliki tagihan QRIS aktif (atau belum terhubung ke akun anggota).</p>
-        )}
-      </KaskelasCard>
-      ) : null}
     </div>
   );
 }
