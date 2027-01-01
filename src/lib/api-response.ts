@@ -11,7 +11,8 @@ export function apiOk<T>(data: T, status = 200, cacheControl?: string) {
   );
 }
 
-const CLIENT_ERROR_PATTERN = /tidak valid|wajib|tidak ditemukan|sudah terdaftar|tidak bisa|ditolak|harus|terlalu banyak|salah/i;
+// \b pada token tunggal: cegah overmatch substring (mis. "kesalahan" mengandung "salah").
+const CLIENT_ERROR_PATTERN = /tidak valid|\bwajib\b|tidak ditemukan|sudah terdaftar|tidak bisa|\bditolak\b|\bharus\b|terlalu banyak|\bsalah\b/i;
 
 export function apiErr(error: unknown) {
   if (error instanceof AuthError) {
