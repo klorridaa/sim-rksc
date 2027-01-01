@@ -75,7 +75,7 @@ Turunan operasional dari `02_IMPROVEMENT_PROMPT.md`. Centang tiap item selesai. 
 ## FASE 5 — Observability & Operasional
 
 - [x] **5.1** Endpoint `GET /api/health` (cek koneksi Firestore).
-- [ ] **5.2** Vercel Cron untuk `ensureCurrentPeriodBills` (harian), terproteksi secret header.
+- [x] **5.2** Vercel Cron untuk `ensureCurrentPeriodBills` (harian), terproteksi secret header.
 - [ ] **5.3** Setup monitoring uptime eksternal memakai endpoint health di atas.
 
 ---
@@ -110,3 +110,4 @@ Turunan operasional dari `02_IMPROVEMENT_PROMPT.md`. Centang tiap item selesai. 
 - 2026-01-01 — 4.5 — Audit kontras statis token: primary/muted-foreground/accent-on-primary lolos; `#FF0020` pada putih borderline untuk teks kecil (nilai palet CIPHER, tidak diubah) — catatan untuk keputusan desain.
 - 2026-01-01 — 4.6 — Ditunda (manual): butuh capture screenshot staging/production.
 - 2026-01-01 — 5.1 — Tambah `GET /api/health` cek baca Firestore (`settings/app`) -> ok/503.
+- 2026-01-01 — 5.2 — Endpoint cron `GET /api/cron/ensure-bills` (proteksi `CRON_SECRET` bearer/x-cron-secret) + `vercel.json` cron harian 00:17 WIB (17:00 UTC). `.env.example` ditambah CRON_SECRET.
