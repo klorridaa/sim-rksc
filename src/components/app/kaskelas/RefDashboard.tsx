@@ -40,11 +40,6 @@ export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
     }
     return rows;
   }, [snapshot.trend]);
-  const totals = useMemo(() => {
-    const masuk = chartData.length ? chartData[chartData.length - 1].masukKumulatif : 0;
-    const keluar = chartData.length ? chartData[chartData.length - 1].keluarKumulatif : 0;
-    return { masuk, keluar };
-  }, [chartData]);
   return (
     <div className="space-y-5">
       <div className="grid gap-4 lg:grid-cols-3">
@@ -52,25 +47,15 @@ export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
           <div>
             <h2 className="cipher-title text-base font-bold text-primary">Performa Kas</h2>
           </div>
-          <div className="mt-5 grid gap-3 sm:grid-cols-3">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Total Saldo Kas</p>
-              <p className="cipher-num mt-2 text-3xl font-bold text-primary">{formatRupiahBulat(snapshot.saldoKas)}</p>
-            </div>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Total Pemasukan</p>
-              <p className="cipher-num mt-2 text-2xl font-bold text-emerald-600">{formatRupiahBulat(totals.masuk)}</p>
-            </div>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Total Pengeluaran</p>
-              <p className="cipher-num mt-2 text-2xl font-bold text-destructive">{formatRupiahBulat(totals.keluar)}</p>
-            </div>
+          <div className="mt-5">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Total Saldo Kas</p>
+            <p className="cipher-num mt-2 text-3xl font-bold text-primary">{formatRupiahBulat(snapshot.saldoKas)}</p>
           </div>
           <div className="mt-6">
-            <div className="h-[220px] w-full">
+            <div className="h-[260px] min-h-[260px] w-full">
               {chartData.length ? (
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={chartData} margin={{ top: 10, right: 12, left: 8, bottom: 0 }}>
+                  <AreaChart data={chartData} margin={{ top: 10, right: 16, left: 8, bottom: 0 }}>
                     <defs>
                       <linearGradient id="kasMasuk" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="5%" stopColor="#16a34a" stopOpacity={0.35} />
@@ -82,12 +67,12 @@ export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
                       </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                    <XAxis dataKey="label" tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} />
+                    <XAxis dataKey="label" tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} minTickGap={24} />
                     <YAxis tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} tickFormatter={formatRpAxis} width={88} allowDecimals={false} />
                     <Tooltip content={<TrendTooltip />} cursor={{ stroke: "var(--border)", strokeDasharray: "4 4" }} />
                     <Legend verticalAlign="bottom" align="center" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, paddingTop: 10 }} />
-                    <Area type="monotone" dataKey="masukKumulatif" name="Pemasukan (kumulatif)" stroke="#16a34a" strokeWidth={2.5} fill="url(#kasMasuk)" fillOpacity={1} dot={{ r: 4, fill: "#ffffff", stroke: "#16a34a", strokeWidth: 2 }} activeDot={{ r: 6 }} />
-                    <Area type="monotone" dataKey="keluarKumulatif" name="Pengeluaran (kumulatif)" stroke="#dc2626" strokeWidth={2.5} fill="url(#kasKeluar)" fillOpacity={1} dot={{ r: 4, fill: "#ffffff", stroke: "#dc2626", strokeWidth: 2 }} activeDot={{ r: 6 }} />
+                    <Area type="monotone" dataKey="masukKumulatif" name="Pemasukan" stroke="#16a34a" strokeWidth={2.5} fill="url(#kasMasuk)" fillOpacity={1} dot={{ r: 4, fill: "#ffffff", stroke: "#16a34a", strokeWidth: 2 }} activeDot={{ r: 6 }} />
+                    <Area type="monotone" dataKey="keluarKumulatif" name="Pengeluaran" stroke="#dc2626" strokeWidth={2.5} fill="url(#kasKeluar)" fillOpacity={1} dot={{ r: 4, fill: "#ffffff", stroke: "#dc2626", strokeWidth: 2 }} activeDot={{ r: 6 }} />
                   </AreaChart>
                 </ResponsiveContainer>
               ) : (
