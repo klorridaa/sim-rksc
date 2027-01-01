@@ -80,7 +80,7 @@ function RiwayatInner() {
       {filtered.length === 0 ? (
         <EmptyState
           title="Belum ada riwayat"
-          description={filter === "semua" ? "Tagihan akan tampil setelah periode aktif dibuat admin." : "Tidak ada tagihan dengan status ini."}
+          description={filter === "semua" ? "Belum ada tagihan untuk ditampilkan." : "Tidak ada tagihan dengan status ini."}
         />
       ) : (
         <div className="cipher-card p-4">
@@ -89,8 +89,8 @@ function RiwayatInner() {
               <div key={b.id} className="rounded-xl border bg-muted/50 p-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="text-xs font-semibold text-muted-foreground">Periode</div>
-                    <div className="text-sm font-bold text-primary">{b.periode?.label}</div>
+                    <div className="text-xs font-semibold text-muted-foreground">Tanggal</div>
+                    <div className="text-sm font-bold text-primary">{b.waktuKlaimISO ? new Date(b.waktuKlaimISO).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) : "-"}</div>
                   </div>
                   <StatusBadge status={b.status} />
                 </div>
@@ -110,7 +110,7 @@ function RiwayatInner() {
             <Table>
               <thead>
                 <tr className="text-left cipher-th">
-                  <th className="min-w-[120px]">Periode</th>
+                  <th className="min-w-[120px]">Tanggal</th>
                   <th className="min-w-[120px]">Nominal</th>
                   <th className="min-w-[180px]">Status</th>
                   <th className="min-w-[160px]">Kode</th>
@@ -119,7 +119,7 @@ function RiwayatInner() {
               <tbody>
                 {filtered.map((b) => (
                   <tr key={b.id} className="border-t">
-                    <td className="py-3 text-sm font-semibold text-primary">{b.periode?.label}</td>
+                    <td className="py-3 text-sm font-semibold text-primary">{b.waktuKlaimISO ? new Date(b.waktuKlaimISO).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) : "-"}</td>
                     <td className="py-3 text-sm font-semibold text-primary">
                       <CurrencyText value={b.nominal} />
                     </td>

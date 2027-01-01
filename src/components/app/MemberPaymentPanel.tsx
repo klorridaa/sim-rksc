@@ -5,7 +5,7 @@ import { StatusBadge } from "@/components/app/StatusBadge";
 import { PaymentDrawer } from "@/components/app/PaymentDrawer";
 import { Button } from "@/components/ui/button";
 import type { Bill } from "@/lib/app-types";
-import { buildWaLink, formatPeriodeLabel, useMemberPaymentPanel } from "@/components/app/useMemberPaymentPanel";
+import { buildWaLink, useMemberPaymentPanel } from "@/components/app/useMemberPaymentPanel";
 
 export function MemberPaymentPanel() {
   const { loading, error, me, activeBill, arrearsBill, payBill, memberName, waNumber, qrisOpen, qrisBusy, qrisDataUrl, openQrisFor, submitKonfirmasi } = useMemberPaymentPanel();
@@ -15,12 +15,11 @@ export function MemberPaymentPanel() {
 
   const status: Bill["status"] = activeBill?.status ?? "belum_bayar";
   const nominal = activeBill?.nominal ?? 0;
-  const periodeText = formatPeriodeLabel(activeBill?.periode?.label);
   const kodeKonfirmasi = String(activeBill?.kodeKonfirmasi ?? "").trim();
   const alreadyVerified = status === "menunggu_verifikasi" || status === "lunas";
   const waLink = buildWaLink({ waNumber, memberName, nim: me?.nim ?? "", nominal, kodeKonfirmasi });
 
-  // Tampilan bersih: sembunyikan bila periode aktif lunas & tidak ada tunggakan.
+  // Tampilan bersih: sembunyikan bila lunas & tidak ada tunggakan.
   if (status === "lunas" && !arrearsBill) return null;
 
   return (
@@ -28,9 +27,8 @@ export function MemberPaymentPanel() {
       <div className="rounded-[12px] border border-border bg-white p-4 md:p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Tagihan Periode Aktif</div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Tagihan Kas Anda</div>
             <div className="mt-2 text-2xl font-bold text-primary cipher-num">Rp {nominal.toLocaleString("id-ID")}</div>
-            <div className="mt-1 text-sm text-muted-foreground">Periode: {periodeText}</div>
           </div>
           <StatusBadge status={status} className="shrink-0" />
         </div>
@@ -68,12 +66,11 @@ export function MemberPaymentPanel() {
             <div className="min-w-0">
               <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Tunggakan</div>
               <div className="mt-2 text-2xl font-bold text-primary cipher-num">Rp {Number(arrearsBill.nominal ?? 0).toLocaleString("id-ID")}</div>
-              <div className="mt-1 text-sm text-muted-foreground">Periode: {formatPeriodeLabel(arrearsBill.periode?.label)}</div>
             </div>
             <StatusBadge status={arrearsBill.status} className="shrink-0" />
           </div>
           <div className="mt-4">
-            <div className="text-sm text-muted-foreground">Lunasi tunggakan periode lalu agar kas kamu kembali tertib.</div>
+            <div className="text-sm text-muted-foreground">Lunasi tunggakan agar kas kamu kembali tertib.</div>
             <div className="mt-3">
               <Button className="h-10 w-full rounded-[6px] bg-accent text-primary hover:bg-accent/90 sm:w-auto sm:px-6" onClick={() => void openQrisFor(arrearsBill)} disabled={qrisBusy || Number(arrearsBill.nominal ?? 0) <= 0}>
                 {qrisBusy ? "Menyiapkan QRIS…" : "Tampilkan QRIS Tunggakan"}

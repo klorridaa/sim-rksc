@@ -60,7 +60,7 @@ function AdminVerifikasiInner() {
       const name = (b.namaLengkap ?? "").toLowerCase();
       const email = (b.email ?? "").toLowerCase();
       const kode = (b.kodeKonfirmasi ?? "").toLowerCase();
-      return name.includes(qq) || email.includes(qq) || kode.includes(qq) || b.periode.label.toLowerCase().includes(qq);
+      return name.includes(qq) || email.includes(qq) || kode.includes(qq);
     });
   }, [bills, q]);
 
@@ -108,7 +108,7 @@ function AdminVerifikasiInner() {
 
         <div className="flex w-full flex-col gap-2 md:w-auto md:flex-row md:items-center">
           <div className="w-full md:w-[320px]">
-            <Input className="w-full rounded-[6px] border-border" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama/email/kode/periode" />
+            <Input className="w-full rounded-[6px] border-border" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama/email/kode" />
           </div>
           <div className="text-xs font-semibold text-muted-foreground">{pending.length} item</div>
         </div>
@@ -137,9 +137,8 @@ function AdminVerifikasiInner() {
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-3 border-t pt-3 text-xs">
                   <div>
-                    <div className="cipher-th">Periode & Nominal</div>
+                    <div className="cipher-th">Nominal</div>
                     <div className="mt-1 font-bold text-primary cipher-num">{formatRupiah(b.nominal)}</div>
-                    <div className="mt-0.5 font-semibold text-muted-foreground">{b.periode.label}</div>
                   </div>
                   <div>
                     <div className="cipher-th">Kode & Waktu</div>
@@ -184,7 +183,7 @@ function AdminVerifikasiInner() {
               <thead>
                 <tr className="text-left text-white">
                   <th className="whitespace-nowrap bg-primary px-3 py-2.5 font-bold">Siswa</th>
-                  <th className="whitespace-nowrap bg-primary px-3 py-2.5 font-bold">Periode & Nominal</th>
+                  <th className="whitespace-nowrap bg-primary px-3 py-2.5 font-bold">Nominal</th>
                   <th className="whitespace-nowrap bg-primary px-3 py-2.5 font-bold">Kode & Waktu</th>
                   <th className="whitespace-nowrap bg-primary px-3 py-2.5 font-bold">Status</th>
                   <th className="whitespace-nowrap bg-primary px-3 py-2.5 text-right font-bold">Aksi</th>
@@ -199,7 +198,6 @@ function AdminVerifikasiInner() {
                     </td>
                     <td className="border-b border-border bg-white px-3 py-3 align-top">
                       <div className="cipher-num whitespace-nowrap text-sm font-bold text-primary">{formatRupiah(b.nominal)}</div>
-                      <div className="mt-0.5 whitespace-nowrap text-[11px] font-semibold text-muted-foreground">{b.periode.label}</div>
                     </td>
                     <td className="border-b border-border bg-white px-3 py-3 align-top">
                       <div className="cipher-num whitespace-nowrap text-sm font-bold tracking-[0.2em] text-primary">{(b.kodeKonfirmasi ?? "-").slice(0, 8)}</div>
