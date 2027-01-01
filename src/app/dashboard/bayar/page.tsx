@@ -43,7 +43,7 @@ function BayarInner() {
       <div className="rounded-[12px] border border-border bg-white p-4 md:p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Tagihan Periode Aktif</div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Tagihan Kas Anda</div>
             <div className="mt-2 text-2xl font-bold text-primary cipher-num">Rp {nominal.toLocaleString("id-ID")}</div>
           </div>
           <StatusBadge status={status} className="shrink-0" />
