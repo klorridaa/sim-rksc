@@ -65,7 +65,7 @@ Turunan operasional dari `02_IMPROVEMENT_PROMPT.md`. Centang tiap item selesai. 
   - [x] `StatusBadge.tsx`, `ConfirmModal.tsx`, `EmptyState.tsx`
   - [x] sisa komponen form (`LabeledInput.tsx`, `PasswordInput.tsx`)
 - [x] **4.2** Pecah `CashflowChart.tsx` → `useCashflowData()` + sub-komponen render.
-- [ ] **4.3** Pecah `MemberPaymentPanel.tsx` → `usePaymentFlow()` + komponen render.
+- [x] **4.3** Pecah `MemberPaymentPanel.tsx` → `useMemberPaymentPanel()` + komponen render.
 - [ ] **4.4** Audit & samakan empty state + busy/disable state di semua halaman list & form aksi.
 - [ ] **4.5** Audit kontras WCAG AA (Lighthouse/axe) — perbaiki yang gagal.
 - [ ] **4.6** Ganti placeholder screenshot di `docs/screenshots/` dengan screenshot asli.
@@ -105,3 +105,4 @@ Turunan operasional dari `02_IMPROVEMENT_PROMPT.md`. Centang tiap item selesai. 
 - 2026-01-01 — 3.6 — ARCHITECTURE.md diperbarui (struktur lib, keputusan facade 3.1, ttl-cache/errors, field must_change_password).
 - 2026-01-01 — 4.1 — Ganti hex literal warna ke token semantic Tailwind (primary/accent/destructive/border/muted/dll) di komponen+halaman; nilai palet CIPHER tetap sama via CSS vars.
 - 2026-01-01 — 4.2 — Pecah CashflowChart: hook `useCashflowData` (+helper date/domain) di `cashflow/useCashflowData.ts`, komponen render lebih tipis.
+- 2026-01-01 — 4.3 — Pecah MemberPaymentPanel: logic state/fetch/action ke `useMemberPaymentPanel.ts`, komponen render tipis.

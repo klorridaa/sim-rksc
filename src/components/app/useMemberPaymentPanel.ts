@@ -1,0 +1,96 @@
+import * as React from "react";
+import { apiClaimBill, apiGenerateQris, apiGetDashboard, apiGetMe, type ClaimResponse, type MeResponse } from "@/lib/api-client";
+import type { Bill } from "@/lib/app-types";
+import { formatPeriodeLabel as formatPeriodeLabelHuman, getPeriodeKodeIni } from "@/lib/period";
+
+export function digitsOnly(s: string) { return String(s || "").replace(/\D/g, ""); }
+export function formatPeriodeLabel(raw?: string) {
+  const s = String(raw ?? "").trim();
+  if (!s) return "-";
+  return formatPeriodeLabelHuman(s);
+}
+export function buildWaLink({ waNumber, memberName, email, nominal, kodeKonfirmasi }: { waNumber: string; memberName: string; email: string; nominal: number; kodeKonfirmasi: string }) {
+  const digits = digitsOnly(waNumber);
+  const finalKode = kodeKonfirmasi.trim().toUpperCase() || "(tersedia di sistem)";
+  const text = encodeURIComponent(["Halo Bendahara, saya telah melakukan pembayaran kas dengan rincian berikut:", "", `• *Nama:* ${memberName}`, `• *Email:* ${email}`, `• *Nominal:* Rp ${nominal.toLocaleString("id-ID")}`, `• *Kode Konfirmasi:* \`${finalKode}\``, "", "Bukti transfer saya lampirkan di bawah pesan ini. Mohon bantuannya untuk verifikasi. Terima kasih!"].join("\n"));
+  if (!digits) return "";
+  return `https://wa.me/${digits}?text=${text}`;
+}
+
+export function useMemberPaymentPanel() {
+  const [loading, setLoading] = React.useState(true);
+  const [error, setError] = React.useState<string | null>(null);
+  const [me, setMe] = React.useState<MeResponse | null>(null);
+  const [activeBill, setActiveBill] = React.useState<Bill | null>(null);
+  const [arrearsBill, setArrearsBill] = React.useState<Bill | null>(null);
+  const [payBill, setPayBill] = React.useState<Bill | null>(null);
+  const [memberName, setMemberName] = React.useState("Anggota");
+  const [waNumber, setWaNumber] = React.useState("");
+  const [qrisOpen, setQrisOpen] = React.useState(false);
+  const [qrisBusy, setQrisBusy] = React.useState(false);
+  const [qrisDataUrl, setQrisDataUrl] = React.useState<string | undefined>(undefined);
+
+  React.useEffect(() => {
+    let mounted = true;
+    async function run() {
+      setLoading(true);
+      try {
+        const [meRes, dashRes] = await Promise.all([apiGetMe(), apiGetDashboard()]);
+        if (!mounted) return;
+        if (!meRes.ok) { setError(meRes.error); return; }
+        if (!dashRes.ok) { setError(dashRes.error); return; }
+        setMe(meRes.data);
+        setMemberName(meRes.data.namaLengkap || "Anggota");
+        if ("settings" in dashRes.data) {
+          const wa = dashRes.data.settings.waNumbers.find((w) => w.isActive)?.nomor ?? "";
+          setWaNumber(wa);
+          const bills = dashRes.data.bills;
+          const activeCode = String(dashRes.data.settings.periodeAktif || "") || getPeriodeKodeIni(dashRes.data.settings.period.periodeTagihan, new Date());
+          const active = bills.find((b) => String(b.periode?.label) === activeCode) ?? null;
+          const unpaid = bills.filter((b) => b.status === "belum_bayar" || b.status === "ditolak").sort((a, b) => String(a.periode?.label).localeCompare(String(b.periode?.label)));
+          const currentBill = active ?? unpaid[0] ?? bills[0] ?? null;
+          setActiveBill(currentBill);
+          const activeSettled = !active || active.status === "lunas" || active.status === "menunggu_verifikasi";
+          const nextArrears = unpaid.find((b) => String(b.id) !== String(currentBill?.id ?? "")) ?? null;
+          setArrearsBill(activeSettled ? nextArrears : null);
+          setPayBill(currentBill ?? nextArrears ?? null);
+        }
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    }
+    run();
+    return () => { mounted = false; };
+  }, []);
+
+  async function openQrisFor(bill: Bill | null) {
+    if (!bill || qrisBusy) return;
+    try {
+      setQrisBusy(true);
+      setPayBill(bill);
+      setQrisDataUrl(undefined);
+      const qrisRes = await apiGenerateQris({ billId: bill.id });
+      if (!qrisRes.ok) throw new Error(qrisRes.error);
+      setQrisDataUrl(qrisRes.data.dataUrl);
+      setQrisOpen(true);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Gagal menyiapkan QRIS");
+      setQrisOpen(false);
+    } finally {
+      setQrisBusy(false);
+    }
+  }
+
+  async function submitKonfirmasi(): Promise<ClaimResponse> {
+    if (!payBill) throw new Error("Tagihan tidak ditemukan");
+    const res = await apiClaimBill(payBill.id);
+    if (!res.ok) throw new Error(res.error);
+    if (String(res.data.bill.id) === String(activeBill?.id ?? "")) setActiveBill(res.data.bill);
+    if (String(res.data.bill.id) === String(arrearsBill?.id ?? "")) setArrearsBill(null);
+    setQrisOpen(false);
+    setQrisDataUrl(undefined);
+    return res.data;
+  }
+
+  return { loading, error, me, activeBill, arrearsBill, payBill, memberName, waNumber, qrisOpen, qrisBusy, qrisDataUrl, openQrisFor, submitKonfirmasi, formatPeriodeLabel };
+}
