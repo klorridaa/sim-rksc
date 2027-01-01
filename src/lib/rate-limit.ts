@@ -53,7 +53,13 @@ export function rateLimitKey(ip: string, email: string): string {
 
 export function getClientIp(req: Request): string {
   const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) return fwd.split(",")[0]?.trim() || "unknown";
+  if (fwd) {
+    const parts = fwd.split(",").map((p) => p.trim()).filter(Boolean);
+    // Entri TERAKHIR ditambahkan oleh platform (Vercel edge) saat request
+    // masuk — bukan entri pertama, yang bisa diisi bebas oleh client/attacker
+    // sebelum mencapai edge, sehingga tidak bisa dipakai untuk bypass rate limit.
+    if (parts.length) return parts[parts.length - 1];
+  }
   const real = req.headers.get("x-real-ip");
   if (real) return real.trim();
   return "unknown";

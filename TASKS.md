@@ -85,3 +85,4 @@ Turunan operasional dari `02_IMPROVEMENT_PROMPT.md`. Centang tiap item selesai. 
 > Format: `YYYY-MM-DD — item # — ringkasan keputusan/kendala`
 
 - 2026-01-01 — 1.1 — Tambah `src/lib/rate-limit.ts` (sliding window in-memory, best-effort per-instance; env `RATE_LIMIT_UPSTASH_URL/TOKEN` disiapkan sebagai upgrade path). Dipasang di login/register; gagal hit counter, sukses clear. `RateLimitError` (429) ditangani `api-response.ts`. Test+lint+build hijau.
+- 2026-01-01 — 1.1 tindak lanjut — Fix bypass rate limit: `getClientIp()` pakai entri `x-forwarded-for` TERAKHIR (trusted Vercel edge), bukan pertama (spoofable). Tambah limiter email-saja 15/15 menit (defense-in-depth lawan banyak IP ke 1 akun) di login+register; cek/hit/clear kedua key. Test baru getClientIp + email-only. Test+lint+build hijau.

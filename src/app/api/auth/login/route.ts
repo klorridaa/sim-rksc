@@ -3,6 +3,10 @@ import { runRoute, str } from "@/lib/api-response";
 import { createSessionToken, setSessionCookie, verifyPassword } from "@/lib/auth";
 import { assertRateLimit, clearRateLimit, getClientIp, hitRateLimit, rateLimitKey } from "@/lib/rate-limit";
 
+// Defense-in-depth: limiter email-saja lebih longgar (15/15 menit) untuk tahan
+// serangan terdistribusi banyak IP ke 1 akun; limiter IP+email tetap 5/15 menit.
+const EMAIL_LIMIT = { limit: 15, windowMs: 15 * 60 * 1000 };
+
 export async function POST(req: Request) {
   return runRoute(async () => {
     const body = await req.json().catch(() => ({}));
@@ -10,24 +14,30 @@ export async function POST(req: Request) {
     const password = str(body?.password);
     if (!email || !password) throw new Error("email dan password wajib diisi");
 
-    const key = rateLimitKey(getClientIp(req), email);
-    assertRateLimit(key);
+    const ipKey = rateLimitKey(getClientIp(req), email);
+    const emailKey = `email:${email}`;
+    assertRateLimit(ipKey);
+    assertRateLimit(emailKey, EMAIL_LIMIT);
 
     const row = await sheets.getUserByEmail(email);
     if (!row || !(await verifyPassword(password, String(row.password_hash), String(row.salt)))) {
-      hitRateLimit(key);
+      hitRateLimit(ipKey);
+      hitRateLimit(emailKey, EMAIL_LIMIT);
       throw new Error("Email atau password salah");
     }
     if (row.status === "pending") {
-      hitRateLimit(key);
+      hitRateLimit(ipKey);
+      hitRateLimit(emailKey, EMAIL_LIMIT);
       throw new Error("Akun menunggu persetujuan admin");
     }
     if (row.status !== "aktif") {
-      hitRateLimit(key);
+      hitRateLimit(ipKey);
+      hitRateLimit(emailKey, EMAIL_LIMIT);
       throw new Error("Akun ditolak");
     }
 
-    clearRateLimit(key);
+    clearRateLimit(ipKey);
+    clearRateLimit(emailKey);
     const role = row.role === "admin" ? "admin" : "member";
     const token = await createSessionToken({ sub: String(row.id), role, email: String(row.email) });
     await setSessionCookie(token);

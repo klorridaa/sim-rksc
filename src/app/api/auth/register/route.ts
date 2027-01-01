@@ -8,6 +8,10 @@ function validateEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+// Defense-in-depth: limiter email-saja lebih longgar (15/15 menit) untuk tahan
+// serangan terdistribusi banyak IP ke 1 akun; limiter IP+email tetap 5/15 menit.
+const EMAIL_LIMIT = { limit: 15, windowMs: 15 * 60 * 1000 };
+
 export async function POST(req: Request) {
   return runRoute(async () => {
     const body = await req.json().catch(() => ({}));
@@ -15,8 +19,10 @@ export async function POST(req: Request) {
     const email = str(body?.email).trim().toLowerCase();
     const password = str(body?.password);
     const confirmPassword = str(body?.confirmPassword);
-    const key = rateLimitKey(getClientIp(req), email || "unknown");
-    assertRateLimit(key);
+    const ipKey = rateLimitKey(getClientIp(req), email || "unknown");
+    const emailKey = `email:${email || "unknown"}`;
+    assertRateLimit(ipKey);
+    assertRateLimit(emailKey, EMAIL_LIMIT);
 
     try {
       if (!nama) throw new Error("Nama wajib diisi");
@@ -26,10 +32,12 @@ export async function POST(req: Request) {
 
       const { hash, salt } = await hashPassword(password);
       const created = await sheets.createUser({ nama, email, password_hash: hash, salt });
-      clearRateLimit(key);
+      clearRateLimit(ipKey);
+      clearRateLimit(emailKey);
       return toMember(created);
     } catch (err) {
-      hitRateLimit(key);
+      hitRateLimit(ipKey);
+      hitRateLimit(emailKey, EMAIL_LIMIT);
       throw err;
     }
   }, 201);
