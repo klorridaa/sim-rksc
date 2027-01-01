@@ -1,6 +1,6 @@
 "use client";
 
-import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatShortDate, type KaskelasSnapshot } from "@/lib/kaskelas-logic";
 import { KaskelasCard, formatRupiahBulat } from "@/components/app/kaskelas/KaskelasUI";
 import { StatusMonitorBoard } from "@/components/app/kaskelas/StatusMonitorBoard";
@@ -32,18 +32,28 @@ export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
             <p className="cipher-num mt-2 text-4xl font-bold text-primary">{formatRupiahBulat(snapshot.saldoKas)}</p>
           </div>
           <div className="mt-6">
-            <div className="h-[190px] w-full">
+            <div className="h-[220px] w-full">
               {snapshot.trend.length ? (
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={snapshot.trend} margin={{ top: 8, right: 12, left: -18, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                  <AreaChart data={snapshot.trend} margin={{ top: 10, right: 12, left: -18, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="kasMasuk" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#16a34a" stopOpacity={0.35} />
+                        <stop offset="95%" stopColor="#16a34a" stopOpacity={0.02} />
+                      </linearGradient>
+                      <linearGradient id="kasKeluar" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#dc2626" stopOpacity={0.3} />
+                        <stop offset="95%" stopColor="#dc2626" stopOpacity={0.02} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                     <XAxis dataKey="label" tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} />
                     <YAxis tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} />
                     <Tooltip content={<TrendTooltip />} cursor={{ stroke: "var(--border)", strokeDasharray: "4 4" }} />
-                    <Legend verticalAlign="top" align="right" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, paddingBottom: 8 }} />
-                    <Line type="linear" dataKey="masuk" name="Pemasukan" stroke="#16a34a" strokeWidth={2.5} dot={{ r: 5, fill: "#ffffff", stroke: "#16a34a", strokeWidth: 2.5 }} activeDot={{ r: 6 }} />
-                    <Line type="linear" dataKey="keluar" name="Pengeluaran" stroke="#dc2626" strokeWidth={2.5} dot={{ r: 5, fill: "#ffffff", stroke: "#dc2626", strokeWidth: 2.5 }} activeDot={{ r: 6 }} />
-                  </LineChart>
+                    <Legend verticalAlign="bottom" align="center" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, paddingTop: 10 }} />
+                    <Area type="monotone" dataKey="masuk" name="Pemasukan" stroke="#16a34a" strokeWidth={2.5} fill="url(#kasMasuk)" fillOpacity={1} dot={{ r: 4, fill: "#ffffff", stroke: "#16a34a", strokeWidth: 2 }} activeDot={{ r: 6 }} />
+                    <Area type="monotone" dataKey="keluar" name="Pengeluaran" stroke="#dc2626" strokeWidth={2.5} fill="url(#kasKeluar)" fillOpacity={1} dot={{ r: 4, fill: "#ffffff", stroke: "#dc2626", strokeWidth: 2 }} activeDot={{ r: 6 }} />
+                  </AreaChart>
                 </ResponsiveContainer>
               ) : (
                 <p className="text-xs text-muted-foreground">Belum ada pergerakan kas untuk divisualisasikan.</p>
