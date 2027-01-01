@@ -6,45 +6,33 @@ import { formatShortDate, type KaskelasSnapshot } from "@/lib/kaskelas-logic";
 import { KaskelasCard, formatRupiahBulat } from "@/components/app/kaskelas/KaskelasUI";
 import { StatusMonitorBoard } from "@/components/app/kaskelas/StatusMonitorBoard";
 
-type TrendRow = { label: string; masuk: number; keluar: number; masukKumulatif: number; keluarKumulatif: number };
-
-function formatRpAxis(v: number) {
-  const n = Math.round(v);
-  const abs = Math.abs(n);
-  if (abs >= 1_000_000_000) return `Rp ${(n / 1_000_000_000).toLocaleString("id-ID", { maximumFractionDigits: 1 })}M`;
-  if (abs >= 1_000_000) return `Rp ${(n / 1_000_000).toLocaleString("id-ID", { maximumFractionDigits: 1 })}jt`;
-  if (abs >= 1_000) return `Rp ${(n / 1_000).toLocaleString("id-ID", { maximumFractionDigits: 1 })}rb`;
-  return `Rp ${n.toLocaleString("id-ID")}`;
-}
-
-function TrendTooltip({ active, payload }: { active?: boolean; payload?: readonly { payload?: TrendRow }[] }) {
+function TrendTooltip({ active, payload }: { active?: boolean; payload?: readonly { payload?: { label: string; masuk: number; keluar: number } }[] }) {
   const row = payload?.[0]?.payload;
   if (!active || !row) return null;
   return (
     <div className="rounded-none border border-border bg-white px-3 py-2 shadow">
       <div className="text-[11px] text-muted-foreground">{row.label}</div>
       <div className="mt-1 space-y-1">
-        <div className="flex items-center justify-between gap-4"><span className="text-[11px] font-semibold text-muted-foreground">Pemasukan (hari)</span><span className="cipher-num text-[12px] font-bold text-emerald-600">{formatRupiahBulat(row.masuk)}</span></div>
-        <div className="flex items-center justify-between gap-4"><span className="text-[11px] font-semibold text-muted-foreground">Pengeluaran (hari)</span><span className="cipher-num text-[12px] font-bold text-destructive">{formatRupiahBulat(row.keluar)}</span></div>
-        <div className="flex items-center justify-between gap-4"><span className="text-[11px] font-semibold text-muted-foreground">Pemasukan (kumulatif)</span><span className="cipher-num text-[12px] font-bold text-emerald-700">{formatRupiahBulat(row.masukKumulatif)}</span></div>
-        <div className="flex items-center justify-between gap-4"><span className="text-[11px] font-semibold text-muted-foreground">Pengeluaran (kumulatif)</span><span className="cipher-num text-[12px] font-bold text-red-700">{formatRupiahBulat(row.keluarKumulatif)}</span></div>
+        <div className="flex items-center justify-between gap-4"><span className="text-[11px] font-semibold text-muted-foreground">Pemasukan</span><span className="cipher-num text-[12px] font-bold text-emerald-600">{formatRupiahBulat(row.masuk)}</span></div>
+        <div className="flex items-center justify-between gap-4"><span className="text-[11px] font-semibold text-muted-foreground">Pengeluaran</span><span className="cipher-num text-[12px] font-bold text-destructive">{formatRupiahBulat(row.keluar)}</span></div>
       </div>
     </div>
   );
 }
 
 export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
-  const chartData = useMemo<TrendRow[]>(() => {
-    const rows: TrendRow[] = [];
+  const chartData = useMemo(() => {
+    const rows: Array<{ label: string; masuk: number; keluar: number }> = [];
     let masukKumulatif = 0;
     let keluarKumulatif = 0;
     for (const t of snapshot.trend) {
       masukKumulatif += t.masuk;
       keluarKumulatif += t.keluar;
-      rows.push({ label: t.label, masuk: t.masuk, keluar: t.keluar, masukKumulatif, keluarKumulatif });
+      rows.push({ label: t.label, masuk: masukKumulatif, keluar: keluarKumulatif });
     }
     return rows;
   }, [snapshot.trend]);
+
   return (
     <div className="space-y-5">
       <div className="grid gap-4 lg:grid-cols-3">
@@ -54,13 +42,13 @@ export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
           </div>
           <div className="mt-5">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Total Saldo Kas</p>
-            <p className="cipher-num mt-2 text-3xl font-bold text-primary">{formatRupiahBulat(snapshot.saldoKas)}</p>
+            <p className="cipher-num mt-2 text-4xl font-bold text-primary">{formatRupiahBulat(snapshot.saldoKas)}</p>
           </div>
           <div className="mt-6">
-            <div className="h-[180px] min-h-[180px] w-full sm:h-[220px] sm:min-h-[220px]">
+            <div className="h-[220px] w-full">
               {chartData.length ? (
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 4 }}>
+                  <AreaChart data={chartData} margin={{ top: 10, right: 12, left: -18, bottom: 0 }}>
                     <defs>
                       <linearGradient id="kasMasuk" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="5%" stopColor="#16a34a" stopOpacity={0.35} />
@@ -72,12 +60,12 @@ export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
                       </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                    <XAxis dataKey="label" tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} minTickGap={24} />
-                    <YAxis tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} tickFormatter={formatRpAxis} width={52} allowDecimals={false} />
+                    <XAxis dataKey="label" tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} />
                     <Tooltip content={<TrendTooltip />} cursor={{ stroke: "var(--border)", strokeDasharray: "4 4" }} />
                     <Legend verticalAlign="bottom" align="center" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, paddingTop: 10 }} />
-                    <Area type="monotone" dataKey="masukKumulatif" name="Pemasukan" stroke="#16a34a" strokeWidth={2.5} fill="url(#kasMasuk)" fillOpacity={1} dot={{ r: 4, fill: "#ffffff", stroke: "#16a34a", strokeWidth: 2 }} activeDot={{ r: 6 }} />
-                    <Area type="monotone" dataKey="keluarKumulatif" name="Pengeluaran" stroke="#dc2626" strokeWidth={2.5} fill="url(#kasKeluar)" fillOpacity={1} dot={{ r: 4, fill: "#ffffff", stroke: "#dc2626", strokeWidth: 2 }} activeDot={{ r: 6 }} />
+                    <Area type="monotone" dataKey="masuk" name="Pemasukan" stroke="#16a34a" strokeWidth={2.5} fill="url(#kasMasuk)" fillOpacity={1} dot={{ r: 4, fill: "#ffffff", stroke: "#16a34a", strokeWidth: 2 }} activeDot={{ r: 6 }} />
+                    <Area type="monotone" dataKey="keluar" name="Pengeluaran" stroke="#dc2626" strokeWidth={2.5} fill="url(#kasKeluar)" fillOpacity={1} dot={{ r: 4, fill: "#ffffff", stroke: "#dc2626", strokeWidth: 2 }} activeDot={{ r: 6 }} />
                   </AreaChart>
                 </ResponsiveContainer>
               ) : (
