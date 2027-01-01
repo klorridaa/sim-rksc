@@ -46,7 +46,7 @@ export function AdminSidebar({
   const mainNav = role === "admin" ? KASKELAS_NAV : MEMBER_NAV;
 
   return (
-    <aside className="hidden md:fixed md:left-0 md:top-0 md:z-20 md:block md:h-screen md:w-[260px] md:border-r md:border-border md:bg-white">
+    <aside className="hidden lg:fixed lg:left-0 lg:top-0 lg:z-20 lg:block lg:h-screen lg:w-[260px] lg:border-r lg:border-border lg:bg-white">
       <div className="flex h-full flex-col">
         <div className="border-b border-border px-5 py-5">
           <p className="cipher-num text-[11px] font-bold uppercase tracking-[0.28em] text-muted-foreground">KasKelas</p>

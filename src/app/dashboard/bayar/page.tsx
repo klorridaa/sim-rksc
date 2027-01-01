@@ -1,0 +1,137 @@
+"use client";
+
+import * as React from "react";
+
+import { AuthGate } from "@/components/app/AuthGate";
+import { PaymentDrawer } from "@/components/app/PaymentDrawer";
+import { StatusBadge } from "@/components/app/StatusBadge";
+import { Button } from "@/components/ui/button";
+import { buildWaLink, formatPeriodeLabel, useMemberPaymentPanel } from "@/components/app/useMemberPaymentPanel";
+
+export default function BayarKasPage() {
+  return (
+    <AuthGate>
+      <BayarInner />
+    </AuthGate>
+  );
+}
+
+function BayarInner() {
+  const { loading, error, me, activeBill, arrearsBill, payBill, bills, memberName, waNumber, qrisOpen, qrisBusy, qrisDataUrl, openQrisFor, submitKonfirmasi } = useMemberPaymentPanel();
+
+  if (loading) return <div className="rounded-[10px] border border-border bg-white p-4 text-sm text-muted-foreground">Memuat data pembayaran...</div>;
+  if (error) return <div className="rounded-[10px] border border-destructive/20 bg-destructive/5 p-4 text-sm font-semibold text-destructive">{error}</div>;
+
+  const status = activeBill?.status ?? "belum_bayar";
+  const nominal = activeBill?.nominal ?? 0;
+  const periodeText = formatPeriodeLabel(activeBill?.periode?.label);
+  const kodeKonfirmasi = String(activeBill?.kodeKonfirmasi ?? "").trim();
+  const alreadyVerified = status === "menunggu_verifikasi" || status === "lunas";
+  const waLink = buildWaLink({ waNumber, memberName, email: me?.email ?? "", nominal, kodeKonfirmasi });
+
+  const history = [...bills].sort((a, b) => String(b.periode?.label ?? "").localeCompare(String(a.periode?.label ?? "")));
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <div className="flex items-center gap-3">
+          <span className="h-7 w-1 rounded-full bg-accent" aria-hidden="true" />
+          <h1 className="cipher-title text-2xl font-bold tracking-[-0.03em] text-primary sm:text-[28px]">Bayar Kas</h1>
+        </div>
+        <p className="cipher-sub mt-2 pl-4 text-sm text-muted-foreground">Bayar tagihan kas kelas dan kirim bukti verifikasi.</p>
+      </div>
+
+      <div className="rounded-[12px] border border-border bg-white p-4 md:p-5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Tagihan Periode Aktif</div>
+            <div className="mt-2 text-2xl font-bold text-primary cipher-num">Rp {nominal.toLocaleString("id-ID")}</div>
+            <div className="mt-1 text-sm text-muted-foreground">Periode: {periodeText}</div>
+          </div>
+          <StatusBadge status={status} className="shrink-0" />
+        </div>
+
+        <div className="mt-4 space-y-3">
+          <div className="rounded-[12px] border border-border bg-muted p-3">
+            <div className="text-xs font-semibold text-muted-foreground">Kode Konfirmasi</div>
+            <div className="mt-1 cipher-num text-lg font-bold tracking-[0.3em] text-primary">{kodeKonfirmasi ? kodeKonfirmasi.toUpperCase() : "-"}</div>
+            <div className="mt-1 text-[11px] text-muted-foreground">Kode muncul/setelah klaim untuk verifikasi admin.</div>
+          </div>
+
+          {alreadyVerified ? (
+            <div>
+              <div className="text-xs font-semibold text-muted-foreground">Kirim bukti ke WhatsApp admin</div>
+              <div className="mt-2">
+                <a href={waLink} target="_blank" rel="noreferrer" aria-disabled={!waLink}>
+                  <Button className="h-10 w-full rounded-[6px] bg-accent font-semibold text-primary hover:bg-accent/90" disabled={!waLink}>Kirim Bukti via WhatsApp</Button>
+                </a>
+              </div>
+            </div>
+          ) : (
+            <div>
+              <div className="text-sm text-muted-foreground">Tampilkan QRIS, lalu klik &quot;Sudah Bayar / Klaim&quot; untuk dapat kode konfirmasi.</div>
+              <div className="mt-3">
+                <Button className="h-10 w-full rounded-[6px] bg-accent text-primary hover:bg-accent/90 sm:w-auto sm:px-6" onClick={() => void openQrisFor(activeBill)} disabled={qrisBusy || !activeBill || nominal <= 0}>
+                  {qrisBusy ? "Menyiapkan QRIS…" : "Tampilkan QRIS"}
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {arrearsBill ? (
+        <div className="rounded-[12px] border border-border bg-white p-4 md:p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Tunggakan</div>
+              <div className="mt-2 text-2xl font-bold text-primary cipher-num">Rp {Number(arrearsBill.nominal ?? 0).toLocaleString("id-ID")}</div>
+              <div className="mt-1 text-sm text-muted-foreground">Periode: {formatPeriodeLabel(arrearsBill.periode?.label)}</div>
+            </div>
+            <StatusBadge status={arrearsBill.status} className="shrink-0" />
+          </div>
+          <div className="mt-3">
+            <Button className="h-10 w-full rounded-[6px] bg-accent text-primary hover:bg-accent/90 sm:w-auto sm:px-6" onClick={() => void openQrisFor(arrearsBill)} disabled={qrisBusy || Number(arrearsBill.nominal ?? 0) <= 0}>
+              {qrisBusy ? "Menyiapkan QRIS…" : "Tampilkan QRIS Tunggakan"}
+            </Button>
+          </div>
+        </div>
+      ) : null}
+
+      <div className="rounded-[12px] border border-border bg-white p-4 md:p-5">
+        <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Riwayat Pembayaran Saya</div>
+        <div className="mt-4 overflow-x-auto">
+          <table className="min-w-full text-sm">
+            <thead className="bg-muted text-[11px] font-bold uppercase text-muted-foreground">
+              <tr>
+                <th className="px-3 py-2.5 text-left">Periode / Tanggal</th>
+                <th className="px-3 py-2.5 text-right">Nominal</th>
+                <th className="px-3 py-2.5 text-left">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {history.length === 0 ? (
+                <tr><td colSpan={3} className="px-4 py-8 text-center text-muted-foreground">Belum ada riwayat pembayaran.</td></tr>
+              ) : (
+                history.map((b) => (
+                  <tr key={b.id} className="border-b border-border">
+                    <td className="px-3 py-2.5">
+                      <div className="font-semibold text-primary">{formatPeriodeLabel(b.periode?.label)}</div>
+                      <div className="text-[11px] text-muted-foreground">{b.waktuKlaimISO ? new Date(b.waktuKlaimISO).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) : "-"}</div>
+                    </td>
+                    <td className="cipher-num px-3 py-2.5 text-right font-bold text-primary">Rp {Number(b.nominal ?? 0).toLocaleString("id-ID")}</td>
+                    <td className="px-3 py-2.5"><StatusBadge status={b.status} /></td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {qrisOpen && payBill ? (
+        <PaymentDrawer nominal={payBill.nominal ?? 0} memberName={memberName} email={me?.email ?? ""} status={payBill.status ?? "belum_bayar"} waNumber={waNumber} qrisDataUrl={qrisDataUrl} onSubmitKonfirmasi={submitKonfirmasi} />
+      ) : null}
+    </div>
+  );
+}

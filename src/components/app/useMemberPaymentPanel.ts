@@ -24,6 +24,7 @@ export function useMemberPaymentPanel() {
   const [activeBill, setActiveBill] = React.useState<Bill | null>(null);
   const [arrearsBill, setArrearsBill] = React.useState<Bill | null>(null);
   const [payBill, setPayBill] = React.useState<Bill | null>(null);
+  const [bills, setBills] = React.useState<Bill[]>([]);
   const [memberName, setMemberName] = React.useState("Anggota");
   const [waNumber, setWaNumber] = React.useState("");
   const [qrisOpen, setQrisOpen] = React.useState(false);
@@ -45,6 +46,7 @@ export function useMemberPaymentPanel() {
           const wa = dashRes.data.settings.waNumbers.find((w) => w.isActive)?.nomor ?? "";
           setWaNumber(wa);
           const bills = dashRes.data.bills;
+          setBills(bills);
           const activeCode = String(dashRes.data.settings.periodeAktif || "") || getPeriodeKodeIni(dashRes.data.settings.period.periodeTagihan, new Date());
           const active = bills.find((b) => String(b.periode?.label) === activeCode) ?? null;
           const unpaid = bills.filter((b) => b.status === "belum_bayar" || b.status === "ditolak").sort((a, b) => String(a.periode?.label).localeCompare(String(b.periode?.label)));
@@ -92,5 +94,5 @@ export function useMemberPaymentPanel() {
     return res.data;
   }
 
-  return { loading, error, me, activeBill, arrearsBill, payBill, memberName, waNumber, qrisOpen, qrisBusy, qrisDataUrl, openQrisFor, submitKonfirmasi, formatPeriodeLabel };
+  return { loading, error, me, activeBill, arrearsBill, payBill, bills, memberName, waNumber, qrisOpen, qrisBusy, qrisDataUrl, openQrisFor, submitKonfirmasi, formatPeriodeLabel };
 }

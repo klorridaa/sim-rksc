@@ -3,6 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { cn } from "cn";
 
 import { AdminSidebar } from "@/components/app/AdminSidebar";
 import { MobileNavAdmin } from "@/components/app/MobileNavAdmin";
@@ -30,17 +31,17 @@ export default function DashboardShell({ children }: { children: React.ReactNode
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-muted">
       <AdminSidebar activeHref={pathname} role={role} />
-      <div className="min-h-screen md:ml-[260px]">
+      <div className="min-h-screen lg:ml-[260px]">
         <main className="flex min-w-0 flex-1 flex-col">
           <MobileNavAdmin activeHref={pathname} role={role} />
           <header className="sticky top-0 z-30 border-b border-border bg-white">
             <div className="flex h-[52px] items-center justify-between gap-3 px-4 md:px-6">
               <div className="flex items-center gap-3">
-                <div className="relative h-[36px] w-[36px] md:hidden">
+                <div className="relative h-[36px] w-[36px] lg:hidden">
                   <Image src="/assets/brand/CIPHER_Main-Logo_On-Navy.png" alt="CIPHER" fill className="object-contain" />
                 </div>
                 {isAdmin ? (
-                  <div className="relative hidden h-[32px] w-[32px] md:block">
+                  <div className="relative hidden h-[32px] w-[32px] lg:block">
                     <Image src="/assets/brand/CIPHER_LogoIcon_On-Navy.png" alt="CIPHER" fill className="object-contain" sizes="32px" />
                   </div>
                 ) : null}
@@ -53,7 +54,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
             </div>
           </header>
 
-          <div className="flex-1 px-4 py-5 md:px-6">
+          <div className={cn("flex-1 px-4 py-5 md:px-6", !isAdmin ? "pb-24 lg:pb-5" : "")}>
             <div className="mx-auto w-full max-w-[1100px]">{children}</div>
           </div>
         </main>

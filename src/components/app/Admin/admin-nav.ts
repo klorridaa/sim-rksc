@@ -3,6 +3,7 @@ import {
   BriefcaseBusiness,
   ClipboardList,
   LayoutDashboard,
+  QrCode,
   Settings,
   ShieldCheck,
   Users,
@@ -21,9 +22,22 @@ export const KASKELAS_NAV = [
   { href: "/dashboard/admin/pengaturan", label: "Pengaturan", short: "Setting", icon: Settings },
 ] as const;
 
-export const MEMBER_NAV = KASKELAS_NAV.filter((i) =>
-  ["/dashboard", "/dashboard/admin/rekap", "/dashboard/admin/dompet", "/dashboard/admin/penarikan"].includes(i.href)
-);
+export const MEMBER_NAV = [
+  { href: "/dashboard", label: "Dashboard", short: "Beranda", icon: LayoutDashboard },
+  { href: "/dashboard/bayar", label: "Bayar Kas", short: "Bayar", icon: QrCode },
+  { href: "/dashboard/admin/rekap", label: "Rekap & Tunggakan", short: "Rekap", icon: ClipboardList },
+  { href: "/dashboard/admin/dompet", label: "Dompet", short: "Dompet", icon: BriefcaseBusiness },
+  { href: "/dashboard/admin/penarikan", label: "Riwayat Penarikan", short: "Penarikan", icon: ArrowUpRight },
+] as const;
+
+// Bottom nav mobile member (5 slot, tengah menonjol)
+export const MEMBER_BOTTOM_NAV = [
+  { href: "/dashboard", label: "Beranda", icon: LayoutDashboard },
+  { href: "/dashboard/admin/rekap", label: "Rekap", icon: ClipboardList },
+  { href: "/dashboard/bayar", label: "Bayar", icon: QrCode, center: true as const },
+  { href: "/dashboard/admin/dompet", label: "Dompet", icon: Wallet },
+  { href: "/dashboard/admin/penarikan", label: "Penarikan", icon: ArrowUpRight },
+] as const;
 
 export type AdminNotifications = {
   hasPendingVerif: boolean;

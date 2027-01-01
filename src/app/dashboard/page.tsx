@@ -3,10 +3,8 @@
 import * as React from "react";
 
 import { AuthGate } from "@/components/app/AuthGate";
-import { MemberPaymentPanel } from "@/components/app/MemberPaymentPanel";
 import { RefDashboard } from "@/components/app/kaskelas/RefDashboard";
 import { useKaskelas } from "@/components/app/kaskelas/KaskelasUI";
-import { apiGetMe } from "@/lib/api-client";
 
 export default function DashboardPage() {
   return (
@@ -18,16 +16,6 @@ export default function DashboardPage() {
 
 function DashboardInner() {
   const kaskelas = useKaskelas();
-  const [role, setRole] = React.useState<"member" | "admin" | null>(null);
-
-  React.useEffect(() => {
-    let mounted = true;
-    apiGetMe().then((res) => {
-      if (!mounted || !res.ok) return;
-      setRole(res.data.role);
-    });
-    return () => { mounted = false; };
-  }, []);
 
   return (
     <div className="space-y-6">
@@ -48,7 +36,6 @@ function DashboardInner() {
         <div className="rounded-[10px] border border-border bg-white p-4 text-sm text-muted-foreground">Memuat ringkasan kas...</div>
       ) : null}
       {kaskelas.data ? <RefDashboard snapshot={kaskelas.data} /> : null}
-      {role === "member" ? <MemberPaymentPanel /> : null}
     </div>
   );
 }
