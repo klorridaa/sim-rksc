@@ -6,8 +6,8 @@ import { AuthGate } from "@/components/app/AuthGate";
 import { PaymentDrawer } from "@/components/app/PaymentDrawer";
 import { StatusBadge } from "@/components/app/StatusBadge";
 import { Button } from "@/components/ui/button";
-import { buildWaLink, useMemberPaymentPanel } from "@/components/app/useMemberPaymentPanel";
-import { InvoiceShareButton } from "@/components/app/InvoiceShareButton";
+import { useMemberPaymentPanel } from "@/components/app/useMemberPaymentPanel";
+import { buildInvoiceWaText, buildWaUrl } from "@/lib/share-invoice";
 
 export default function BayarKasPage() {
   return (
@@ -26,7 +26,11 @@ function BayarInner() {
   const nominal = activeBill?.nominal ?? 0;
   const kodeKonfirmasi = String(activeBill?.kodeKonfirmasi ?? "").trim();
   const alreadyVerified = status === "menunggu_verifikasi" || status === "lunas";
-  const waLink = buildWaLink({ waNumber, memberName, nim: me?.nim ?? "", nominal, kodeKonfirmasi });
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const waText = activeBill
+    ? buildInvoiceWaText({ id: activeBill.id, kode: kodeKonfirmasi || activeBill.kodeKonfirmasi || "-", nama: memberName, nim: me?.nim ?? "", nominal, status }, origin)
+    : "";
+  const waLink = buildWaUrl(waNumber, waText);
 
   const history = [...bills].sort((a, b) => String(b.periode?.label ?? "").localeCompare(String(a.periode?.label ?? "")));
 
@@ -60,25 +64,10 @@ function BayarInner() {
           {alreadyVerified ? (
             <div className="space-y-2">
               <div className="text-xs font-semibold text-muted-foreground">Kirim bukti ke WhatsApp admin</div>
-              <div className="grid gap-2 sm:grid-cols-2">
-                <a href={waLink} target="_blank" rel="noreferrer" aria-disabled={!waLink} className="block">
-                  <Button className="h-10 w-full rounded-[6px] bg-accent font-semibold text-primary hover:bg-accent/90" disabled={!waLink}>Kirim Bukti via WhatsApp</Button>
+              <div>
+                <a href={waLink || undefined} target="_blank" rel="noreferrer" aria-disabled={!waLink} className="block">
+                  <Button className="h-10 w-full rounded-[6px] bg-accent font-semibold text-primary hover:bg-accent/90 sm:w-auto sm:px-6" disabled={!waLink}>Kirim Bukti via WhatsApp</Button>
                 </a>
-                {activeBill ? (
-                  <InvoiceShareButton
-                    waNumber={waNumber}
-                    className="h-10 w-full rounded-[6px] border-border font-semibold"
-                    data={{
-                      id: activeBill.id,
-                      kode: kodeKonfirmasi || activeBill.kodeKonfirmasi || "-",
-                      nama: memberName,
-                      nim: me?.nim ?? "",
-                      nominal,
-                      tanggal: activeBill.waktuKlaimISO || new Date().toISOString(),
-                      status,
-                    }}
-                  />
-                ) : null}
               </div>
             </div>
           ) : (
