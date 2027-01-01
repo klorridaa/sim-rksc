@@ -36,9 +36,9 @@ export function MobileNavAdmin({
     return (
       <nav
         aria-label="Navigasi utama"
-        className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-white shadow-lg lg:hidden"
+        className="fixed bottom-0 left-0 right-0 z-50 overflow-visible border-t border-border bg-white shadow-lg lg:hidden"
       >
-        <div className="mx-auto grid h-[72px] max-w-lg grid-cols-5 items-end px-2 pb-[max(env(safe-area-inset-bottom),8px)]">
+        <div className="mx-auto grid h-[72px] max-w-lg grid-cols-5 items-end overflow-visible px-2 pb-[max(env(safe-area-inset-bottom),8px)]">
           {MEMBER_BOTTOM_NAV.map((item) => {
             const active = activeHref === item.href;
             const Icon = item.icon;
@@ -52,7 +52,7 @@ export function MobileNavAdmin({
                   className="flex flex-col items-center justify-end gap-1"
                 >
                   <span className={cn(
-                    "-mt-5 grid size-14 place-items-center rounded-none border-4 border-white bg-accent text-primary transition-transform active:scale-95",
+                    "-mt-5 grid size-14 place-items-center rounded-none border-4 border-white bg-accent text-primary shadow-[0_8px_18px_rgba(255,170,1,0.35)] transition-transform active:scale-95",
                     active ? "ring-2 ring-primary/20" : ""
                   )}>
                     <Icon className="size-6" aria-hidden="true" />
@@ -91,9 +91,9 @@ export function MobileNavAdmin({
     <>
       <nav
         aria-label="Navigasi utama"
-        className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-white shadow-lg lg:hidden"
+        className="fixed bottom-0 left-0 right-0 z-50 overflow-visible border-t border-border bg-white shadow-lg lg:hidden"
       >
-        <div className="mx-auto grid h-[72px] max-w-lg grid-cols-5 items-end px-2 pb-[max(env(safe-area-inset-bottom),8px)]">
+        <div className="mx-auto grid h-[72px] max-w-lg grid-cols-5 items-end overflow-visible px-2 pb-[max(env(safe-area-inset-bottom),8px)]">
           {ADMIN_BOTTOM_NAV.map((item) => {
             const Icon = item.icon;
             const active = "menu" in item ? (open || drawerActive) : activeHref === item.href;
@@ -107,7 +107,7 @@ export function MobileNavAdmin({
                   className="flex flex-col items-center justify-end gap-1"
                 >
                   <span className={cn(
-                    "-mt-5 grid size-14 place-items-center rounded-none border-4 border-white bg-accent text-primary transition-transform active:scale-95",
+                    "-mt-5 grid size-14 place-items-center rounded-none border-4 border-white bg-accent text-primary shadow-[0_8px_18px_rgba(255,170,1,0.35)] transition-transform active:scale-95",
                     active ? "ring-2 ring-primary/20" : ""
                   )}>
                     <Icon className="size-6" aria-hidden="true" />
