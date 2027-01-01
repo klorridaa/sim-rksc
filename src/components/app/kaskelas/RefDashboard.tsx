@@ -22,13 +22,6 @@ function TrendTooltip({ active, payload }: { active?: boolean; payload?: readonl
 export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
   return (
     <div className="space-y-5">
-      <div className="grid gap-4 grid-cols-1">
-        <KaskelasCard>
-          <p className="text-xs font-semibold text-muted-foreground">Total Saldo Kas</p>
-          <p className="cipher-num mt-4 text-2xl font-bold text-emerald-600 sm:text-3xl">{formatRupiahBulat(snapshot.saldoKas)}</p>
-        </KaskelasCard>
-      </div>
-
       <div className="grid gap-4 lg:grid-cols-3">
         <KaskelasCard className="lg:col-span-2">
           <div>
