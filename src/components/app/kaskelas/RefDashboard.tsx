@@ -99,7 +99,7 @@ export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
                 const student = snapshot.students.find((s) => s.id === tx.student_id);
                 return (
                   <li key={`masuk-${tx.id}`} className="flex items-center gap-3">
-                    <span className="size-2 shrink-0 rounded-none bg-accent" />
+                    <span className="size-2 shrink-0 rounded-none bg-emerald-500" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-bold text-primary">{student?.nama ?? "Siswa"}</p>
                       <p className="cipher-sub text-[11px] text-muted-foreground">{formatShortDate(tx.tanggal)} · {tx.metode}</p>
