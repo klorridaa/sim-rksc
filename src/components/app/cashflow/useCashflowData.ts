@@ -135,7 +135,7 @@ export function useCashflowData(transactions: Transaction[], range: DateRange) {
   }, [isAll, range.from, range.to]);
 
   const yDomain = React.useMemo(() => buildDomain(points, mode, enabled), [points, mode, enabled]);
-  const showDots = points.length <= 2;
+  const showDots = points.length <= 14;
   const isSinglePoint = points.length === 1;
   const yAxisWidth = React.useMemo(() => {
     const [min, max] = yDomain;

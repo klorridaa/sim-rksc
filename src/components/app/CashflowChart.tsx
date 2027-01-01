@@ -33,6 +33,13 @@ function ChartTooltip({ active, payload }: { active?: boolean; payload?: readonl
 
 export function CashflowChart({ transactions, range, onRangeChange }: { transactions: Transaction[]; range: DateRange; onRangeChange: (next: DateRange) => void }) {
   const { mode, enabled, setEnabled, setModeAndDefaults, points, quickActive, yDomain, showDots } = useCashflowData(transactions, range);
+  const totals = React.useMemo(() => {
+    let masuk = 0;
+    let keluar = 0;
+    for (const p of points) { masuk += p.masuk; keluar += p.keluar; }
+    const saldoAkhir = points.length ? points[points.length - 1].saldo : 0;
+    return { masuk, keluar, saldoAkhir };
+  }, [points]);
 
   return (
     <div className="w-full">
@@ -65,6 +72,21 @@ export function CashflowChart({ transactions, range, onRangeChange }: { transact
         </div>
       </div>
 
+      <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <div className="rounded-none border border-border bg-white px-3 py-2">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Total Pemasukan</div>
+          <div className="mt-1 cipher-num text-base font-bold text-emerald-600">{formatRp(totals.masuk)}</div>
+        </div>
+        <div className="rounded-none border border-border bg-white px-3 py-2">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Total Pengeluaran</div>
+          <div className="mt-1 cipher-num text-base font-bold text-destructive">{formatRp(totals.keluar)}</div>
+        </div>
+        <div className="rounded-none border border-border bg-white px-3 py-2">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Saldo Akhir</div>
+          <div className="mt-1 cipher-num text-base font-bold text-primary">{formatRp(totals.saldoAkhir)}</div>
+        </div>
+      </div>
+
       {points.length === 0 ? (
         <div className="mt-3 flex h-[260px] items-center justify-center rounded-none border border-dashed border-border bg-white">
           <div className="text-center">
@@ -94,8 +116,8 @@ export function CashflowChart({ transactions, range, onRangeChange }: { transact
                 <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} tickLine={false} axisLine={false} allowDecimals={false} domain={yDomain} tickFormatter={formatRpAxis} width={96} />
                 <Tooltip cursor={{ stroke: "var(--muted-foreground)", strokeDasharray: "4 4", strokeWidth: 1 }} content={<ChartTooltip />} isAnimationActive={false} />
                 {mode === "saldo" && yDomain[0] < 0 && yDomain[1] > 0 ? <ReferenceLine y={0} stroke="var(--border)" strokeDasharray="4 4" /> : null}
-                {mode === "arusKas" && enabled.masuk ? <Bar dataKey="masuk" name="Pemasukan" fill="var(--color-emerald-500, #10B981)" radius={[4, 4, 0, 0]} maxBarSize={40} isAnimationActive={false} /> : null}
-                {mode === "arusKas" && enabled.keluar ? <Bar dataKey="keluar" name="Pengeluaran" fill="var(--destructive)" radius={[4, 4, 0, 0]} maxBarSize={40} isAnimationActive={false} /> : null}
+                {mode === "arusKas" && enabled.masuk ? <Bar dataKey="masuk" name="Pemasukan" fill="var(--color-emerald-500, #10B981)" radius={[0, 0, 0, 0]} maxBarSize={40} isAnimationActive={false} /> : null}
+                {mode === "arusKas" && enabled.keluar ? <Bar dataKey="keluar" name="Pengeluaran" fill="var(--destructive)" radius={[0, 0, 0, 0]} maxBarSize={40} isAnimationActive={false} /> : null}
                 {mode === "saldo" && enabled.saldo ? <Area type="monotone" dataKey="saldo" name="Saldo" stroke="var(--accent)" strokeWidth={2} fill="url(#saldoFill)" dot={showDots ? { r: 4, fill: "var(--accent)", stroke: "var(--color-base)", strokeWidth: 2 } : false} activeDot={{ r: 5, fill: "var(--accent)", stroke: "var(--color-base)", strokeWidth: 2 }} isAnimationActive={false} /> : null}
               </ComposedChart>
             </ResponsiveContainer>
