@@ -211,7 +211,7 @@ function KasHarianInner() {
             )}
           </div>
           <div className="md:col-span-2">
-            <button type="submit" disabled={busy || !effectiveStudentId} className="cipher-btn h-11 w-full rounded-[6px] bg-emerald-600 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50">
+            <button type="submit" disabled={busy || !effectiveStudentId} className="cipher-btn h-11 w-full rounded-[6px] bg-primary text-sm font-bold text-white hover:opacity-90 disabled:opacity-50">
               {busy ? "Menyimpan…" : "Catat Pembayaran"}
             </button>
           </div>
