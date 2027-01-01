@@ -36,7 +36,7 @@ Turunan operasional dari `02_IMPROVEMENT_PROMPT.md`. Centang tiap item selesai. 
 ## FASE 2 — Hardening Tambahan (P1)
 
 - [x] **2.1** Validasi `qris_static` (CRC check) saat `PATCH /api/admin/settings`.
-- [ ] **2.2** Perkaya `detail` di semua audit log yang sebelumnya generic/kosong.
+- [x] **2.2** Perkaya `detail` di semua audit log yang sebelumnya generic/kosong.
 - [ ] **2.3** (Opsional) Lockout progresif per-akun setelah N percobaan login gagal.
 - [ ] Update `01_CODE_REVIEW_FINDINGS.md`: tandai item S6/S9/S11 selesai dengan catatan tanggal & commit.
 
@@ -94,3 +94,4 @@ Turunan operasional dari `02_IMPROVEMENT_PROMPT.md`. Centang tiap item selesai. 
 - 2026-01-01 — 1.5 — Reset password admin-assisted. Field opsional `must_change_password` di `SheetUser`/`Member` (default false, non-destructive). `generateSecureCode/generateTemporaryPassword` (12 char, unambiguous, rejection sampling) reuse generator qris. Endpoint admin `POST /api/admin/users/[id]/reset-password` hash temp password, set flag true, audit tanpa plaintext, return temp password sekali. `POST /api/auth/change-password` (allow must-change) validasi+hash+clear flag+issue sesi baru. `MustChangePasswordError` + `requireAuth/requireAdmin` default block (allowlist hanya me/change-password). Proxy redirect paksa ke `/force-password-change`; login bawa `mustChangePassword`. Halaman `/force-password-change`. Caveat sesi stateless didokumentasi di repo+`ARCHITECTURE.md` §7. Test repo+auth. Test+lint+build hijau.
 - 2026-01-01 — 1.6 — Security headers di `next.config.ts` (X-Frame-Options DENY, nosniff, Referrer-Policy strict-origin-when-cross-origin, Permissions-Policy minimal, CSP dasar self+data/blob+unsafe-inline style/script+connect https). Tidak ada CDN eksternal (next/font self-host). Test+lint+build hijau.
 - 2026-01-01 — 2.1 — `PATCH /api/admin/settings` validasi `qris_static` non-kosong dengan `verifyQrisCrc()`; kosong diizinkan (clear). Export `validatePatch` untuk test. Test+lint+build hijau.
+- 2026-01-01 — 2.2 — Audit detail diperkaya (tanpa data sensitif): bills.create/claim/verify(include periode/nominal/user/kode/aksi), users.setStatus/setNominal(label eksplisit), transactions.create tambah kategori. transactions.remove/void sudah informatif dari 1.4; settings.update tetap daftar key (hindari nilai qris_static). Test+lint+build hijau.

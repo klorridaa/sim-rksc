@@ -262,7 +262,7 @@ export const repository = {
       actor_id: actor_id || "admin",
       action: "users.setStatus",
       target: id,
-      detail: String(status),
+      detail: `status:${status}`,
     });
 
     const snap = await getDb().collection(COL.users).doc(id).get();
@@ -282,7 +282,7 @@ export const repository = {
       actor_id: actor_id || "admin",
       action: "users.setNominal",
       target: id,
-      detail: String(nominal),
+      detail: `nominal_override:${nominal}`,
     });
 
     const snap = await getDb().collection(COL.users).doc(id).get();
@@ -402,7 +402,7 @@ export const repository = {
       actor_id: p.actor_id || "system",
       action: "bills.create",
       target: id,
-      detail: String(bill.periode),
+      detail: `periode:${bill.periode}|nominal:${bill.nominal}|user:${bill.user_id}`,
     });
 
     return bill;
@@ -431,7 +431,7 @@ export const repository = {
       actor_id: actor_id || bill.user_id,
       action: "bills.claim",
       target: billId,
-      detail: String(kode_konfirmasi),
+      detail: `periode:${bill.periode}|nominal:${bill.nominal}|kode:${String(kode_konfirmasi)}`,
     });
 
     const snap2 = await ref.get();
@@ -468,7 +468,7 @@ export const repository = {
         actor_id: actor_id || "admin",
         action: "bills.verify",
         target: billId,
-        detail: "approve",
+        detail: `approve|periode:${bill.periode}|nominal:${bill.nominal}|user:${bill.user_id}`,
       });
     } else {
       await ref.update({
@@ -484,7 +484,7 @@ export const repository = {
         actor_id: actor_id || "admin",
         action: "bills.verify",
         target: billId,
-        detail: "reject",
+        detail: `reject|periode:${bill.periode}|nominal:${bill.nominal}|user:${bill.user_id}`,
       });
     }
 
@@ -593,7 +593,7 @@ export const repository = {
       actor_id: p.actor_id || "admin",
       action: "transactions.create",
       target: id,
-      detail: `${tx.tipe} ${tx.nominal}`,
+      detail: `${tx.tipe}|${tx.kategori}|${tx.nominal}`,
     });
 
     return tx;
