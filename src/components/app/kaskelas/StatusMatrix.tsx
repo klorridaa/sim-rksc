@@ -55,7 +55,7 @@ export function StatusMatrix({
         </div>
       </div>
 
-      <div className="max-h-[460px] overflow-auto rounded-[6px] border border-border">
+      <div className="overflow-x-auto rounded-[6px] border border-border">
         <table className="min-w-full border-separate border-spacing-0 text-xs">
           <thead>
             <tr className="text-white">
