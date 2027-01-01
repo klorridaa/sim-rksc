@@ -134,20 +134,22 @@ export async function listKaskelasStudents(): Promise<KaskelasStudent[]> {
   const students = snap.docs.map(mapStudent).sort((a, b) => a.nama.localeCompare(b.nama, "id"));
   if (students.length > 0) return students;
 
-  // Fallback sinkron: pakai akun anggota aktif bila kaskelas_students belum ada.
-  const usersSnap = await db.collection("users").where("role", "==", "anggota").where("status", "==", "aktif").get();
+  // Fallback sinkron: pakai akun anggota terdaftar bila kaskelas_students belum ada.
+  const usersSnap = await db.collection("users").where("role", "==", "anggota").get();
   return usersSnap.docs
     .map((d) => {
       const x = d.data() as FirebaseFirestore.DocumentData;
+      const status = String(x.status ?? "aktif");
       return {
         id: String(d.id),
         nama: String(x.nama ?? x.email ?? "Anggota"),
         nis: String(x.nim ?? ""),
-        aktif: true,
+        aktif: status !== "ditolak" && status !== "nonaktif",
         tanggal_daftar: String(x.created_at ?? ""),
         user_id: String(d.id),
       } satisfies KaskelasStudent;
     })
+    .filter((s) => s.aktif)
     .sort((a, b) => a.nama.localeCompare(b.nama, "id"));
 }
 
@@ -341,16 +343,38 @@ export async function recordKasPayment(p: {
   const settings = await getKaskelasSettings();
   const jumlah = toNumberOrZero(p.jumlah);
   const minimum = settings.kas_per_hari || 1000;
-  if (jumlah < minimum) throw new ValidationError(`Nominal minimal setara 1 hari kas (Rp ${minimum.toLocaleString("id-ID")})`);
+  const unit = (settings.mode_periode ?? "harian") === "mingguan" ? "minggu" : "hari";
+  if (jumlah < minimum) throw new ValidationError(`Nominal minimal setara 1 ${unit} kas (Rp ${minimum.toLocaleString("id-ID")})`);
 
   const metode = p.metode === "qris" ? "qris" : "manual";
   const tanggalBayar = todayWibISO();
   const paymentId = uid("KAS");
 
+  // Resolve siswa: kaskelas_students, lalu fallback users (id = user doc id) agar kompatibel dgn list fallback.
+  const studentId = String(p.student_id);
+  let studentSnap = await db.collection(COL.students).doc(studentId).get();
+  if (!studentSnap.exists) {
+    const userSnap = await db.collection("users").doc(studentId).get();
+    if (!userSnap.exists) throw new ValidationError("Siswa tidak ditemukan");
+    const u = userSnap.data() as FirebaseFirestore.DocumentData;
+    const status = String(u.status ?? "aktif");
+    const seeded: KaskelasStudent = {
+      id: studentId,
+      nama: String(u.nama ?? u.email ?? "Anggota"),
+      nis: String(u.nim ?? ""),
+      aktif: status !== "ditolak" && status !== "nonaktif",
+      tanggal_daftar: String(u.created_at ?? todayWibISO()),
+      user_id: studentId,
+    };
+    await db.collection(COL.students).doc(studentId).set(seeded, { merge: true });
+    invalidateKaskelasCache();
+    studentSnap = await db.collection(COL.students).doc(studentId).get();
+  }
+
   const result = await db.runTransaction(async (tx) => {
-    const studentSnap = await tx.get(db.collection(COL.students).doc(String(p.student_id)));
-    if (!studentSnap.exists) throw new ValidationError("Siswa tidak ditemukan");
-    const student = mapStudent(studentSnap as unknown as FirebaseFirestore.QueryDocumentSnapshot);
+    const freshSnap = await tx.get(db.collection(COL.students).doc(studentId));
+    if (!freshSnap.exists) throw new ValidationError("Siswa tidak ditemukan");
+    const student = mapStudent(freshSnap as unknown as FirebaseFirestore.QueryDocumentSnapshot);
     if (!student.aktif) throw new ValidationError("Siswa nonaktif tidak bisa menerima pembayaran kas");
 
     const ownSnap = await tx.get(db.collection(COL.payments).where("student_id", "==", student.id));

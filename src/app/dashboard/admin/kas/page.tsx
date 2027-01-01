@@ -17,7 +17,7 @@ export default function AdminKasHarianPage() {
 }
 
 function KasHarianInner() {
-  const { data, loading, mutate } = useKaskelas();
+  const { data, loading, error, mutate } = useKaskelas();
   const [search, setSearch] = React.useState("");
   const [studentId, setStudentId] = React.useState("");
   const [nominal, setNominal] = React.useState("");
@@ -42,8 +42,9 @@ function KasHarianInner() {
     e.preventDefault();
     const jumlah = Number(nominal);
     const min = data?.settings.kas_per_hari ?? 1000;
+    const unit = (data?.settings.mode_periode ?? "harian") === "mingguan" ? "minggu" : "hari";
     if (!effectiveStudentId) { toast.error("Pilih siswa terlebih dahulu"); return; }
-    if (!jumlah || jumlah < min) { toast.error(`Nominal minimal setara 1 hari kas (${formatRupiahBulat(min)})`); return; }
+    if (!jumlah || jumlah < min) { toast.error(`Nominal minimal setara 1 ${unit} kas (${formatRupiahBulat(min)})`); return; }
     setBusy(true);
     try {
       const ok = await mutate(() => apiKaskelasRecordKas({ student_id: effectiveStudentId, jumlah }), "Pembayaran kas tersimpan");
@@ -53,8 +54,9 @@ function KasHarianInner() {
 
   return (
     <div className="space-y-5">
-      <KaskelasPageHeader eyebrow="Transaksi" title="Kas Harian" subtitle="Catat pembayaran kas siswa. Pembayaran otomatis menutup hari kas berjalan dan menambah saldo dompet." />
+      <KaskelasPageHeader title="Kas Harian" subtitle="Catat pembayaran kas siswa. Pembayaran otomatis tercatat dan menambah saldo dompet." />
 
+      {error ? <div className="rounded-[10px] border border-destructive/20 bg-destructive/5 p-4 text-sm font-semibold text-destructive">Gagal memuat data: {error}</div> : null}
       <KaskelasCard>
         {role !== "admin" ? (
           <p className="text-sm text-muted-foreground">Mode lihat saja. Hanya admin/bendahara yang bisa mencatat pembayaran kas harian.</p>
@@ -87,12 +89,12 @@ function KasHarianInner() {
               </select>
             </div>
             <div>
-              <label htmlFor="kasAmount" className="text-xs font-semibold text-muted-foreground">Nominal (Rp) · {formatRupiahBulat(data?.settings.kas_per_hari ?? 1000)} / hari</label>
+              <label htmlFor="kasAmount" className="text-xs font-semibold text-muted-foreground">Nominal (Rp) · {formatRupiahBulat(data?.settings.kas_per_hari ?? 1000)} / {(data?.settings.mode_periode ?? "harian") === "mingguan" ? "minggu" : "hari"}</label>
               <input
                 id="kasAmount"
                 type="number"
                 min={data?.settings.kas_per_hari ?? 1000}
-                step={1000}
+                step={500}
                 value={nominal}
                 onChange={(e) => setNominal(e.target.value)}
                 required
@@ -104,7 +106,7 @@ function KasHarianInner() {
               onClick={() => setNominal(String(data?.settings.kas_per_hari ?? 1000))}
               className="h-9 rounded-[6px] border border-border bg-white px-3 text-xs font-semibold text-primary hover:bg-muted"
             >
-              +1 hari
+              +1 {(data?.settings.mode_periode ?? "harian") === "mingguan" ? "minggu" : "hari"}
             </button>
           </div>
           <div>
