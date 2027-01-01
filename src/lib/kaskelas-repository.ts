@@ -13,6 +13,7 @@ import {
   calculateCoverageISO,
   formatShortDate,
   getExpectedWorkingDays,
+  normalizeHariKas,
   todayWibISO,
   validateKaskelasSettings,
   type KasPayment,
@@ -128,21 +129,24 @@ export async function getKaskelasSettings(): Promise<KaskelasSettings> {
     const nominal = toNumberOrZero(x.nominal_default ?? x.kas_per_hari);
     const modeRaw = String(x.mode_periode ?? (x.periode_tagihan === "mingguan" ? "mingguan" : "harian")).toLowerCase();
     const mode_periode: "harian" | "mingguan" = modeRaw === "mingguan" ? "mingguan" : "harian";
+    const hari_kas = normalizeHariKas(x.hari_kas ?? def.hari_kas);
     const clean: KaskelasSettings = {
       kas_per_hari: nominal > 0 ? nominal : (toNumberOrZero(x.kas_per_hari) || 1000),
       start_date: String(x.start_date || def.start_date),
       end_date: String(x.end_date || def.end_date),
       tahun_ajar: String(x.tahun_ajar || def.tahun_ajar),
       mode_periode,
+      hari_kas,
     };
     // Tulis balik field kalender jika belum ada (migrasi ringan, idempotent).
-    if (!snap.exists || !x.start_date || !x.end_date || !x.tahun_ajar) {
+    if (!snap.exists || !x.start_date || !x.end_date || !x.tahun_ajar || !Array.isArray(x.hari_kas)) {
       await ref.set({
         nominal_default: clean.kas_per_hari,
         start_date: clean.start_date,
         end_date: clean.end_date,
         tahun_ajar: clean.tahun_ajar,
         mode_periode: clean.mode_periode,
+        hari_kas: clean.hari_kas,
       }, { merge: true });
     }
     return clean;
@@ -197,6 +201,7 @@ export async function updateKaskelasSettings(patch: Partial<KaskelasSettings>, a
     end_date: next.end_date,
     tahun_ajar: String(next.tahun_ajar).trim(),
     mode_periode,
+    hari_kas: normalizeHariKas(next.hari_kas),
   };
 
   const mainPatch: Record<string, unknown> = {
@@ -205,6 +210,7 @@ export async function updateKaskelasSettings(patch: Partial<KaskelasSettings>, a
     end_date: clean.end_date,
     tahun_ajar: clean.tahun_ajar,
     mode_periode: clean.mode_periode,
+    hari_kas: clean.hari_kas,
   };
   // Jangan overwrite mode billing utama kecuali eksplisit dikirim.
   if (patch.mode_periode) mainPatch.periode_tagihan = mode_periode;
@@ -586,6 +592,7 @@ export async function importKaskelasBackup(payload: Record<string, unknown>, act
     tahun_ajar: mergedSettings.tahun_ajar,
     mode_periode: mergedSettings.mode_periode ?? "harian",
     periode_tagihan: mergedSettings.mode_periode ?? "harian",
+    hari_kas: normalizeHariKas(mergedSettings.hari_kas),
   }, { merge: true });
   await walletDoc().set({ dompet, updated_at: nowIso() });
   invalidateKaskelasCache();
@@ -615,6 +622,7 @@ export async function resetKaskelasData(actor_id: string) {
     end_date: def.end_date,
     tahun_ajar: def.tahun_ajar,
     mode_periode: def.mode_periode,
+    hari_kas: def.hari_kas,
   }, { merge: true });
   await walletDoc().set({ dompet: 0, updated_at: nowIso() });
   invalidateKaskelasCache();

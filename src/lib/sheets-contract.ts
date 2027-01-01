@@ -69,6 +69,7 @@ export type SheetSettings = {
   end_date?: string;
   tahun_ajar?: string;
   mode_periode?: "harian" | "mingguan";
+  hari_kas?: number[]; // 0=Minggu..6=Sabtu
 };
 
 export type SheetPublicSettings = Omit<SheetSettings, "qris_static">;

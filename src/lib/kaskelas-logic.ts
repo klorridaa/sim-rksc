@@ -1,12 +1,15 @@
 // Logika murni KasKelas (port dari xDzaky/KasKelas, tanpa localStorage).
 // Semua tanggal memakai ISO "YYYY-MM-DD" (kalender, non-TZ) agar stabil di WIB/UTC.
 
+export type HariKas = 0 | 1 | 2 | 3 | 4 | 5 | 6; // Minggu..Sabtu (JS day)
+
 export type KaskelasSettings = {
   kas_per_hari: number;
   start_date: string;
   end_date: string;
   tahun_ajar: string;
   mode_periode?: "harian" | "mingguan";
+  hari_kas?: number[]; // hari pemungutan aktif (0=Minggu..6=Sabtu)
 };
 
 export type KaskelasStudent = {
@@ -86,6 +89,7 @@ export const DEFAULT_KASKELAS_SETTINGS: KaskelasSettings = {
   end_date: "",
   tahun_ajar: "2025",
   mode_periode: "harian",
+  hari_kas: [1, 2, 3, 4, 5],
 };
 
 export function todayWibISO(now = new Date()): string {
@@ -111,44 +115,54 @@ function shiftDays(iso: string, delta: number): string {
   return fromUtcNoon(d);
 }
 
-export function isWorkingDayISO(iso: string): boolean {
-  const d = toUtcNoon(iso);
-  if (!d) return false;
-  const day = d.getUTCDay();
-  return day >= 1 && day <= 5;
+export function normalizeHariKas(input: unknown): number[] {
+  const arr = Array.isArray(input) ? input : [];
+  const out = Array.from(new Set(arr.map((n) => Number(n)).filter((n): n is number => Number.isInteger(n) && n >= 0 && n <= 6)));
+  return out.length ? out.sort((a,b)=>a-b) : [1,2,3,4,5];
 }
 
-export function alignToWorkingDayISO(iso: string): string {
+export function isWorkingDayISO(iso: string, hariKas?: number[]): boolean {
+  const d = toUtcNoon(iso);
+  if (!d) return false;
+  const schedule = hariKas && hariKas.length ? new Set(hariKas) : new Set([1,2,3,4,5]);
+  return schedule.has(d.getUTCDay());
+}
+
+export function alignToWorkingDayISO(iso: string, hariKas?: number[]): string {
   const d = toUtcNoon(iso);
   if (!d) return iso;
-  const day = d.getUTCDay();
-  if (day === 6) return shiftDays(iso, 2);
-  if (day === 0) return shiftDays(iso, 1);
+  const schedule = hariKas && hariKas.length ? new Set(hariKas) : new Set([1,2,3,4,5]);
+  let cur = iso;
+  for (let i = 0; i < 7; i++) {
+    const cd = toUtcNoon(cur);
+    if (cd && schedule.has(cd.getUTCDay())) return cur;
+    cur = shiftDays(cur, 1);
+  }
   return iso;
 }
 
-export function nextWorkingDayISO(iso: string): string {
-  return alignToWorkingDayISO(shiftDays(iso, 1));
+export function nextWorkingDayISO(iso: string, hariKas?: number[]): string {
+  return alignToWorkingDayISO(shiftDays(iso, 1), hariKas);
 }
 
-export function countWorkingDaysISO(startISO: string, endISO: string): number {
+export function countWorkingDaysISO(startISO: string, endISO: string, hariKas?: number[]): number {
   const start = toUtcNoon(startISO);
   const end = toUtcNoon(endISO);
   if (!start || !end || end < start) return 0;
   let total = 0;
   const cursor = new Date(start);
   while (cursor <= end) {
-    if (isWorkingDayISO(fromUtcNoon(cursor))) total += 1;
+    if (isWorkingDayISO(fromUtcNoon(cursor), hariKas)) total += 1;
     cursor.setUTCDate(cursor.getUTCDate() + 1);
   }
   return total;
 }
 
-export function workingDaysBetweenISO(fromISO: string, toISO: string): number {
-  return countWorkingDaysISO(fromISO, toISO);
+export function workingDaysBetweenISO(fromISO: string, toISO: string, hariKas?: number[]): number {
+  return countWorkingDaysISO(fromISO, toISO, hariKas);
 }
 
-export function listWorkingDaysISO(startISO: string, endISO: string, limit = 120): string[] {
+export function listWorkingDaysISO(startISO: string, endISO: string, limit = 120, hariKas?: number[]): string[] {
   const start = toUtcNoon(startISO);
   const end = toUtcNoon(endISO);
   if (!start || !end || end < start) return [];
@@ -156,16 +170,16 @@ export function listWorkingDaysISO(startISO: string, endISO: string, limit = 120
   const cursor = new Date(start);
   while (cursor <= end && result.length < limit) {
     const iso = fromUtcNoon(cursor);
-    if (isWorkingDayISO(iso)) result.push(iso);
+    if (isWorkingDayISO(iso, hariKas)) result.push(iso);
     cursor.setUTCDate(cursor.getUTCDate() + 1);
   }
   return result;
 }
 
-export function expandWorkingDaysISO(startISO: string, totalDays: number): { from: string; to: string } {
-  const aligned = alignToWorkingDayISO(startISO);
+export function expandWorkingDaysISO(startISO: string, totalDays: number, hariKas?: number[]): { from: string; to: string } {
+  const aligned = alignToWorkingDayISO(startISO, hariKas);
   if (totalDays <= 1) return { from: aligned, to: aligned };
-  const days = listWorkingDaysISO(aligned, shiftDays(aligned, totalDays * 3 + 10), totalDays);
+  const days = listWorkingDaysISO(aligned, shiftDays(aligned, totalDays * 7 + 14), totalDays, hariKas);
   return {
     from: days[0] ?? aligned,
     to: days[days.length - 1] ?? aligned,
@@ -197,7 +211,7 @@ export function getExpectedWorkingDays(settings: KaskelasSettings, todayISO = to
   if ((settings.mode_periode ?? "harian") === "mingguan") {
     return countWeeksISO(settings.start_date, end);
   }
-  return countWorkingDaysISO(settings.start_date, end);
+  return countWorkingDaysISO(settings.start_date, end, settings.hari_kas);
 }
 
 export function getPeriodUnitLabel(settings: KaskelasSettings): "hari" | "minggu" {
@@ -211,19 +225,20 @@ export function calculateCoverageISO(params: {
   payments: KasPayment[];
   settings: KaskelasSettings;
 }): { coverDari: string; coverSampai: string } {
+  const hariKas = params.settings.hari_kas;
   const own = params.payments
     .filter((p) => p.student_id === params.studentId && p.cover_sampai)
     .sort((a, b) => String(b.cover_sampai).localeCompare(String(a.cover_sampai)));
   const lastCover = own[0]?.cover_sampai || "";
   let startDate: string;
   if (lastCover) {
-    startDate = nextWorkingDayISO(lastCover);
+    startDate = nextWorkingDayISO(lastCover, hariKas);
   } else {
-    const bayarAligned = alignToWorkingDayISO(params.tanggalBayar);
-    const startSetting = alignToWorkingDayISO(params.settings.start_date || params.tanggalBayar);
+    const bayarAligned = alignToWorkingDayISO(params.tanggalBayar, hariKas);
+    const startSetting = alignToWorkingDayISO(params.settings.start_date || params.tanggalBayar, hariKas);
     startDate = bayarAligned < startSetting ? startSetting : bayarAligned;
   }
-  const range = expandWorkingDaysISO(startDate, params.hariCover);
+  const range = expandWorkingDaysISO(startDate, params.hariCover, hariKas);
   return { coverDari: range.from, coverSampai: range.to };
 }
 
@@ -314,7 +329,7 @@ export function buildRecapData(params: {
       const paidDays = mingguan
         ? Math.floor(totalBayar / kasPerHari)
         : own.reduce(
-            (sum, p) => sum + (p.cover_dari && p.cover_sampai ? workingDaysBetweenISO(p.cover_dari, p.cover_sampai) : p.hari_cover || 0),
+            (sum, p) => sum + (p.cover_dari && p.cover_sampai ? workingDaysBetweenISO(p.cover_dari, p.cover_sampai, params.settings.hari_kas) : p.hari_cover || 0),
             0
           );
       const outstandingDays = Math.max(expectedDays - paidDays, 0);
@@ -347,11 +362,11 @@ export function buildRecapData(params: {
     .sort((a, b) => b.outstandingAmount - a.outstandingAmount);
 }
 
-function coveredDateSet(payments: KasPayment[], studentId: string): Set<string> {
+function coveredDateSet(payments: KasPayment[], studentId: string, hariKas?: number[]): Set<string> {
   const set = new Set<string>();
   for (const p of payments) {
     if (p.student_id !== studentId || !p.cover_dari || !p.cover_sampai) continue;
-    for (const iso of listWorkingDaysISO(p.cover_dari, p.cover_sampai, 400)) set.add(iso);
+    for (const iso of listWorkingDaysISO(p.cover_dari, p.cover_sampai, 400, hariKas)) set.add(iso);
   }
   return set;
 }
@@ -365,9 +380,9 @@ export function buildDailyStatusMatrix(params: {
 }): { dates: string[]; rows: StatusMatrixRow[] } {
   const todayISO = params.todayISO ?? todayWibISO();
   const end = params.settings.end_date && params.settings.end_date < todayISO ? params.settings.end_date : todayISO;
-  const dates = listWorkingDaysISO(params.settings.start_date, end, params.maxDays ?? 60);
+  const dates = listWorkingDaysISO(params.settings.start_date, end, params.maxDays ?? 60, params.settings.hari_kas);
   const rows = params.students.map((student) => {
-    const covered = coveredDateSet(params.payments, student.id);
+    const covered = coveredDateSet(params.payments, student.id, params.settings.hari_kas);
     return {
       studentId: student.id,
       nama: student.nama,

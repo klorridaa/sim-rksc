@@ -21,6 +21,16 @@ const SISTEM_LINKS = [
   { href: "/dashboard/admin/whatsapp", label: "Kelola WhatsApp", desc: "Nomor & template pesan WhatsApp", icon: MessageCircle },
 ] as const;
 
+const HARI_KAS_OPTIONS = [
+  { value: 1, label: "Senin" },
+  { value: 2, label: "Selasa" },
+  { value: 3, label: "Rabu" },
+  { value: 4, label: "Kamis" },
+  { value: 5, label: "Jumat" },
+  { value: 6, label: "Sabtu" },
+  { value: 0, label: "Minggu" },
+] as const;
+
 export default function AdminPengaturanPage() {
   return (
     <AuthGate role="admin">
@@ -35,6 +45,7 @@ function PengaturanInner() {
   const [startDate, setStartDate] = React.useState("");
   const [endDate, setEndDate] = React.useState("");
   const [tahunAjar, setTahunAjar] = React.useState("");
+  const [hariKas, setHariKas] = React.useState<number[]>([1,2,3,4,5]);
   const [busy, setBusy] = React.useState(false);
   const [dirty, setDirty] = React.useState(false);
   const [resetOpen, setResetOpen] = React.useState(false);
@@ -44,6 +55,7 @@ function PengaturanInner() {
   const formStartDate = dirty ? startDate : (data?.settings.start_date ?? "");
   const formEndDate = dirty ? endDate : (data?.settings.end_date ?? "");
   const formTahunAjar = dirty ? tahunAjar : (data?.settings.tahun_ajar ?? "");
+  const formHariKas = dirty ? hariKas : (data?.settings.hari_kas?.length ? data.settings.hari_kas : [1,2,3,4,5]);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -55,6 +67,7 @@ function PengaturanInner() {
           start_date: formStartDate,
           end_date: formEndDate,
           tahun_ajar: formTahunAjar.trim(),
+          hari_kas: formHariKas,
         }),
         "Pengaturan diperbarui"
       );
@@ -118,6 +131,31 @@ function PengaturanInner() {
             <div>
               <label htmlFor="settingSchoolYear" className="text-xs font-semibold text-muted-foreground">Label Tahun Ajar</label>
               <input id="settingSchoolYear" value={formTahunAjar} onChange={(e) => { setDirty(true); setTahunAjar(e.target.value); }} placeholder="Contoh: 2025" required className="cipher-input mt-1 h-10 w-full rounded-[6px] border border-border bg-white px-3 text-sm text-primary" />
+            </div>
+            <div>
+              <p className="text-xs font-semibold text-muted-foreground">Hari Kas / Jadwal Pemungutan</p>
+              <p className="mt-1 text-xs text-muted-foreground">Pilih hari aktif. Rekap, tunggakan, dan status lunas mengikuti jadwal ini.</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {HARI_KAS_OPTIONS.map((d) => {
+                  const active = formHariKas.includes(d.value);
+                  return (
+                    <button
+                      key={d.value}
+                      type="button"
+                      onClick={() => {
+                        const base = formHariKas;
+                        const next = active ? base.filter((x) => x !== d.value) : [...base, d.value];
+                        const normalized = next.length ? Array.from(new Set(next)).sort((a,b)=>a-b) : base; // minimal 1 hari
+                        setDirty(true);
+                        setHariKas(normalized);
+                      }}
+                      className={`h-9 rounded-[6px] border px-3 text-xs font-semibold ${active ? "border-primary bg-primary text-white" : "border-border bg-white text-primary hover:bg-muted"}`}
+                    >
+                      {d.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
             <button type="submit" disabled={busy} className="cipher-btn h-11 w-full rounded-[6px] bg-primary text-sm font-bold text-white hover:opacity-90 disabled:opacity-50">
               {busy ? "Menyimpan…" : "Simpan Pengaturan"}
