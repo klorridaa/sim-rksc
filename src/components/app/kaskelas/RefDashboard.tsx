@@ -94,33 +94,8 @@ export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
         </KaskelasCard>
 
         <KaskelasCard>
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="cipher-title text-base font-bold text-primary">Penunggak Tertinggi</h2>
-            <span className="text-xs text-muted-foreground">Top 3</span>
-          </div>
-          {snapshot.topDebtors.length === 0 ? (
-            <p className="rounded-[8px] bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">Semua siswa aman</p>
-          ) : (
-            <ul className="space-y-3">
-              {snapshot.topDebtors.map((item) => (
-                <li key={item.studentId} className="flex items-center justify-between gap-2 rounded-[8px] border border-destructive/20 px-3 py-2.5">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-primary">{item.nama}</p>
-                    <p className="cipher-sub text-[11px] text-muted-foreground">{item.outstandingDays} {(snapshot.settings.mode_periode ?? "harian") === "mingguan" ? "minggu" : "hari"} menunggak</p>
-                  </div>
-                  <span className="cipher-num shrink-0 text-sm font-bold text-destructive">{formatRupiahBulat(item.outstandingAmount)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </KaskelasCard>
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-3">
-        <KaskelasCard>
-          <div className="mb-4 flex items-center justify-between">
+          <div className="mb-4">
             <h2 className="cipher-title text-base font-bold text-primary">Transaksi Terbaru</h2>
-            <span className="text-xs text-muted-foreground">5 terakhir</span>
           </div>
           <ul className="space-y-3 text-sm">
             {snapshot.latestPayments.length === 0 ? (
@@ -141,6 +116,29 @@ export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
               })
             )}
           </ul>
+        </KaskelasCard>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <KaskelasCard>
+          <div className="mb-4">
+            <h2 className="cipher-title text-base font-bold text-primary">Penunggak Tertinggi</h2>
+          </div>
+          {snapshot.topDebtors.length === 0 ? (
+            <p className="rounded-[8px] bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">Semua siswa aman</p>
+          ) : (
+            <ul className="space-y-3">
+              {snapshot.topDebtors.map((item) => (
+                <li key={item.studentId} className="flex items-center justify-between gap-2 rounded-[8px] border border-destructive/20 px-3 py-2.5">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold text-primary">{item.nama}</p>
+                    <p className="cipher-sub text-[11px] text-muted-foreground">{item.outstandingDays} {(snapshot.settings.mode_periode ?? "harian") === "mingguan" ? "minggu" : "hari"} menunggak</p>
+                  </div>
+                  <span className="cipher-num shrink-0 text-sm font-bold text-destructive">{formatRupiahBulat(item.outstandingAmount)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </KaskelasCard>
 
         <div className="lg:col-span-2">
