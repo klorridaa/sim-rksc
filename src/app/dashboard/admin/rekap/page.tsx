@@ -17,7 +17,7 @@ export default function AdminRekapPage() {
 }
 
 function RekapInner() {
-  const { data, loading } = useKaskelas();
+  const { data, loading, error } = useKaskelas();
   const [query, setQuery] = React.useState("");
   const [sortBy, setSortBy] = React.useState<"tunggakan" | "nama">("tunggakan");
 
@@ -37,6 +37,12 @@ function RekapInner() {
         title="Rekap & Tunggakan"
         subtitle={data ? `Hari kas berjalan: ${data.workingDays} hari kerja` : undefined}
       />
+
+      {error ? (
+        <div className="rounded-[10px] border border-destructive/20 bg-destructive/5 p-4 text-sm font-semibold text-destructive">
+          Gagal memuat data rekap: {error}
+        </div>
+      ) : null}
 
       {data ? <StatusMatrix snapshot={data} /> : null}
 
@@ -80,6 +86,8 @@ function RekapInner() {
             <tbody>
               {loading ? (
                 <tr><td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">Memuat…</td></tr>
+              ) : error ? (
+                <tr><td colSpan={6} className="px-4 py-8 text-center text-destructive">Data gagal dimuat.</td></tr>
               ) : recap.length === 0 ? (
                 <tr><td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">Belum ada data siswa</td></tr>
               ) : (

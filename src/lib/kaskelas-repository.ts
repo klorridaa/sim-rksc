@@ -122,8 +122,26 @@ export async function getKaskelasSettings(): Promise<KaskelasSettings> {
 }
 
 export async function listKaskelasStudents(): Promise<KaskelasStudent[]> {
-  const snap = await getDb().collection(COL.students).get();
-  return snap.docs.map(mapStudent).sort((a, b) => a.nama.localeCompare(b.nama, "id"));
+  const db = getDb();
+  const snap = await db.collection(COL.students).get();
+  const students = snap.docs.map(mapStudent).sort((a, b) => a.nama.localeCompare(b.nama, "id"));
+  if (students.length > 0) return students;
+
+  // Fallback sinkron: pakai akun anggota aktif bila kaskelas_students belum ada.
+  const usersSnap = await db.collection("users").where("role", "==", "anggota").where("status", "==", "aktif").get();
+  return usersSnap.docs
+    .map((d) => {
+      const x = d.data() as FirebaseFirestore.DocumentData;
+      return {
+        id: String(d.id),
+        nama: String(x.nama ?? x.email ?? "Anggota"),
+        nis: String(x.nim ?? ""),
+        aktif: true,
+        tanggal_daftar: String(x.created_at ?? ""),
+        user_id: String(d.id),
+      } satisfies KaskelasStudent;
+    })
+    .sort((a, b) => a.nama.localeCompare(b.nama, "id"));
 }
 
 export async function listKasPayments(): Promise<KasPayment[]> {
