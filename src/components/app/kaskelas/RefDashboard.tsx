@@ -59,7 +59,7 @@ export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
               <p className="cipher-sub text-xs text-muted-foreground">Realisasi vs target {(snapshot.settings.mode_periode ?? "harian") === "mingguan" ? "periode mingguan berjalan" : "hari kas berjalan"}</p>
             </div>
             <div className="text-right">
-              <p className="cipher-num text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Target</p>
+              <p className="cipher-num text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Total</p>
               <p className="cipher-num text-sm font-bold text-primary">{formatRupiahBulat(snapshot.expectedKas)}</p>
             </div>
           </div>
