@@ -412,13 +412,19 @@ export function buildWeeklyStatusMatrix(params: {
 
 export function buildKasTrendData(payments: KasPayment[], limit = 7): KasTrendPoint[] {
   if (!payments.length) return [];
-  return [...payments]
-    .sort((a, b) => String(a.tanggal_bayar).localeCompare(String(b.tanggal_bayar)))
+  const byDate = new Map<string, number>();
+  for (const p of payments) {
+    const key = String(p.tanggal_bayar || "").slice(0, 10);
+    if (!key) continue;
+    byDate.set(key, (byDate.get(key) ?? 0) + (p.jumlah || 0));
+  }
+  return [...byDate.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
     .slice(-limit)
-    .map((p) => ({
-      label: formatShortDate(p.tanggal_bayar).replace(/ \d{4}$/, ""),
-      value: p.jumlah || 0,
-      tanggal: p.tanggal_bayar,
+    .map(([tanggal, value]) => ({
+      label: formatShortDate(tanggal).replace(/ \d{4}$/, ""),
+      value,
+      tanggal,
     }));
 }
 

@@ -49,7 +49,7 @@ export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
           </div>
           <div className="mt-6">
             <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>Grafik kas 7 pembayaran terakhir</span>
+              <span>{(snapshot.settings.mode_periode ?? "harian") === "mingguan" ? "Grafik kas 7 periode terakhir" : "Grafik kas 7 hari terakhir"}</span>
               <span>{(snapshot.settings.mode_periode ?? "harian") === "mingguan" ? "Jumlah per periode" : "Jumlah harian"}</span>
             </div>
             <div className="mt-3 h-[170px] w-full">

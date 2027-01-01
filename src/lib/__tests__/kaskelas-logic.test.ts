@@ -82,6 +82,14 @@ describe("kaskelas-logic", () => {
 
   it("membangun tren 7 pembayaran terakhir & validasi pengaturan", () => {
     expect(buildKasTrendData(payments)).toEqual([{ label: "10 Nov", value: 5000, tanggal: "2025-11-10" }]);
+    expect(buildKasTrendData([
+      { id: "p1", student_id: "s1", tanggal_bayar: "2026-01-01", jumlah: 2000, metode: "manual", cover_dari: "2026-01-01", cover_sampai: "2026-01-01", hari_cover: 1, created_at: "" },
+      { id: "p2", student_id: "s2", tanggal_bayar: "2026-01-01", jumlah: 2000, metode: "manual", cover_dari: "2026-01-01", cover_sampai: "2026-01-01", hari_cover: 1, created_at: "" },
+      { id: "p3", student_id: "s1", tanggal_bayar: "2025-12-31", jumlah: 1000, metode: "manual", cover_dari: "2025-12-31", cover_sampai: "2025-12-31", hari_cover: 1, created_at: "" },
+    ])).toEqual([
+      { label: "31 Des", value: 1000, tanggal: "2025-12-31" },
+      { label: "01 Jan", value: 4000, tanggal: "2026-01-01" },
+    ]);
     expect(validateKaskelasSettings({ ...settings, end_date: "2025-01-01" })).toBe("Tanggal akhir tidak boleh sebelum tanggal mulai");
     expect(validateKaskelasSettings(settings)).toBeNull();
   });
