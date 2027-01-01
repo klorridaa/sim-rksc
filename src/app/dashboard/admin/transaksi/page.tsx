@@ -146,14 +146,14 @@ function AdminTransaksiInner() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-[-0.03em] text-[#0F1432]" style={{ fontFamily: "var(--font-display)" }}>Transaksi</h1>
-          <p className="mt-2 text-sm text-[#6B6B6B]">Filter + tambah manual + hapus</p>
+          <h1 className="text-2xl font-bold tracking-[-0.03em] text-primary" style={{ fontFamily: "var(--font-display)" }}>Transaksi</h1>
+          <p className="mt-2 text-sm text-muted-foreground">Filter + tambah manual + hapus</p>
         </div>
 
         <div className="flex w-full flex-col gap-2 md:w-auto md:flex-row md:items-center">
           <div className="w-full md:w-[210px]">
             <Select value={tipe} onValueChange={(v) => setTipe(v as Tipe)}>
-              <SelectTrigger className="w-full rounded-[6px] border-[#E8E8EC]">
+              <SelectTrigger className="w-full rounded-[6px] border-border">
                 <SelectValue placeholder="Tipe" />
               </SelectTrigger>
               <SelectContent>
@@ -165,11 +165,11 @@ function AdminTransaksiInner() {
           </div>
 
           <div className="w-full md:w-[320px]">
-            <Input className="w-full rounded-[6px] border-[#E8E8EC]" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari keterangan/kategori" />
+            <Input className="w-full rounded-[6px] border-border" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari keterangan/kategori" />
           </div>
 
           <Button
-            className="w-full rounded-[6px] bg-[#FFAA01] text-[#0F1432] hover:bg-[#E59900] md:w-auto"
+            className="w-full rounded-[6px] bg-accent text-primary hover:bg-accent/90 md:w-auto"
             onClick={() =>
                 setManualModal({
                   open: true,
@@ -189,7 +189,7 @@ function AdminTransaksiInner() {
       {loading ? (
         <div className="cipher-card p-4 md:p-5">Memuat…</div>
       ) : error ? (
-        <div className="cipher-card p-4 text-sm font-semibold text-[#FF0020]">{error}</div>
+        <div className="cipher-card p-4 text-sm font-semibold text-destructive">{error}</div>
       ) : transactions.length === 0 ? (
         <EmptyState
           title="Tidak ada transaksi"
@@ -199,19 +199,19 @@ function AdminTransaksiInner() {
         <div className="cipher-card p-4 md:p-5">
           <div className="space-y-3 sm:hidden">
             {transactions.map((t) => (
-              <div key={t.id} className="rounded-xl border bg-[#F6F6FB]/50 p-4">
+              <div key={t.id} className="rounded-xl border bg-muted/50 p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="text-xs font-semibold text-[#6B6B7F]">{formatDateTime(t.tanggalISO)}</div>
-                    <div className="mt-0.5 text-sm font-bold text-[#0F1432] break-words">{t.kategori}</div>
+                    <div className="text-xs font-semibold text-muted-foreground">{formatDateTime(t.tanggalISO)}</div>
+                    <div className="mt-0.5 text-sm font-bold text-primary break-words">{t.kategori}</div>
                   </div>
-                  <span className="shrink-0 text-xs font-bold uppercase text-[#0F1432]">{t.tipe}</span>
+                  <span className="shrink-0 text-xs font-bold uppercase text-primary">{t.tipe}</span>
                 </div>
-                <div className="mt-2 text-base font-black text-[#0F1432] cipher-num">{formatRupiah(t.nominal)}</div>
-                {t.keterangan ? <div className="mt-1 text-xs font-semibold text-[#6B6B7F] break-words">{t.keterangan}</div> : null}
+                <div className="mt-2 text-base font-black text-primary cipher-num">{formatRupiah(t.nominal)}</div>
+                {t.keterangan ? <div className="mt-1 text-xs font-semibold text-muted-foreground break-words">{t.keterangan}</div> : null}
                 <div className="mt-3">
                   <Button
-                    className="w-full border border-[#FF0020]/30 bg-[#FF0020]/10 text-[#FF0020] hover:bg-[#FF0020]/20"
+                    className="w-full border border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20"
                     onClick={() => setDeleteModal({ open: true, id: t.id })}
                   >
                     Hapus
@@ -236,14 +236,14 @@ function AdminTransaksiInner() {
               <tbody>
                 {transactions.map((t) => (
                   <tr key={t.id} className="border-t">
-                    <td className="py-3 text-sm font-semibold text-[#6B6B7F]">{formatDateTime(t.tanggalISO)}</td>
-                    <td className="py-3 text-sm font-semibold text-[#0F1432]">{t.tipe}</td>
-                    <td className="py-3 text-sm font-semibold text-[#0F1432]">{t.kategori}</td>
-                    <td className="py-3 text-sm font-semibold text-[#0F1432]">{formatRupiah(t.nominal)}</td>
-                    <td className="py-3 text-sm font-semibold text-[#6B6B7F]">{t.keterangan}</td>
+                    <td className="py-3 text-sm font-semibold text-muted-foreground">{formatDateTime(t.tanggalISO)}</td>
+                    <td className="py-3 text-sm font-semibold text-primary">{t.tipe}</td>
+                    <td className="py-3 text-sm font-semibold text-primary">{t.kategori}</td>
+                    <td className="py-3 text-sm font-semibold text-primary">{formatRupiah(t.nominal)}</td>
+                    <td className="py-3 text-sm font-semibold text-muted-foreground">{t.keterangan}</td>
                     <td className="py-3">
                       <Button
-                        className="border border-[#FF0020]/30 bg-[#FF0020]/10 text-[#FF0020] hover:bg-[#FF0020]/20"
+                        className="border border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20"
                         onClick={() => setDeleteModal({ open: true, id: t.id })}
                       >
                         Hapus
@@ -293,7 +293,7 @@ function AdminTransaksiInner() {
 
             <div className="mt-4 grid gap-3 md:grid-cols-2">
               <div className="space-y-1">
-                <div className="text-xs font-semibold text-[#6B6B7F]">Tipe</div>
+                <div className="text-xs font-semibold text-muted-foreground">Tipe</div>
                 <Select value={manualModal.tipe} onValueChange={(v) => setManualModal((m) => ({ ...m, tipe: v as ManualModalState["tipe"] }))}>
                   <SelectTrigger>
                     <SelectValue />
@@ -306,22 +306,22 @@ function AdminTransaksiInner() {
               </div>
 
               <div className="space-y-1">
-                <div className="text-xs font-semibold text-[#6B6B7F]">Nominal</div>
+                <div className="text-xs font-semibold text-muted-foreground">Nominal</div>
                 <Input value={manualModal.nominal} onChange={(e) => setManualModal((m) => ({ ...m, nominal: e.target.value }))} type="number" placeholder="20000" />
               </div>
 
               <div className="space-y-1">
-                <div className="text-xs font-semibold text-[#6B6B7F]">Tanggal</div>
+                <div className="text-xs font-semibold text-muted-foreground">Tanggal</div>
                 <Input value={manualModal.tanggalISO} onChange={(e) => setManualModal((m) => ({ ...m, tanggalISO: e.target.value }))} type="date" />
               </div>
 
               <div className="space-y-1">
-                <div className="text-xs font-semibold text-[#6B6B7F]">Kategori</div>
+                <div className="text-xs font-semibold text-muted-foreground">Kategori</div>
                 <Input value={manualModal.kategori} onChange={(e) => setManualModal((m) => ({ ...m, kategori: e.target.value }))} placeholder="Iuran Kelas" />
               </div>
 
               <div className="space-y-1 md:col-span-2">
-                <div className="text-xs font-semibold text-[#6B6B7F]">Keterangan</div>
+                <div className="text-xs font-semibold text-muted-foreground">Keterangan</div>
                 <Input value={manualModal.keterangan} onChange={(e) => setManualModal((m) => ({ ...m, keterangan: e.target.value }))} placeholder="Catatan transaksi" />
               </div>
             </div>
@@ -329,7 +329,7 @@ function AdminTransaksiInner() {
 
           <div className="mt-4 flex justify-end">
             <Button
-              className="h-9 bg-[#FFAA01] text-[#0F1432] hover:bg-[#FFAA01]/90"
+              className="h-9 bg-accent text-primary hover:bg-accent/90"
               onClick={() => {
                 // confirm dialog will handle saving
               }}

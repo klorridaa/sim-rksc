@@ -15,7 +15,7 @@ export function LogoutButton({ className }: { className?: string }) {
         router.replace("/login");
       }}
       className={[
-        "inline-flex min-h-[40px] items-center gap-1.5 px-2 text-xs font-semibold text-[#6B6B7F] hover:text-[#0F1432]",
+        "inline-flex min-h-[40px] items-center gap-1.5 px-2 text-xs font-semibold text-muted-foreground hover:text-primary",
         className,
       ]
         .filter(Boolean)

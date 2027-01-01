@@ -56,14 +56,14 @@ Turunan operasional dari `02_IMPROVEMENT_PROMPT.md`. Centang tiap item selesai. 
 
 ## FASE 4 — Frontend / UI-UX
 
-- [ ] **4.1** Ganti semua hex literal (`text-[#...]`, `bg-[#...]`) jadi token semantic Tailwind (`text-primary`, `bg-accent`, dst) — kerjakan per-komponen, centang progres di bawah:
-  - [ ] `AuthPanel.tsx`, `LoginRegisterLayout.tsx`, halaman `login/page.tsx`, `register/page.tsx`
-  - [ ] `Sidebar.tsx`, `AdminSidebar.tsx`, `MobileNav.tsx`, `MobileNavAdmin.tsx`
-  - [ ] `KpiCard.tsx`, `KasOverviewCards.tsx`, `DashboardOverview.tsx`
-  - [ ] `CashflowChart.tsx`
-  - [ ] `MemberPaymentPanel.tsx`, `PaymentDrawer.tsx`, `QrisPreview.tsx`
-  - [ ] `StatusBadge.tsx`, `ConfirmModal.tsx`, `EmptyState.tsx`
-  - [ ] sisa komponen form (`LabeledInput.tsx`, `PasswordInput.tsx`)
+- [x] **4.1** Ganti semua hex literal (`text-[#...]`, `bg-[#...]`) jadi token semantic Tailwind (`text-primary`, `bg-accent`, dst) — kerjakan per-komponen, centang progres di bawah:
+  - [x] `AuthPanel.tsx`, `LoginRegisterLayout.tsx`, halaman `login/page.tsx`, `register/page.tsx`
+  - [x] `Sidebar.tsx`, `AdminSidebar.tsx`, `MobileNav.tsx`, `MobileNavAdmin.tsx`
+  - [x] `KpiCard.tsx`, `KasOverviewCards.tsx`, `DashboardOverview.tsx`
+  - [x] `CashflowChart.tsx`
+  - [x] `MemberPaymentPanel.tsx`, `PaymentDrawer.tsx`, `QrisPreview.tsx`
+  - [x] `StatusBadge.tsx`, `ConfirmModal.tsx`, `EmptyState.tsx`
+  - [x] sisa komponen form (`LabeledInput.tsx`, `PasswordInput.tsx`)
 - [ ] **4.2** Pecah `CashflowChart.tsx` → `useCashflowData()` + sub-komponen render.
 - [ ] **4.3** Pecah `MemberPaymentPanel.tsx` → `usePaymentFlow()` + komponen render.
 - [ ] **4.4** Audit & samakan empty state + busy/disable state di semua halaman list & form aksi.
@@ -103,3 +103,4 @@ Turunan operasional dari `02_IMPROVEMENT_PROMPT.md`. Centang tiap item selesai. 
 - 2026-01-01 — 3.4 — Tambah `ValidationError` (`src/lib/errors.ts`); `api-response` tangani eksplisit (bukan regex). Ganti throw client-facing di repository + route API ke `ValidationError`. Error tak dikenal tetap 500 generik.
 - 2026-01-01 — 3.5 — Satukan `server-cache.ts`+`swr-cache.ts` -> `ttl-cache.ts` (server async single-flight + client SWR). Update import & test.
 - 2026-01-01 — 3.6 — ARCHITECTURE.md diperbarui (struktur lib, keputusan facade 3.1, ttl-cache/errors, field must_change_password).
+- 2026-01-01 — 4.1 — Ganti hex literal warna ke token semantic Tailwind (primary/accent/destructive/border/muted/dll) di komponen+halaman; nilai palet CIPHER tetap sama via CSS vars.

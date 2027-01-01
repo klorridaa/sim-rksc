@@ -168,32 +168,32 @@ export function MemberPaymentPanel() {
 
   if (loading) return null;
   if (error) {
-    return <div className="cipher-card p-5 text-sm font-semibold text-[#FF0020]">{error}</div>;
+    return <div className="cipher-card p-5 text-sm font-semibold text-destructive">{error}</div>;
   }
 
   const alreadyVerified = status === "menunggu_verifikasi" || status === "lunas";
 
   return (
     <div className="space-y-6">
-      <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 md:p-5">
+      <div className="rounded-[12px] border border-border bg-white p-4 md:p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="text-xs font-semibold uppercase tracking-wider text-[#6B6B6B]">Tagihan Periode Aktif</div>
-            <div className="mt-2 text-2xl font-bold text-[#0F1432] cipher-num">Rp {nominal.toLocaleString("id-ID")}</div>
-            <div className="mt-1 text-sm text-[#6B6B6B]">Periode: {periodeText}</div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Tagihan Periode Aktif</div>
+            <div className="mt-2 text-2xl font-bold text-primary cipher-num">Rp {nominal.toLocaleString("id-ID")}</div>
+            <div className="mt-1 text-sm text-muted-foreground">Periode: {periodeText}</div>
           </div>
           <StatusBadge status={status} className="shrink-0" />
         </div>
 
         {alreadyVerified ? (
           <div className="mt-4 space-y-3">
-            <div className="rounded-[12px] border border-[#E8E8EC] bg-[#FAFAFA] p-3">
-              <div className="text-xs font-semibold text-[#6B6B6B]">Kode Konfirmasi</div>
-              <div className="mt-1 cipher-num text-lg font-bold tracking-[0.3em] text-[#0F1432]">{kodeKonfirmasi ? kodeKonfirmasi.toUpperCase() : "-"}</div>
+            <div className="rounded-[12px] border border-border bg-muted p-3">
+              <div className="text-xs font-semibold text-muted-foreground">Kode Konfirmasi</div>
+              <div className="mt-1 cipher-num text-lg font-bold tracking-[0.3em] text-primary">{kodeKonfirmasi ? kodeKonfirmasi.toUpperCase() : "-"}</div>
             </div>
 
             <div>
-              <div className="text-xs font-semibold text-[#6B6B6B]">Kirim bukti ke WhatsApp admin</div>
+              <div className="text-xs font-semibold text-muted-foreground">Kirim bukti ke WhatsApp admin</div>
               <div className="mt-2">
                 {(() => {
                   const waLink = buildWaLink({
@@ -207,7 +207,7 @@ export function MemberPaymentPanel() {
                   return (
                     <a href={waLink} target="_blank" rel="noreferrer" aria-disabled={!waLink}>
                       <Button
-                        className="h-10 w-full rounded-[6px] bg-[#FFAA01] font-semibold text-[#0F1432] hover:bg-[#E59900]"
+                        className="h-10 w-full rounded-[6px] bg-accent font-semibold text-primary hover:bg-accent/90"
                         disabled={!waLink}
                       >
                         Kirim Bukti via WhatsApp
@@ -220,10 +220,10 @@ export function MemberPaymentPanel() {
           </div>
         ) : (
           <div className="mt-4">
-            <div className="text-sm text-[#6B6B6B]">Klik untuk menampilkan QRIS lalu mulai klaim.</div>
+            <div className="text-sm text-muted-foreground">Klik untuk menampilkan QRIS lalu mulai klaim.</div>
             <div className="mt-3">
               <Button
-                className="h-10 w-full rounded-[6px] bg-[#FFAA01] text-[#0F1432] hover:bg-[#E59900] sm:w-auto sm:px-6"
+                className="h-10 w-full rounded-[6px] bg-accent text-primary hover:bg-accent/90 sm:w-auto sm:px-6"
                 onClick={() => void openQrisFor(activeBill)}
                 disabled={qrisBusy || !activeBill || nominal <= 0}
               >
@@ -235,14 +235,14 @@ export function MemberPaymentPanel() {
       </div>
 
       {arrearsBill ? (
-        <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 md:p-5">
+        <div className="rounded-[12px] border border-border bg-white p-4 md:p-5">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <div className="text-xs font-semibold uppercase tracking-wider text-[#6B6B6B]">Tunggakan</div>
-              <div className="mt-2 text-2xl font-bold text-[#0F1432] cipher-num">
+              <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Tunggakan</div>
+              <div className="mt-2 text-2xl font-bold text-primary cipher-num">
                 Rp {Number(arrearsBill.nominal ?? 0).toLocaleString("id-ID")}
               </div>
-              <div className="mt-1 text-sm text-[#6B6B6B]">
+              <div className="mt-1 text-sm text-muted-foreground">
                 Periode: {formatPeriodeLabel(arrearsBill.periode?.label)}
               </div>
             </div>
@@ -250,12 +250,12 @@ export function MemberPaymentPanel() {
           </div>
 
           <div className="mt-4">
-            <div className="text-sm text-[#6B6B6B]">
+            <div className="text-sm text-muted-foreground">
               Lunasi tunggakan periode lalu agar kas kamu kembali tertib.
             </div>
             <div className="mt-3">
               <Button
-                className="h-10 w-full rounded-[6px] bg-[#FFAA01] text-[#0F1432] hover:bg-[#E59900] sm:w-auto sm:px-6"
+                className="h-10 w-full rounded-[6px] bg-accent text-primary hover:bg-accent/90 sm:w-auto sm:px-6"
                 onClick={() => void openQrisFor(arrearsBill)}
                 disabled={qrisBusy || Number(arrearsBill.nominal ?? 0) <= 0}
               >

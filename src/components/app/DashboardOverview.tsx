@@ -18,9 +18,9 @@ import { formatRupiah } from "@/lib/format";
 const CashflowChart = dynamic(() => import("@/components/app/CashflowChart").then((m) => m.CashflowChart), {
   ssr: false,
   loading: () => (
-    <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 md:p-5">
-      <div className="h-5 w-40 animate-pulse rounded bg-[#E8E8EC]" />
-      <div className="mt-4 h-[260px] animate-pulse rounded-[8px] bg-[#F3F3F5]" />
+    <div className="rounded-[12px] border border-border bg-white p-4 md:p-5">
+      <div className="h-5 w-40 animate-pulse rounded bg-border" />
+      <div className="mt-4 h-[260px] animate-pulse rounded-[8px] bg-muted" />
     </div>
   ),
 });
@@ -83,17 +83,17 @@ export function DashboardOverview({
     }
   }
 
-  const secondaryBtn = "h-10 rounded-[6px] border border-[#E8E8EC] bg-white text-[#0F1432] hover:bg-[#FAFAFA]";
-  const primaryBtn = "h-10 rounded-[6px] bg-[#FFAA01] px-4 font-semibold text-[#0F1432] hover:bg-[#F2A000]";
+  const secondaryBtn = "h-10 rounded-[6px] border border-border bg-white text-primary hover:bg-muted";
+  const primaryBtn = "h-10 rounded-[6px] bg-accent px-4 font-semibold text-primary hover:bg-accent/90";
 
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6B6B6B]">Transparansi</p>
-        <h2 className="mt-2 text-lg font-bold tracking-[-0.02em] text-[#0F1432]" style={{ fontFamily: "var(--font-display)" }}>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Transparansi</p>
+        <h2 className="mt-2 text-lg font-bold tracking-[-0.02em] text-primary" style={{ fontFamily: "var(--font-display)" }}>
           Ringkasan Kas Kelas
         </h2>
-        <p className="mt-1 text-sm text-[#6B6B6B]">
+        <p className="mt-1 text-sm text-muted-foreground">
           {variant === "admin" ? "Ringkasan transaksi dan kas kelas." : "Saldo dan arus kas kelas (agregat, tanpa data pribadi anggota lain)."}
         </p>
       </div>
@@ -105,28 +105,28 @@ export function DashboardOverview({
       />
 
       {variant === "admin" ? (
-        <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 md:p-5">
+        <div className="rounded-[12px] border border-border bg-white p-4 md:p-5">
           <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
             <div className="min-w-0">
-              <div className="text-sm font-bold text-[#0F1432]">Filter & Ekspor</div>
-              <div className="mt-1 text-xs text-[#6B6B6B]">Atur rentang tanggal, lalu ekspor data terfilter.</div>
+              <div className="text-sm font-bold text-primary">Filter & Ekspor</div>
+              <div className="mt-1 text-xs text-muted-foreground">Atur rentang tanggal, lalu ekspor data terfilter.</div>
             </div>
             <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-end">
               <div className="grid grid-cols-2 gap-3 sm:flex sm:items-end">
                 <label className="min-w-0 space-y-1 sm:w-[170px]">
-                  <span className="text-xs font-semibold text-[#6B6B6B]">Dari</span>
-                  <Input type="date" className="w-full rounded-[6px] border-[#E8E8EC] bg-[#FAFAFA]" value={range.from} onChange={(e) => setRange((r) => ({ ...r, from: e.target.value }))} />
+                  <span className="text-xs font-semibold text-muted-foreground">Dari</span>
+                  <Input type="date" className="w-full rounded-[6px] border-border bg-muted" value={range.from} onChange={(e) => setRange((r) => ({ ...r, from: e.target.value }))} />
                 </label>
                 <label className="min-w-0 space-y-1 sm:w-[170px]">
-                  <span className="text-xs font-semibold text-[#6B6B6B]">Sampai</span>
-                  <Input type="date" className="w-full rounded-[6px] border-[#E8E8EC] bg-[#FAFAFA]" value={range.to} onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))} />
+                  <span className="text-xs font-semibold text-muted-foreground">Sampai</span>
+                  <Input type="date" className="w-full rounded-[6px] border-border bg-muted" value={range.to} onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))} />
                 </label>
                 <Button variant="outline" className={secondaryBtn} onClick={() => setRange({ from: "", to: "" })}>
                   Reset
                 </Button>
               </div>
-              <div className="flex items-center gap-2 sm:gap-3 lg:pl-3 lg:border-l lg:border-[#E8E8EC]">
-                <span className="hidden text-[11px] font-semibold uppercase tracking-[0.1em] text-[#6B6B6B] sm:inline">Ekspor</span>
+              <div className="flex items-center gap-2 sm:gap-3 lg:pl-3 lg:border-l lg:border-border">
+                <span className="hidden text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground sm:inline">Ekspor</span>
                 <div className="grid w-full grid-cols-3 gap-2 sm:flex">
                   <Button className={primaryBtn} onClick={() => doExport("excel")}>Ekspor Excel</Button>
                   <Button variant="outline" className={secondaryBtn} onClick={() => doExport("pdf")}>Ekspor PDF</Button>
@@ -141,10 +141,10 @@ export function DashboardOverview({
       <CashflowChart transactions={filtered} range={range} onRangeChange={setRange} />
 
       {variant === "admin" ? (
-        <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 md:p-5">
+        <div className="rounded-[12px] border border-border bg-white p-4 md:p-5">
           <div className="flex items-center justify-between gap-4">
-            <div className="text-sm font-bold text-[#0F1432]">Ringkasan transaksi (terfilter)</div>
-            <div className="text-xs text-[#6B6B6B]">{filtered.length} item</div>
+            <div className="text-sm font-bold text-primary">Ringkasan transaksi (terfilter)</div>
+            <div className="text-xs text-muted-foreground">{filtered.length} item</div>
           </div>
           <div className="mt-4">
             {filtered.length === 0 ? (
@@ -153,7 +153,7 @@ export function DashboardOverview({
                 title="Belum ada transaksi"
                 description="Tidak ada transaksi pada rentang tanggal yang dipilih. Coba ubah filter atau tambah transaksi baru."
                 action={
-                  <Link href="/dashboard/admin/transaksi" className="inline-flex h-9 items-center gap-2 rounded-[6px] bg-[#FFAA01] px-4 text-sm font-semibold text-[#0F1432] hover:bg-[#F2A000]">
+                  <Link href="/dashboard/admin/transaksi" className="inline-flex h-9 items-center gap-2 rounded-[6px] bg-accent px-4 text-sm font-semibold text-primary hover:bg-accent/90">
                     <Plus className="size-4" aria-hidden="true" />
                     Tambah Transaksi
                   </Link>
@@ -163,16 +163,16 @@ export function DashboardOverview({
               <>
                 <div className="space-y-3 sm:hidden">
                   {filtered.slice(0, 10).map((t) => (
-                    <div key={t.id} className="rounded-[12px] border border-[#E8E8EC] bg-[#FAFAFA] p-3">
+                    <div key={t.id} className="rounded-[12px] border border-border bg-muted p-3">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <div className="text-xs text-[#6B6B6B]">{t.tanggalISO ? new Date(t.tanggalISO).toLocaleString("id-ID") : "-"}</div>
-                          <div className="mt-0.5 text-sm font-bold text-[#0F1432] break-words">{t.kategori}</div>
+                          <div className="text-xs text-muted-foreground">{t.tanggalISO ? new Date(t.tanggalISO).toLocaleString("id-ID") : "-"}</div>
+                          <div className="mt-0.5 text-sm font-bold text-primary break-words">{t.kategori}</div>
                         </div>
-                        <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-[#6B6B6B]">{t.tipe}</span>
+                        <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{t.tipe}</span>
                       </div>
-                      <div className="mt-2 text-base font-bold text-[#0F1432] cipher-num">{formatRupiah(t.nominal)}</div>
-                      {t.keterangan ? <div className="mt-1 text-xs text-[#6B6B6B] break-words">{t.keterangan}</div> : null}
+                      <div className="mt-2 text-base font-bold text-primary cipher-num">{formatRupiah(t.nominal)}</div>
+                      {t.keterangan ? <div className="mt-1 text-xs text-muted-foreground break-words">{t.keterangan}</div> : null}
                     </div>
                   ))}
                 </div>
@@ -189,18 +189,18 @@ export function DashboardOverview({
                     </thead>
                     <tbody>
                       {filtered.slice(0, 10).map((t) => (
-                        <tr key={t.id} className="border-t border-[#E8E8EC]">
-                          <td className="py-3 text-sm text-[#6B6B6B]">{t.tanggalISO ? new Date(t.tanggalISO).toLocaleString("id-ID") : "-"}</td>
-                          <td className="py-3 text-sm font-semibold text-[#0F1432]">{t.tipe}</td>
-                          <td className="py-3 text-sm font-semibold text-[#0F1432]">{t.kategori}</td>
-                          <td className="py-3 text-sm font-semibold text-[#0F1432] cipher-num">{formatRupiah(t.nominal)}</td>
-                          <td className="py-3 text-sm text-[#6B6B6B]">{t.keterangan}</td>
+                        <tr key={t.id} className="border-t border-border">
+                          <td className="py-3 text-sm text-muted-foreground">{t.tanggalISO ? new Date(t.tanggalISO).toLocaleString("id-ID") : "-"}</td>
+                          <td className="py-3 text-sm font-semibold text-primary">{t.tipe}</td>
+                          <td className="py-3 text-sm font-semibold text-primary">{t.kategori}</td>
+                          <td className="py-3 text-sm font-semibold text-primary cipher-num">{formatRupiah(t.nominal)}</td>
+                          <td className="py-3 text-sm text-muted-foreground">{t.keterangan}</td>
                         </tr>
                       ))}
                     </tbody>
                   </Table>
                 </div>
-                {filtered.length > 10 ? <div className="mt-3 text-xs text-[#6B6B6B]">Tampilkan 10 data terbaru. Export pakai seluruh data terfilter.</div> : null}
+                {filtered.length > 10 ? <div className="mt-3 text-xs text-muted-foreground">Tampilkan 10 data terbaru. Export pakai seluruh data terfilter.</div> : null}
               </>
             )}
           </div>

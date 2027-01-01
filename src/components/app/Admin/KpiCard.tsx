@@ -3,10 +3,10 @@ import * as React from "react";
 type Tone = "navy" | "green" | "red" | "orange";
 
 const toneStyles: Record<Tone, { border: string; iconBg: string; iconText: string; value: string }> = {
-  navy: { border: "border-l-[#0F1432]", iconBg: "bg-[#0F1432]/8", iconText: "text-[#0F1432]", value: "text-[#0F1432]" },
-  green: { border: "border-l-[#10B981]", iconBg: "bg-[#10B981]/10", iconText: "text-[#059669]", value: "text-[#0F1432]" },
-  red: { border: "border-l-[#FF0020]", iconBg: "bg-[#FF0020]/8", iconText: "text-[#FF0020]", value: "text-[#0F1432]" },
-  orange: { border: "border-l-[#FFAA01]", iconBg: "bg-[#FFAA01]/15", iconText: "text-[#B86A00]", value: "text-[#0F1432]" },
+  navy: { border: "border-l-primary", iconBg: "bg-primary/8", iconText: "text-primary", value: "text-primary" },
+  green: { border: "border-l-emerald-500", iconBg: "bg-emerald-500/10", iconText: "text-emerald-600", value: "text-primary" },
+  red: { border: "border-l-destructive", iconBg: "bg-destructive/8", iconText: "text-destructive", value: "text-primary" },
+  orange: { border: "border-l-accent", iconBg: "bg-accent/15", iconText: "text-accent-foreground/80", value: "text-primary" },
 };
 
 export function KpiCard({
@@ -26,8 +26,8 @@ export function KpiCard({
 }) {
   const t = toneStyles[tone];
   return (
-    <div className={`cipher-card relative overflow-hidden border-l-4 ${t.border} ${hero ? "p-5 md:p-7" : "p-4 md:p-5"} ${hero ? "bg-[linear-gradient(135deg,#FFFFFF_0%,#FFF9EE_100%)]" : ""}`}>
-      {hero ? <div className="pointer-events-none absolute right-0 top-0 h-24 w-24 rounded-full bg-[#FFAA01]/10 blur-2xl" aria-hidden="true" /> : null}
+    <div className={`cipher-card relative overflow-hidden border-l-4 ${t.border} ${hero ? "p-5 md:p-7" : "p-4 md:p-5"} ${hero ? "bg-[linear-gradient(135deg,var(--color-base)_0%,color-mix(in srgb, var(--accent) 8%, white)_100%)]" : ""}`}>
+      {hero ? <div className="pointer-events-none absolute right-0 top-0 h-24 w-24 rounded-full bg-accent/10 blur-2xl" aria-hidden="true" /> : null}
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">

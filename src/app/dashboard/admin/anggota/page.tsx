@@ -120,16 +120,16 @@ function AdminAnggotaInner() {
       <div className="cipher-card p-4 md:p-5">
         <div className="space-y-3 sm:hidden">
           {list.map((u) => (
-            <div key={u.id} className="rounded-xl border bg-[#F6F6FB]/50 p-4">
+            <div key={u.id} className="rounded-xl border bg-muted/50 p-4">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <div className="text-sm font-bold text-[#0F1432] break-words">{u.namaLengkap}</div>
-                  <div className="mt-0.5 text-xs font-semibold text-[#6B6B7F] break-all">{u.email}</div>
+                  <div className="text-sm font-bold text-primary break-words">{u.namaLengkap}</div>
+                  <div className="mt-0.5 text-xs font-semibold text-muted-foreground break-all">{u.email}</div>
                 </div>
                 <StatusBadge status={tab === "pending" ? "pending" : "aktif"} className="shrink-0" />
               </div>
               <div className="mt-3">
-                <div className="text-xs font-semibold text-[#6B6B7F]">Nominal override</div>
+                <div className="text-xs font-semibold text-muted-foreground">Nominal override</div>
                 <div className="mt-1.5 flex gap-2">
                   <Input
                     type="number"
@@ -139,7 +139,7 @@ function AdminAnggotaInner() {
                     placeholder="(kosong)"
                   />
                   <Button
-                    className="bg-[#0F1432] text-[#FFFFFF] hover:bg-[#0F1432]/90"
+                    className="bg-primary text-primary-foreground hover:bg-primary/90"
                     onClick={() => onSaveNominal(u.id)}
                     disabled={!!busyById[u.id]}
                   >
@@ -157,7 +157,7 @@ function AdminAnggotaInner() {
                     Approve
                   </Button>
                   <Button
-                    className="border border-[#FF0020]/30 bg-[#FF0020]/10 text-[#FF0020] hover:bg-[#FF0020]/20"
+                    className="border border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20"
                     onClick={() => onSetStatus(u.id, "ditolak")}
                     disabled={!!busyById[u.id]}
                   >
@@ -183,8 +183,8 @@ function AdminAnggotaInner() {
             <tbody>
               {list.map((u) => (
                 <tr key={u.id} className="border-t">
-                  <td className="py-3 text-sm font-semibold text-[#0F1432]">{u.namaLengkap}</td>
-                  <td className="py-3 text-sm font-semibold text-[#6B6B7F]">{u.email}</td>
+                  <td className="py-3 text-sm font-semibold text-primary">{u.namaLengkap}</td>
+                  <td className="py-3 text-sm font-semibold text-muted-foreground">{u.email}</td>
                   <td className="py-3">
                     <div className="flex items-center gap-2">
                       <Input
@@ -195,7 +195,7 @@ function AdminAnggotaInner() {
                         placeholder="(kosong)"
                       />
                       <Button
-                        className="bg-[#0F1432] text-[#FFFFFF] hover:bg-[#0F1432]/90"
+                        className="bg-primary text-primary-foreground hover:bg-primary/90"
                         onClick={() => onSaveNominal(u.id)}
                         disabled={!!busyById[u.id]}
                       >
@@ -217,7 +217,7 @@ function AdminAnggotaInner() {
                           Approve
                         </Button>
                         <Button
-                          className="border border-[#FF0020]/30 bg-[#FF0020]/10 text-[#FF0020] hover:bg-[#FF0020]/20"
+                          className="border border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20"
                           onClick={() => onSetStatus(u.id, "ditolak")}
                           disabled={!!busyById[u.id]}
                         >
@@ -225,7 +225,7 @@ function AdminAnggotaInner() {
                         </Button>
                       </div>
                     ) : (
-                      <div className="text-xs font-semibold text-[#6B6B7F]">Aktif</div>
+                      <div className="text-xs font-semibold text-muted-foreground">Aktif</div>
                     )}
                   </td>
                 </tr>
@@ -245,14 +245,14 @@ function AdminAnggotaInner() {
             <div className="cipher-title uppercase">Kelola Anggota</div>
             <div className="mt-1 cipher-sub">Approve/Tolak + dispensasi nominal tagihan</div>
           </div>
-          <div className="text-xs font-semibold text-[#6B6B7F]">{list.length} item</div>
+          <div className="text-xs font-semibold text-muted-foreground">{list.length} item</div>
         </div>
       </div>
 
       {loading ? (
         <div className="cipher-card p-4 md:p-5">Memuat…</div>
       ) : error ? (
-        <div className="cipher-card p-4 text-sm font-semibold text-[#FF0020]">{error}</div>
+        <div className="cipher-card p-4 text-sm font-semibold text-destructive">{error}</div>
       ) : (
         <Tabs value={tab} onValueChange={(v) => setTab(v as "pending" | "aktif")}>
           <TabsList className="grid w-full grid-cols-2">

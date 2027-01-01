@@ -42,19 +42,19 @@ export function AdminMenuDrawer({
         type="button"
         aria-label="Tutup menu"
         onClick={onClose}
-        className="absolute inset-0 bg-[#0F1432]/60"
+        className="absolute inset-0 bg-primary/60"
       />
-      <div className="absolute bottom-0 left-0 right-0 max-h-[85vh] overflow-y-auto rounded-t-[16px] border-t border-[#E8E8EC] bg-white pb-[env(safe-area-inset-bottom)]">
-        <div className="sticky top-0 flex items-center justify-between border-b border-[#E8E8EC] bg-white px-4 py-3">
+      <div className="absolute bottom-0 left-0 right-0 max-h-[85vh] overflow-y-auto rounded-t-[16px] border-t border-border bg-white pb-[env(safe-area-inset-bottom)]">
+        <div className="sticky top-0 flex items-center justify-between border-b border-border bg-white px-4 py-3">
           <div>
-            <div className="text-sm font-bold tracking-[-0.03em] text-[#0F1432]" style={{ fontFamily: "var(--font-display)" }}>Menu Admin</div>
-            <div className="text-xs text-[#6B6B6B]">SIM Kas Kelas</div>
+            <div className="text-sm font-bold tracking-[-0.03em] text-primary" style={{ fontFamily: "var(--font-display)" }}>Menu Admin</div>
+            <div className="text-xs text-muted-foreground">SIM Kas Kelas</div>
           </div>
           <button
             type="button"
             aria-label="Tutup menu"
             onClick={onClose}
-            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-[6px] text-[#0F1432] hover:bg-[#FAFAFA]"
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-[6px] text-primary hover:bg-muted"
           >
             <X className="size-5" />
           </button>
@@ -63,7 +63,7 @@ export function AdminMenuDrawer({
         <nav className="grid gap-4 p-3">
           {GROUPS.map((group) => (
             <div key={group.label}>
-              <div className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#6B6B6B]">{group.label}</div>
+              <div className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{group.label}</div>
               <div className="grid gap-1">
                 {ADMIN_NAV.filter((item) => group.hrefs.includes(item.href)).map((item) => {
                   const active = activeHref === item.href;
@@ -78,14 +78,14 @@ export function AdminMenuDrawer({
                       className={cn(
                         "flex min-h-[46px] items-center gap-3 rounded-[8px] px-4 text-sm font-semibold",
                         active
-                          ? "bg-[#FFAA01]/10 text-[#0F1432] shadow-[inset_3px_0_0_#FFAA01]"
-                          : "text-[#6B6B6B] hover:bg-[#FAFAFA] hover:text-[#0F1432]"
+                          ? "bg-accent/10 text-primary shadow-[inset_3px_0_0_var(--accent)]"
+                          : "text-muted-foreground hover:bg-muted hover:text-primary"
                       )}
                     >
-                      <Icon className={cn("size-5 shrink-0", active ? "text-[#B86A00]" : "")} aria-hidden="true" />
+                      <Icon className={cn("size-5 shrink-0", active ? "text-accent-foreground/80" : "")} aria-hidden="true" />
                       <span className="flex-1">{item.label}</span>
                       {dot ? (
-                        <span className="inline-flex size-2.5 rounded-full bg-[#FF0020]" aria-label="Ada item baru" />
+                        <span className="inline-flex size-2.5 rounded-full bg-destructive" aria-label="Ada item baru" />
                       ) : null}
                     </Link>
                   );
@@ -95,7 +95,7 @@ export function AdminMenuDrawer({
           ))}
 
           <div className="border-t pt-2">
-            <LogoutButton className="min-h-[46px] w-full text-sm text-[#FF0020]" />
+            <LogoutButton className="min-h-[46px] w-full text-sm text-destructive" />
           </div>
         </nav>
       </div>

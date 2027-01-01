@@ -183,23 +183,23 @@ function AdminTagihanInner() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-[-0.03em] text-[#0F1432]" style={{ fontFamily: "var(--font-display)" }}>Kelola Tagihan</h1>
-        <p className="mt-2 text-sm text-[#6B6B6B]">Generate tagihan, lalu rekap kas mingguan</p>
+        <h1 className="text-2xl font-bold tracking-[-0.03em] text-primary" style={{ fontFamily: "var(--font-display)" }}>Kelola Tagihan</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Generate tagihan, lalu rekap kas mingguan</p>
       </div>
 
       {loading ? (
-        <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 md:p-5">Memuat…</div>
+        <div className="rounded-[12px] border border-border bg-white p-4 md:p-5">Memuat…</div>
       ) : error ? (
-        <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 text-sm font-semibold text-[#FF0020]">{error}</div>
+        <div className="rounded-[12px] border border-border bg-white p-4 text-sm font-semibold text-destructive">{error}</div>
       ) : !settings ? (
-        <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 text-sm font-semibold text-[#FF0020]">
+        <div className="rounded-[12px] border border-border bg-white p-4 text-sm font-semibold text-destructive">
           Gagal memuat setting tagihan. Coba muat ulang halaman.
         </div>
       ) : (
-        <div className="rounded-[12px] border border-[#E8E8EC] bg-white p-4 md:p-5 space-y-6">
+        <div className="rounded-[12px] border border-border bg-white p-4 md:p-5 space-y-6">
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-1">
-              <div className="text-xs font-semibold text-[#6B6B6B]">Periode tagihan</div>
+              <div className="text-xs font-semibold text-muted-foreground">Periode tagihan</div>
               <Select value={settings.periode_tagihan} onValueChange={(v) => setSettings((s) => (s ? { ...s, periode_tagihan: v as SheetSettings["periode_tagihan"] } : s))}>
                 <SelectTrigger className="w-full">
                   <SelectValue />
@@ -212,7 +212,7 @@ function AdminTagihanInner() {
             </div>
 
             <div className="space-y-1">
-              <div className="text-xs font-semibold text-[#6B6B6B]">Nominal default</div>
+              <div className="text-xs font-semibold text-muted-foreground">Nominal default</div>
               <Input
                 type="number"
                 value={String(settings.nominal_default)}
@@ -223,7 +223,7 @@ function AdminTagihanInner() {
           </div>
 
           <div className="mt-2">
-            <Button variant="outline" className="h-10 w-full rounded-[6px] border-[#E8E8EC] bg-transparent text-[#0F1432] hover:bg-[#FAFAFA] md:w-auto" onClick={onSave} disabled={saveBusy}>
+            <Button variant="outline" className="h-10 w-full rounded-[6px] border-border bg-transparent text-primary hover:bg-muted md:w-auto" onClick={onSave} disabled={saveBusy}>
               {saveBusy ? "Menyimpan…" : "Simpan setting"}
             </Button>
           </div>
@@ -231,8 +231,8 @@ function AdminTagihanInner() {
           {isMingguan ? (
             <div className="pt-4 space-y-4">
               <div>
-                <div className="text-sm font-bold text-[#0F1432]">Matriks Kas Mingguan</div>
-                <div className="mt-1 text-xs font-semibold text-[#6B6B7F]">
+                <div className="text-sm font-bold text-primary">Matriks Kas Mingguan</div>
+                <div className="mt-1 text-xs font-semibold text-muted-foreground">
                   6 minggu terakhir dari <span className="cipher-num">{mingguIniCode || "-"}</span>
                 </div>
               </div>
@@ -249,12 +249,12 @@ function AdminTagihanInner() {
                   </SelectContent>
                 </Select>
 
-                <Button variant="outline" className="h-10 rounded-[6px] border-[#E8E8EC] bg-transparent text-[#0F1432] hover:bg-[#FAFAFA]" onClick={() => void onCopyPenunggak()} disabled={!weeklyMatrix}>
+                <Button variant="outline" className="h-10 rounded-[6px] border-border bg-transparent text-primary hover:bg-muted" onClick={() => void onCopyPenunggak()} disabled={!weeklyMatrix}>
                   Salin Daftar Penunggak (WA)
                 </Button>
               </div>
 
-              <div className="overflow-x-auto rounded-[12px] border border-[#E8E8EC]">
+              <div className="overflow-x-auto rounded-[12px] border border-border">
                 <table className="min-w-[700px] w-full border-separate border-spacing-0">
                   <thead>
                     <tr className="text-left cipher-th">
@@ -271,8 +271,8 @@ function AdminTagihanInner() {
                     {(weeklyMatrix?.rows ?? []).map(({ member, recap }) => (
                       <tr key={member.id} className="border-t">
                         <td className="py-3 pr-4">
-                          <div className="text-sm font-semibold text-[#0F1432]">{member.namaLengkap}</div>
-                          <div className="mt-0.5 text-xs text-[#6B6B6B]">{member.email}</div>
+                          <div className="text-sm font-semibold text-primary">{member.namaLengkap}</div>
+                          <div className="mt-0.5 text-xs text-muted-foreground">{member.email}</div>
                         </td>
                         {recap.cells.map((c) => (
                           <td key={c.periodeCode} className="py-3 pr-2 text-center">
@@ -282,11 +282,11 @@ function AdminTagihanInner() {
                         <td className="py-3 pr-4">
                           {recap.adaTunggakan ? (
                             <div>
-                              <div className="text-sm font-semibold text-[#0F1432]">{recap.tunggakanMinggu} mg</div>
-                              <div className="mt-0.5 text-xs text-[#6B6B6B] cipher-num">{formatRupiah(recap.tunggakanTotal)}</div>
+                              <div className="text-sm font-semibold text-primary">{recap.tunggakanMinggu} mg</div>
+                              <div className="mt-0.5 text-xs text-muted-foreground cipher-num">{formatRupiah(recap.tunggakanTotal)}</div>
                             </div>
                           ) : (
-                            <div className="text-sm text-[#9C9C9C]">-</div>
+                            <div className="text-sm text-muted-foreground">-</div>
                           )}
                         </td>
                       </tr>
@@ -294,7 +294,7 @@ function AdminTagihanInner() {
 
                     {weeklyMatrix && weeklyMatrix.rows.length === 0 ? (
                       <tr>
-                        <td colSpan={3 + weekCodes.length} className="py-6 text-center text-sm text-[#6B6B6B]">
+                        <td colSpan={3 + weekCodes.length} className="py-6 text-center text-sm text-muted-foreground">
                           Tidak ada anggota sesuai filter.
                         </td>
                       </tr>

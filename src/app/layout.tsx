@@ -36,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-full bg-[#FAFAFA] text-[#0F1432]">
+      <body className="min-h-full bg-muted text-primary">
         <ThemeProviders>
           <TooltipProvider>{children}</TooltipProvider>
         </ThemeProviders>

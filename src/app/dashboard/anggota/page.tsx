@@ -53,11 +53,11 @@ function AnggotaInner() {
         <div className="cipher-card p-4">
           <div className="space-y-3 sm:hidden">
             {members.map((m) => (
-              <div key={m.id} className="rounded-xl border bg-[#F6F6FB]/50 p-3">
+              <div key={m.id} className="rounded-xl border bg-muted/50 p-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="text-sm font-bold text-[#0F1432] break-words">{m.namaLengkap}</div>
-                    <div className="mt-0.5 text-xs font-semibold text-[#6B6B7F] break-all">{m.email}</div>
+                    <div className="text-sm font-bold text-primary break-words">{m.namaLengkap}</div>
+                    <div className="mt-0.5 text-xs font-semibold text-muted-foreground break-all">{m.email}</div>
                   </div>
                   <StatusBadge
                     status={m.statusBayar as "belum_bayar" | "menunggu_verifikasi" | "lunas" | "ditolak"}
@@ -80,8 +80,8 @@ function AnggotaInner() {
               <tbody>
                 {members.map((m) => (
                   <tr key={m.id} className="border-t">
-                    <td className="py-3 pr-4 text-sm font-semibold text-[#0F1432]">{m.namaLengkap}</td>
-                    <td className="py-3 pr-4 text-sm font-semibold text-[#6B6B7F]">
+                    <td className="py-3 pr-4 text-sm font-semibold text-primary">{m.namaLengkap}</td>
+                    <td className="py-3 pr-4 text-sm font-semibold text-muted-foreground">
                       <span>{m.email}</span>
                     </td>
                     <td className="py-3 pr-4">

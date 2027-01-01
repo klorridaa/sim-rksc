@@ -60,7 +60,7 @@ export function ConfirmModal({
             variant={confirmVariant}
             onClick={handleConfirm}
             disabled={busy}
-            className={confirmVariant === "destructive" ? "bg-[#FF0020] text-[#FFFFFF] hover:bg-[#FF0020]/90" : ""}
+            className={confirmVariant === "destructive" ? "bg-destructive text-primary-foreground hover:bg-destructive/90" : ""}
           >
             {busy ? "Mohon tunggu…" : confirmLabel}
           </Button>

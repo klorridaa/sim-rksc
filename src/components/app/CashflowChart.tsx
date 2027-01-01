@@ -178,22 +178,22 @@ function ChartTooltip({ active, payload }: { active?: boolean; payload?: readonl
   if (!active || !row) return null;
   return (
     <div
-      className="rounded-[8px] border border-[#E8E8EC] bg-white px-3 py-2 shadow"
+      className="rounded-[8px] border border-border bg-white px-3 py-2 shadow"
       style={{ fontFamily: "var(--font-mono)", fontVariantNumeric: "tabular-nums" }}
     >
-      <div className="text-[11px] text-[#6B6B6B]">{formatLocalDate(row.key)}</div>
+      <div className="text-[11px] text-muted-foreground">{formatLocalDate(row.key)}</div>
       <div className="mt-1 space-y-1">
         <div className="flex items-center justify-between gap-4">
-          <span className="text-[11px] font-semibold text-[#6B6B6B]">Pemasukan</span>
-          <span className="text-[12px] font-bold text-[#10B981]">{formatRp(row.masuk)}</span>
+          <span className="text-[11px] font-semibold text-muted-foreground">Pemasukan</span>
+          <span className="text-[12px] font-bold text-emerald-600">{formatRp(row.masuk)}</span>
         </div>
         <div className="flex items-center justify-between gap-4">
-          <span className="text-[11px] font-semibold text-[#6B6B6B]">Pengeluaran</span>
-          <span className="text-[12px] font-bold text-[#FF0020]">{formatRp(row.keluar)}</span>
+          <span className="text-[11px] font-semibold text-muted-foreground">Pengeluaran</span>
+          <span className="text-[12px] font-bold text-destructive">{formatRp(row.keluar)}</span>
         </div>
         <div className="flex items-center justify-between gap-4">
-          <span className="text-[11px] font-semibold text-[#6B6B6B]">Saldo</span>
-          <span className="text-[12px] font-bold text-[#FFAA01]">{formatRp(row.saldo)}</span>
+          <span className="text-[11px] font-semibold text-muted-foreground">Saldo</span>
+          <span className="text-[12px] font-bold text-accent">{formatRp(row.saldo)}</span>
         </div>
       </div>
     </div>
@@ -268,7 +268,7 @@ export function CashflowChart({
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
           <div className="cipher-th">Tren saldo & pemasukan/pengeluaran</div>
-          <div className="mt-1 text-xs text-[#6B6B6B]">Crosshair + tooltip, sinkron Dari–Sampai</div>
+          <div className="mt-1 text-xs text-muted-foreground">Crosshair + tooltip, sinkron Dari–Sampai</div>
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
@@ -283,8 +283,8 @@ export function CashflowChart({
                   className={
                     "h-9 rounded-[999px] border px-3 text-xs font-semibold transition " +
                     (active
-                      ? "border-[#FFAA01] bg-[#FFAA01]/10 text-[#0F1432]"
-                      : "border-[#E8E8EC] bg-transparent text-[#0F1432] hover:bg-[#FAFAFA]")
+                      ? "border-accent bg-accent/10 text-primary"
+                      : "border-border bg-transparent text-primary hover:bg-muted")
                   }
                   onClick={() => onRangeChange(computeQuickRange(k))}
                 >
@@ -295,13 +295,13 @@ export function CashflowChart({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-[#6B6B6B]">Mode</div>
+            <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Mode</div>
             <div className="flex gap-2">
               <button
                 type="button"
                 className={
                   "h-9 rounded-[999px] border px-3 text-xs font-semibold " +
-                  (mode === "saldo" ? "border-[#FFAA01] bg-[#FFAA01]/10" : "border-[#E8E8EC] bg-transparent hover:bg-[#FAFAFA]")
+                  (mode === "saldo" ? "border-accent bg-accent/10" : "border-border bg-transparent hover:bg-muted")
                 }
                 onClick={() => setModeAndDefaults("saldo")}
               >
@@ -311,7 +311,7 @@ export function CashflowChart({
                 type="button"
                 className={
                   "h-9 rounded-[999px] border px-3 text-xs font-semibold " +
-                  (mode === "arusKas" ? "border-[#FFAA01] bg-[#FFAA01]/10" : "border-[#E8E8EC] bg-transparent hover:bg-[#FAFAFA]")
+                  (mode === "arusKas" ? "border-accent bg-accent/10" : "border-border bg-transparent hover:bg-muted")
                 }
                 onClick={() => setModeAndDefaults("arusKas")}
               >
@@ -323,14 +323,14 @@ export function CashflowChart({
       </div>
 
       {points.length === 0 ? (
-        <div className="mt-3 flex h-[260px] items-center justify-center rounded-[12px] border border-dashed border-[#E8E8EC] bg-white">
+        <div className="mt-3 flex h-[260px] items-center justify-center rounded-[12px] border border-dashed border-border bg-white">
           <div className="text-center">
-            <div className="cipher-num text-sm font-bold text-[#0F1432]">Belum ada data</div>
-            <div className="mt-1 text-xs text-[#6B6B6B]">Tidak ada transaksi pada rentang tanggal ini.</div>
+            <div className="cipher-num text-sm font-bold text-primary">Belum ada data</div>
+            <div className="mt-1 text-xs text-muted-foreground">Tidak ada transaksi pada rentang tanggal ini.</div>
           </div>
         </div>
       ) : (
-        <div className="mt-3 rounded-[12px] border border-[#E8E8EC] bg-white p-3">
+        <div className="mt-3 rounded-[12px] border border-border bg-white p-3">
           <div className="relative h-[260px] md:h-[280px]">
             <div className="absolute left-3 top-3 z-10 flex flex-wrap gap-2">
               <button
@@ -338,8 +338,8 @@ export function CashflowChart({
                 className={
                   "h-8 rounded-[999px] border px-3 text-xs font-semibold " +
                   (enabled.masuk
-                    ? "border-[#10B981] bg-[#10B981]/10 text-[#0F1432]"
-                    : "border-[#E8E8EC] bg-transparent text-[#0F1432] hover:bg-[#FAFAFA]")
+                    ? "border-emerald-500 bg-emerald-500/10 text-primary"
+                    : "border-border bg-transparent text-primary hover:bg-muted")
                 }
                 onClick={() => setEnabled((e) => ({ ...e, masuk: !e.masuk }))}
                 disabled={mode !== "arusKas"}
@@ -351,8 +351,8 @@ export function CashflowChart({
                 className={
                   "h-8 rounded-[999px] border px-3 text-xs font-semibold " +
                   (enabled.keluar
-                    ? "border-[#FF0020] bg-[#FF0020]/10 text-[#0F1432]"
-                    : "border-[#E8E8EC] bg-transparent text-[#0F1432] hover:bg-[#FAFAFA]")
+                    ? "border-destructive bg-destructive/10 text-primary"
+                    : "border-border bg-transparent text-primary hover:bg-muted")
                 }
                 onClick={() => setEnabled((e) => ({ ...e, keluar: !e.keluar }))}
                 disabled={mode !== "arusKas"}
@@ -364,8 +364,8 @@ export function CashflowChart({
                 className={
                   "h-8 rounded-[999px] border px-3 text-xs font-semibold " +
                   (enabled.saldo
-                    ? "border-[#FFAA01] bg-[#FFAA01]/10 text-[#0F1432]"
-                    : "border-[#E8E8EC] bg-transparent text-[#0F1432] hover:bg-[#FAFAFA]")
+                    ? "border-accent bg-accent/10 text-primary"
+                    : "border-border bg-transparent text-primary hover:bg-muted")
                 }
                 onClick={() => setEnabled((e) => ({ ...e, saldo: !e.saldo }))}
                 disabled={mode !== "saldo"}
@@ -378,20 +378,20 @@ export function CashflowChart({
               <ComposedChart data={points} margin={{ top: 44, right: 16, left: 8, bottom: 8 }}>
                 <defs>
                   <linearGradient id="saldoFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#FFAA01" stopOpacity={0.28} />
-                    <stop offset="100%" stopColor="#FFAA01" stopOpacity={0.03} />
+                    <stop offset="0%" stopColor="var(--accent)" stopOpacity={0.28} />
+                    <stop offset="100%" stopColor="var(--accent)" stopOpacity={0.03} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid stroke="#E8E8EC" strokeDasharray="3 3" vertical />
+                <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical />
                 <XAxis
                   dataKey="label"
-                  tick={{ fontSize: 11, fill: "#6B6B6B" }}
+                  tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
                   tickLine={false}
-                  axisLine={{ stroke: "#E8E8EC" }}
+                  axisLine={{ stroke: "var(--border)" }}
                   minTickGap={24}
                 />
                 <YAxis
-                  tick={{ fontSize: 11, fill: "#6B6B6B" }}
+                  tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
                   tickLine={false}
                   axisLine={false}
                   allowDecimals={false}
@@ -400,19 +400,19 @@ export function CashflowChart({
                   width={96}
                 />
                 <Tooltip
-                  cursor={{ stroke: "#94A3B8", strokeDasharray: "4 4", strokeWidth: 1 }}
+                  cursor={{ stroke: "var(--muted-foreground)", strokeDasharray: "4 4", strokeWidth: 1 }}
                   content={<ChartTooltip />}
                   isAnimationActive={false}
                 />
                 {mode === "saldo" && domain[0] < 0 && domain[1] > 0 ? (
-                  <ReferenceLine y={0} stroke="#CBD5E1" strokeDasharray="4 4" />
+                  <ReferenceLine y={0} stroke="var(--border)" strokeDasharray="4 4" />
                 ) : null}
 
                 {mode === "arusKas" && enabled.masuk ? (
                   <Bar
                     dataKey="masuk"
                     name="Pemasukan"
-                    fill="#10B981"
+                    fill="var(--color-emerald-500, #10B981)"
                     radius={[4, 4, 0, 0]}
                     maxBarSize={40}
                     isAnimationActive={false}
@@ -422,7 +422,7 @@ export function CashflowChart({
                   <Bar
                     dataKey="keluar"
                     name="Pengeluaran"
-                    fill="#FF0020"
+                    fill="var(--destructive)"
                     radius={[4, 4, 0, 0]}
                     maxBarSize={40}
                     isAnimationActive={false}
@@ -433,11 +433,11 @@ export function CashflowChart({
                     type="monotone"
                     dataKey="saldo"
                     name="Saldo"
-                    stroke="#FFAA01"
+                    stroke="var(--accent)"
                     strokeWidth={2}
                     fill="url(#saldoFill)"
-                    dot={showDots ? { r: 4, fill: "#FFAA01", stroke: "#FFFFFF", strokeWidth: 2 } : false}
-                    activeDot={{ r: 5, fill: "#FFAA01", stroke: "#FFFFFF", strokeWidth: 2 }}
+                    dot={showDots ? { r: 4, fill: "var(--accent)", stroke: "var(--color-base)", strokeWidth: 2 } : false}
+                    activeDot={{ r: 5, fill: "var(--accent)", stroke: "var(--color-base)", strokeWidth: 2 }}
                     isAnimationActive={false}
                   />
                 ) : null}

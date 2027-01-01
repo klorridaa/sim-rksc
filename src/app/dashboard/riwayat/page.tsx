@@ -68,7 +68,7 @@ function RiwayatInner() {
             <Button
               key={key}
               variant={active ? "default" : "outline"}
-              className={active ? "w-full bg-[#FFAA01] text-[#0F1432] sm:w-auto" : "w-full border-[#0F1432]/20 sm:w-auto"}
+              className={active ? "w-full bg-accent text-primary sm:w-auto" : "w-full border-primary/20 sm:w-auto"}
               onClick={() => setFilter(key)}
             >
               {label}
@@ -86,20 +86,20 @@ function RiwayatInner() {
         <div className="cipher-card p-4">
           <div className="space-y-3 sm:hidden">
             {filtered.map((b) => (
-              <div key={b.id} className="rounded-xl border bg-[#F6F6FB]/50 p-3">
+              <div key={b.id} className="rounded-xl border bg-muted/50 p-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="text-xs font-semibold text-[#6B6B7F]">Periode</div>
-                    <div className="text-sm font-bold text-[#0F1432]">{b.periode?.label}</div>
+                    <div className="text-xs font-semibold text-muted-foreground">Periode</div>
+                    <div className="text-sm font-bold text-primary">{b.periode?.label}</div>
                   </div>
                   <StatusBadge status={b.status} />
                 </div>
                 <div className="mt-3 flex items-center justify-between gap-2 border-t pt-2.5">
-                  <div className="text-sm font-black text-[#0F1432] cipher-num">
+                  <div className="text-sm font-black text-primary cipher-num">
                     <CurrencyText value={b.nominal} />
                   </div>
-                  <div className="text-xs font-semibold text-[#6B6B7F]">
-                    Kode: <span className="cipher-num text-[#0F1432]">{b.kodeKonfirmasi ?? "-"}</span>
+                  <div className="text-xs font-semibold text-muted-foreground">
+                    Kode: <span className="cipher-num text-primary">{b.kodeKonfirmasi ?? "-"}</span>
                   </div>
                 </div>
               </div>
@@ -119,14 +119,14 @@ function RiwayatInner() {
               <tbody>
                 {filtered.map((b) => (
                   <tr key={b.id} className="border-t">
-                    <td className="py-3 text-sm font-semibold text-[#0F1432]">{b.periode?.label}</td>
-                    <td className="py-3 text-sm font-semibold text-[#0F1432]">
+                    <td className="py-3 text-sm font-semibold text-primary">{b.periode?.label}</td>
+                    <td className="py-3 text-sm font-semibold text-primary">
                       <CurrencyText value={b.nominal} />
                     </td>
                     <td className="py-3">
                       <StatusBadge status={b.status} />
                     </td>
-                    <td className="py-3 text-sm font-semibold text-[#6B6B7F]">
+                    <td className="py-3 text-sm font-semibold text-muted-foreground">
                       <span className="cipher-num">{b.kodeKonfirmasi ?? "-"}</span>
                     </td>
                   </tr>

@@ -217,7 +217,7 @@
   }
 
   .cipher-card {
-    @apply rounded-[12px] border border-[#E8E8EC] bg-white transition-[transform,box-shadow] duration-150;
+    @apply rounded-[12px] border border-border bg-white transition-[transform,box-shadow] duration-150;
   }
 
   .cipher-card-hover:hover {
@@ -251,25 +251,25 @@
   }
 
   .cipher-sub {
-    @apply text-xs font-semibold tracking-wide text-[#6B6B6B];
+    @apply text-xs font-semibold tracking-wide text-muted-foreground;
   }
 
   .cipher-th {
-    @apply text-xs font-semibold tracking-wider uppercase text-[#6B6B6B];
+    @apply text-xs font-semibold tracking-wider uppercase text-muted-foreground;
   }
 
   .cipher-title {
     font-family: var(--font-display);
     letter-spacing: -0.03em;
-    @apply font-bold text-[#0F1432];
+    @apply font-bold text-primary;
   }
 
   .cipher-input {
-    @apply rounded-[6px] border border-[#E8E8EC] bg-white;
+    @apply rounded-[6px] border border-border bg-white;
   }
 
   .cipher-focus {
-    @apply focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#FFAA01]/20 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFFFF];
+    @apply focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/20 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFFFF];
   }
 }
 

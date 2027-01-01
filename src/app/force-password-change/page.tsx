@@ -50,10 +50,10 @@ export default function ForcePasswordChangePage() {
       <div className="flex items-center gap-3">
         <CipherLogoBlock />
         <div>
-          <div className="text-2xl font-bold tracking-[-0.03em] text-[#0F1432]" style={{ fontFamily: "var(--font-display)" }}>
+          <div className="text-2xl font-bold tracking-[-0.03em] text-primary" style={{ fontFamily: "var(--font-display)" }}>
             Ganti Password
           </div>
-          <div className="mt-1 text-sm text-[#6B6B6B]">Password sementara harus diganti sebelum lanjut.</div>
+          <div className="mt-1 text-sm text-muted-foreground">Password sementara harus diganti sebelum lanjut.</div>
         </div>
       </div>
 
@@ -62,12 +62,12 @@ export default function ForcePasswordChangePage() {
         <PasswordInput id="confirm-password" label="Konfirmasi password" value={confirm} onChange={setConfirm} autoComplete="new-password" />
 
         {error ? (
-          <div role="alert" className="rounded-[6px] border border-[#FF0020]/30 bg-[#FF0020]/5 p-3 text-xs font-semibold break-words text-[#FF0020]">
+          <div role="alert" className="rounded-[6px] border border-destructive/30 bg-destructive/5 p-3 text-xs font-semibold break-words text-destructive">
             {error}
           </div>
         ) : null}
 
-        <Button type="submit" disabled={busy} className="h-11 w-full rounded-[6px] bg-[#FFAA01] text-[#0F1432] hover:bg-[#E59900]">
+        <Button type="submit" disabled={busy} className="h-11 w-full rounded-[6px] bg-accent text-primary hover:bg-accent/90">
           {busy ? "Mohon tunggu…" : "Simpan password"}
         </Button>
       </form>

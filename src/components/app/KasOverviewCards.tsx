@@ -25,7 +25,7 @@ export function KasOverviewCards({
           icon={<Wallet className="size-4" aria-hidden="true" />}
           right={
             badge ? (
-              <span className="inline-flex items-center rounded-full bg-[#FFAA01]/12 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8A5200]">
+              <span className="inline-flex items-center rounded-full bg-accent/12 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-primary/80">
                 {badge}
               </span>
             ) : null

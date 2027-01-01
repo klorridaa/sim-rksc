@@ -20,7 +20,7 @@ export function AdminSidebar({
   notifications: AdminNotifications;
 }) {
   return (
-    <aside className="hidden md:fixed md:left-0 md:top-0 md:z-20 md:h-screen md:w-[260px] md:shrink-0 md:border-r md:border-[#1B2347] md:bg-[#0F1432] md:block">
+    <aside className="hidden md:fixed md:left-0 md:top-0 md:z-20 md:h-screen md:w-[260px] md:shrink-0 md:border-r md:border-primary-foreground/10 md:bg-primary md:block">
       <div className="flex h-full flex-col">
         <div className="border-b border-white/10 px-5 py-5">
           <div className="flex items-center gap-3">
@@ -49,16 +49,16 @@ export function AdminSidebar({
                       key={item.href}
                       href={item.href}
                       className={cn(
-                        "group relative flex items-center gap-3 rounded-[8px] px-3 py-2.5 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#FFAA01]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F1432]",
+                        "group relative flex items-center gap-3 rounded-[8px] px-3 py-2.5 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-primary",
                         active
-                          ? "bg-white/10 text-white shadow-[inset_3px_0_0_#FFAA01]"
+                          ? "bg-white/10 text-white shadow-[inset_3px_0_0_var(--accent)]"
                           : "text-white/68 hover:bg-white/6 hover:text-white"
                       )}
                     >
-                      <Icon className={cn("size-4 shrink-0", active ? "text-[#FFAA01]" : "text-white/55 group-hover:text-white/80")} aria-hidden="true" />
+                      <Icon className={cn("size-4 shrink-0", active ? "text-accent" : "text-white/55 group-hover:text-white/80")} aria-hidden="true" />
                       <span className="flex-1">{item.label}</span>
                       {dot ? (
-                        <span className="inline-flex size-2 rounded-full bg-[#FF0020] ring-2 ring-[#0F1432]" aria-label="Ada item baru" />
+                        <span className="inline-flex size-2 rounded-full bg-destructive ring-2 ring-primary" aria-label="Ada item baru" />
                       ) : null}
                     </Link>
                   );
@@ -70,7 +70,7 @@ export function AdminSidebar({
 
         <div className="border-t border-white/10 px-4 py-4">
           <div className="flex items-center gap-2 text-[11px] text-white/35">
-            <span className="inline-block size-1.5 rounded-full bg-[#10B981]" aria-hidden="true" />
+            <span className="inline-block size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
             Panel admin aktif
           </div>
         </div>

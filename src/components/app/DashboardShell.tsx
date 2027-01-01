@@ -54,7 +54,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
   const isAdmin = role === "admin";
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-[#FAFAFA]">
+    <div className="min-h-screen w-full overflow-x-hidden bg-muted">
       {isAdmin ? (
         <AdminSidebar activeHref={pathname} notifications={notifications} />
       ) : (
@@ -62,7 +62,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
       )}
       <div className="min-h-screen md:ml-[260px]">
         <main className="flex min-w-0 flex-1 flex-col pb-24 md:pb-0">
-          <header className="sticky top-0 z-20 border-b border-[#E8E8EC] bg-white">
+          <header className="sticky top-0 z-20 border-b border-border bg-white">
             <div className="flex items-center justify-between gap-3 px-4 py-3 md:px-6">
               <div className="flex items-center gap-3">
                 {isAdmin ? (
@@ -70,7 +70,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
                     type="button"
                     aria-label="Buka menu admin"
                     onClick={() => setMenuOpen(true)}
-                    className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-[6px] text-[#0F1432] hover:bg-[#FAFAFA] md:hidden"
+                    className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-[6px] text-primary hover:bg-muted md:hidden"
                   >
                     <Menu className="size-5" aria-hidden="true" />
                   </button>
@@ -85,8 +85,8 @@ export default function DashboardShell({ children }: { children: React.ReactNode
                   </div>
                 ) : null}
                 <div className="min-w-0">
-                  <div className="cipher-title text-sm font-bold tracking-[-0.03em] text-[#0F1432]">SIM Kas Kelas</div>
-                  <div className="cipher-sub text-sm text-[#6B6B6B]">{isAdmin ? "Dashboard Admin" : "Dashboard Anggota"}</div>
+                  <div className="cipher-title text-sm font-bold tracking-[-0.03em] text-primary">SIM Kas Kelas</div>
+                  <div className="cipher-sub text-sm text-muted-foreground">{isAdmin ? "Dashboard Admin" : "Dashboard Anggota"}</div>
                 </div>
               </div>
               <LogoutButton />

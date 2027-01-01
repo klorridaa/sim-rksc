@@ -25,9 +25,9 @@ export function StatusBadge({ status, className }: Props) {
         };
       case "menunggu_verifikasi":
         return {
-          bg: "bg-[#FFAA01]",
-          fg: "text-[#0F1432]",
-          bd: "border-[#FFAA01]",
+          bg: "bg-accent",
+          fg: "text-primary",
+          bd: "border-accent",
           label: "Menunggu verifikasi",
         };
       case "lunas":
@@ -39,9 +39,9 @@ export function StatusBadge({ status, className }: Props) {
         };
       case "ditolak":
         return {
-          bg: "bg-[#FF0020]",
-          fg: "text-[#FFFFFF]",
-          bd: "border-[#FF0020]",
+          bg: "bg-destructive",
+          fg: "text-primary-foreground",
+          bd: "border-destructive",
           label: "Ditolak",
         };
       case "pending":
@@ -60,9 +60,9 @@ export function StatusBadge({ status, className }: Props) {
         };
       default:
         return {
-          bg: "bg-[#EDEDED]",
-          fg: "text-[#0F1432]",
-          bd: "border-[#E0E0E0]",
+          bg: "bg-muted",
+          fg: "text-primary",
+          bd: "border-border",
           label: String(status),
         };
     }
