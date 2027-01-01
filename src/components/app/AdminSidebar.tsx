@@ -1,6 +1,7 @@
 "use client";
 
 import type { ComponentType } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { cn } from "cn";
 
@@ -49,9 +50,16 @@ export function AdminSidebar({
     <aside className="hidden lg:fixed lg:left-0 lg:top-0 lg:z-20 lg:block lg:h-screen lg:w-[260px] lg:border-r lg:border-border lg:bg-white">
       <div className="flex h-full flex-col">
         <div className="border-b border-border px-5 py-5">
-          <p className="cipher-num text-[11px] font-bold uppercase tracking-[0.28em] text-muted-foreground">KasKelas</p>
-          <p className="cipher-title mt-2 text-xl font-bold tracking-[-0.03em] text-primary">Pencatat Uang Kas</p>
-          <p className="cipher-sub mt-1 text-xs text-muted-foreground">Monitor kas harian kelas secara realtime.</p>
+          <div className="flex items-center gap-3">
+            <div className="relative h-10 w-10 shrink-0">
+              <Image src="/assets/brand/CIPHER_LogoIcon_On-Navy.png" alt="CIPHER" fill className="object-contain" sizes="40px" />
+            </div>
+            <div className="min-w-0">
+              <p className="cipher-num text-[11px] font-bold uppercase tracking-[0.28em] text-muted-foreground">KasKelas</p>
+              <p className="cipher-title mt-1 text-xl font-bold tracking-[-0.03em] text-primary">Pencatat Uang Kas</p>
+            </div>
+          </div>
+          <p className="cipher-sub mt-3 text-xs text-muted-foreground">Monitor kas harian kelas secara realtime.</p>
         </div>
 
         <nav className="flex-1 space-y-5 overflow-y-auto p-3">

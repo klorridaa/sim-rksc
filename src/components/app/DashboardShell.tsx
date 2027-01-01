@@ -37,14 +37,9 @@ export default function DashboardShell({ children }: { children: React.ReactNode
           <header className="sticky top-0 z-30 border-b border-border bg-white">
             <div className="flex h-[52px] items-center justify-between gap-3 px-4 md:px-6">
               <div className="flex items-center gap-3">
-                <div className="relative h-[36px] w-[36px] lg:hidden">
-                  <Image src="/assets/brand/CIPHER_Main-Logo_On-Navy.png" alt="CIPHER" fill className="object-contain" />
+                <div className="relative h-9 w-9 shrink-0 lg:hidden">
+                  <Image src="/assets/brand/CIPHER_LogoIcon_On-Navy.png" alt="CIPHER" fill className="object-contain" sizes="36px" />
                 </div>
-                {isAdmin ? (
-                  <div className="relative hidden h-[32px] w-[32px] lg:block">
-                    <Image src="/assets/brand/CIPHER_LogoIcon_On-Navy.png" alt="CIPHER" fill className="object-contain" sizes="32px" />
-                  </div>
-                ) : null}
                 <div className="min-w-0">
                   <div className="cipher-title text-sm font-bold tracking-[-0.03em] text-primary">SIM Kas Kelas</div>
                   <div className="cipher-sub text-sm text-muted-foreground">{isAdmin ? "Dashboard Admin" : "Dashboard Anggota"}</div>
