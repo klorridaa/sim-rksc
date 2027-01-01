@@ -13,7 +13,6 @@ import { Table } from "@/components/ui/table";
 import { apiAdminGetBills, apiAdminGetSettings, apiAdminGetUsers, apiAdminUpdateSettings } from "@/lib/api-client";
 import type { Bill, Member } from "@/lib/app-types";
 import { formatRupiah } from "@/lib/format";
-import { formatPeriodeLabel, getPeriodeKodeIni } from "@/lib/period";
 import type { SheetSettings } from "@/lib/sheets-contract";
 
 export default function AdminTagihanPage() {
@@ -73,18 +72,14 @@ function AdminTagihanInner() {
     return () => { mounted = false; };
   }, []);
 
-  const periodeAktif = React.useMemo(() => {
-    if (!settings) return "";
-    return String(settings.periode_aktif || "") || getPeriodeKodeIni(settings.periode_tagihan, new Date());
-  }, [settings]);
-
   const rows = React.useMemo(() => {
+    const active = String(settings?.periode_aktif || "");
     return users.map((u) => {
-      const bill = bills.find((b) => b.memberId === u.id && b.periode?.label === periodeAktif) ?? null;
+      const bill = bills.find((b) => b.memberId === u.id && (!active || b.periode?.label === active)) ?? bills.find((b) => b.memberId === u.id) ?? null;
       const nominal = bill?.nominal ?? u.nominalOverride ?? settings?.nominal_default ?? 0;
       return { user: u, bill, nominal };
     });
-  }, [users, bills, periodeAktif, settings]);
+  }, [users, bills, settings]);
 
   async function onSave() {
     if (!settings) return;
@@ -109,14 +104,14 @@ function AdminTagihanInner() {
     <div className="space-y-6">
       <div>
         <div className="text-2xl font-bold tracking-tight text-primary">Tagihan Kas</div>
-        <div className="mt-1 text-sm text-muted-foreground">Otomatis ikut periode aktif (Asia/Jakarta). Tanpa generate.</div>
+        <div className="mt-1 text-sm text-muted-foreground">Atur mode dan nominal kas kelas.</div>
       </div>
 
       {error ? <div className="rounded-md border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">{error}</div> : null}
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2">
         <div className="rounded-[8px] border border-border bg-card p-4">
-          <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Mode Periode</div>
+          <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Mode</div>
           <div className="mt-2">
             <Select value={settings?.periode_tagihan ?? "mingguan"} onValueChange={(v) => setSettings((s) => s ? ({ ...s, periode_tagihan: v === "bulanan" ? "bulanan" : "mingguan" }) : s)}>
               <SelectTrigger className="h-10"><SelectValue /></SelectTrigger>
@@ -134,12 +129,6 @@ function AdminTagihanInner() {
             <Input type="number" min={0} value={settings?.nominal_default ?? 0} onChange={(e) => setSettings((s) => s ? ({ ...s, nominal_default: Number(e.target.value) }) : s)} />
           </div>
         </div>
-
-        <div className="rounded-[8px] border border-border bg-card p-4">
-          <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Periode Aktif (otomatis)</div>
-          <div className="mt-3 text-lg font-bold text-primary">{periodeAktif ? formatPeriodeLabel(periodeAktif) : "-"}</div>
-          <div className="mt-1 text-xs text-muted-foreground">Kode: {periodeAktif || "-"}</div>
-        </div>
       </div>
 
       <div className="flex items-center gap-3">
@@ -149,8 +138,8 @@ function AdminTagihanInner() {
 
       <div className="rounded-[8px] border border-border bg-card">
         <div className="border-b border-border px-4 py-3">
-          <div className="font-semibold text-primary">Status Tagihan Periode Aktif</div>
-          <div className="text-xs text-muted-foreground">Bill dibuat otomatis saat anggota membuka/mengklaim; status di sini mengikuti data yang ada.</div>
+          <div className="font-semibold text-primary">Status Tagihan</div>
+          <div className="text-xs text-muted-foreground">Status mengikuti data tagihan anggota.</div>
         </div>
         {loading ? <div className="p-4 text-sm text-muted-foreground">Memuat...</div> : rows.length === 0 ? <EmptyState title="Belum ada anggota aktif" description="Anggota aktif akan muncul di sini." /> : (
           <Table>
