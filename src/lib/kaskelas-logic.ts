@@ -78,7 +78,7 @@ export type StatusMatrixRow = {
   coverSampai: string | null;
 };
 
-export type KasTrendPoint = { label: string; value: number; tanggal: string };
+export type KasTrendPoint = { label: string; tanggal: string; masuk: number; keluar: number };
 
 export const DEFAULT_KASKELAS_SETTINGS: KaskelasSettings = {
   kas_per_hari: 1000,
@@ -410,21 +410,35 @@ export function buildWeeklyStatusMatrix(params: {
   return { weeks, rows };
 }
 
-export function buildKasTrendData(payments: KasPayment[], limit = 7): KasTrendPoint[] {
-  if (!payments.length) return [];
-  const byDate = new Map<string, number>();
+export function buildKasTrendData(
+  payments: KasPayment[],
+  withdrawals: KaskelasWithdrawal[] = [],
+  limit = 7
+): KasTrendPoint[] {
+  const byDate = new Map<string, { masuk: number; keluar: number }>();
   for (const p of payments) {
     const key = String(p.tanggal_bayar || "").slice(0, 10);
     if (!key) continue;
-    byDate.set(key, (byDate.get(key) ?? 0) + (p.jumlah || 0));
+    const cur = byDate.get(key) ?? { masuk: 0, keluar: 0 };
+    cur.masuk += p.jumlah || 0;
+    byDate.set(key, cur);
   }
+  for (const w of withdrawals) {
+    const key = String(w.tanggal || "").slice(0, 10);
+    if (!key) continue;
+    const cur = byDate.get(key) ?? { masuk: 0, keluar: 0 };
+    cur.keluar += w.jumlah || 0;
+    byDate.set(key, cur);
+  }
+  if (!byDate.size) return [];
   return [...byDate.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
     .slice(-limit)
-    .map(([tanggal, value]) => ({
+    .map(([tanggal, v]) => ({
       label: formatShortDate(tanggal).replace(/ \d{4}$/, ""),
-      value,
       tanggal,
+      masuk: v.masuk,
+      keluar: v.keluar,
     }));
 }
 

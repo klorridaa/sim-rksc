@@ -637,7 +637,7 @@ export async function getKaskelasSnapshot(): Promise<KaskelasSnapshot> {
       recap,
       topDebtors: recap.filter((r) => r.outstandingAmount > 0).slice(0, 3),
       latestPayments: [...payments].sort((a, b) => String(b.tanggal_bayar).localeCompare(String(a.tanggal_bayar))).slice(0, 5),
-      trend: buildKasTrendData(payments, 7),
+      trend: buildKasTrendData(payments, withdrawals, 7),
       statusMatrix: enrichedWeekly,
       dailyMatrix: daily,
     };

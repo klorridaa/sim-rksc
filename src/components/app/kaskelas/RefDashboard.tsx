@@ -1,17 +1,20 @@
 "use client";
 
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatShortDate, type KaskelasSnapshot } from "@/lib/kaskelas-logic";
 import { KaskelasCard, formatRupiahBulat } from "@/components/app/kaskelas/KaskelasUI";
 import { StatusMonitorBoard } from "@/components/app/kaskelas/StatusMonitorBoard";
 
-function TrendTooltip({ active, payload }: { active?: boolean; payload?: readonly { payload?: { label: string; value: number } }[] }) {
+function TrendTooltip({ active, payload }: { active?: boolean; payload?: readonly { payload?: { label: string; masuk: number; keluar: number } }[] }) {
   const row = payload?.[0]?.payload;
   if (!active || !row) return null;
   return (
     <div className="rounded-[8px] border border-border bg-white px-3 py-2 shadow">
       <div className="text-[11px] text-muted-foreground">{row.label}</div>
-      <div className="cipher-num mt-1 text-xs font-bold text-primary">{formatRupiahBulat(row.value)}</div>
+      <div className="mt-1 space-y-1">
+        <div className="flex items-center justify-between gap-4"><span className="text-[11px] font-semibold text-muted-foreground">Pemasukan</span><span className="cipher-num text-[12px] font-bold text-emerald-600">{formatRupiahBulat(row.masuk)}</span></div>
+        <div className="flex items-center justify-between gap-4"><span className="text-[11px] font-semibold text-muted-foreground">Pengeluaran</span><span className="cipher-num text-[12px] font-bold text-destructive">{formatRupiahBulat(row.keluar)}</span></div>
+      </div>
     </div>
   );
 }
@@ -40,16 +43,18 @@ export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
               <span>{(snapshot.settings.mode_periode ?? "harian") === "mingguan" ? "Grafik kas 7 periode terakhir" : "Grafik kas 7 hari terakhir"}</span>
               <span>{(snapshot.settings.mode_periode ?? "harian") === "mingguan" ? "Jumlah per periode" : "Jumlah harian"}</span>
             </div>
-            <div className="mt-3 h-[170px] w-full">
+            <div className="mt-3 h-[190px] w-full">
               {snapshot.trend.length ? (
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={snapshot.trend} margin={{ top: 4, right: 4, left: -18, bottom: 0 }}>
+                  <LineChart data={snapshot.trend} margin={{ top: 8, right: 12, left: -18, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
                     <XAxis dataKey="label" tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} />
                     <YAxis tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} />
-                    <Tooltip content={<TrendTooltip />} cursor={{ fill: "rgba(15,20,50,0.04)" }} />
-                    <Bar dataKey="value" fill="var(--color-accent)" radius={[6, 6, 0, 0]} maxBarSize={42} />
-                  </BarChart>
+                    <Tooltip content={<TrendTooltip />} cursor={{ stroke: "var(--border)", strokeDasharray: "4 4" }} />
+                    <Legend verticalAlign="top" align="right" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, paddingBottom: 8 }} />
+                    <Line type="linear" dataKey="masuk" name="Pemasukan" stroke="#16a34a" strokeWidth={2.5} dot={{ r: 5, fill: "#ffffff", stroke: "#16a34a", strokeWidth: 2.5 }} activeDot={{ r: 6 }} />
+                    <Line type="linear" dataKey="keluar" name="Pengeluaran" stroke="#dc2626" strokeWidth={2.5} dot={{ r: 5, fill: "#ffffff", stroke: "#dc2626", strokeWidth: 2.5 }} activeDot={{ r: 6 }} />
+                  </LineChart>
                 </ResponsiveContainer>
               ) : (
                 <p className="text-xs text-muted-foreground">Belum ada pergerakan kas untuk divisualisasikan.</p>
