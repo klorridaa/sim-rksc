@@ -18,4 +18,4 @@
 
 ## Catatan
 - Endpoint health melakukan read ringan ke Firestore (`settings/app`).
-- Cron bill harian: `GET /api/cron/ensure-bills` (Vercel Cron). Pastikan `CRON_SECRET` diset di Vercel env.
+- Billing otomatis (tanpa cron/generate): periode aktif dihitung dari hari ini (Asia/Jakarta), bill periode aktif dibuat on-demand saat dibutuhkan.

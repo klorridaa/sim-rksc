@@ -160,7 +160,7 @@ vi.mock("@/lib/firestore", () => {
   return { getDb: () => db };
 });
 
-import { repository, resetEnsureMarker } from "@/lib/repository";
+import { repository } from "@/lib/repository";
 import { toMember, toBill, toSettings, toSummary, toDashboard } from "@/lib/apps-script";
 import { chunkArray, chunkBatches } from "@/lib/firestore-batch";
 import { clearServerCache } from "@/lib/ttl-cache";
@@ -169,7 +169,6 @@ import type { SheetBill, SheetSettings, SheetSummary, SheetUser } from "@/lib/sh
 beforeEach(() => {
   resetState();
   clearServerCache();
-  resetEnsureMarker();
 });
 
 const summary: SheetSummary = {
@@ -284,28 +283,10 @@ describe("validasi & audit", () => {
   });
 });
 
-describe("batch bills.generate (500/commit)", () => {
+describe("batch helper", () => {
   it("chunk helper pecah 1200 jadi 500/500/200", () => {
     expect(chunkBatches(1200, 500)).toEqual([500, 500, 200]);
     expect(chunkArray(Array.from({ length: 3 }, (_, i) => i), 2)).toEqual([[0, 1], [2]]);
-  });
-
-  it("bills_generate commit per 500 doc", async () => {
-    const users: Doc[] = [];
-    for (let i = 0; i < 1200; i++) {
-      users.push({ id: `u${i}`, data: { id: `u${i}`, role: "anggota", status: "aktif", email: `u${i}@x.com`, nama: `U${i}`, nominal_override: 0 } });
-    }
-    state.collections.set("users", users);
-    state.collections.set("bills", []);
-
-    const res = await repository.bills_generate({ periode: "2026-W53", actor_id: "admin-1" });
-    expect(res.created).toBe(1200);
-    expect(state.batches.length).toBe(3);
-    expect(state.batches.map((b) => b.ops.length)).toEqual([500, 500, 200]);
-    expect(state.batches.every((b) => b.committed)).toBe(true);
-
-    const audit = state.adds.find((a) => a.data.action === "bills.generate");
-    expect(audit?.data.detail).toBe("created=1200");
   });
 });
 
@@ -329,7 +310,7 @@ describe("periode aktif otomatis (WIB)", () => {
     expect(admin.periode_aktif).not.toBe("2020-W01");
   });
 
-  it("ensureCurrentPeriodBills sinkronkan periode_aktif lalu buat tagihan periode berjalan", async () => {
+  it("bills_getOrCreateCurrentForUser buat bill periode aktif otomatis (idempotent)", async () => {
     state.collections.set("settings", [
       { id: "app", data: { periode_tagihan: "mingguan", nominal_default: 2000, periode_aktif: "", qris_static: "", wa_aktif: "", wa_numbers_json: "[]" } },
     ]);
@@ -338,16 +319,12 @@ describe("periode aktif otomatis (WIB)", () => {
     ]);
     state.collections.set("bills", []);
 
-    const res = await repository.ensureCurrentPeriodBills("system");
-    expect(res.periode).toMatch(/^\d{4}-W\d{2}$/);
-    expect(res.created).toBe(1);
+    const bill = await repository.bills_getOrCreateCurrentForUser("u1");
+    expect(bill?.periode).toMatch(/^\d{4}-W\d{2}$/);
+    expect(bill?.status).toBe("belum_bayar");
 
-    const synced = state.sets.find((s) => s.col === "settings" && s.data.periode_aktif === res.periode);
-    expect(synced).toBeTruthy();
-
-    // idempotent: panggil lagi tidak bikin dobel
-    const again = await repository.ensureCurrentPeriodBills("system");
-    expect(again.created).toBe(0);
+    const again = await repository.bills_getOrCreateCurrentForUser("u1");
+    expect(again?.id).toBe(bill?.id);
   });
 
   it("getSettings di-cache dalam TTL (settings hanya dibaca sekali)", async () => {
@@ -370,20 +347,23 @@ describe("periode aktif otomatis (WIB)", () => {
     expect(pub.nominal_default).toBe(5000);
   });
 
-  it("ensureCurrentPeriodBills fast-path: panggilan ke-2 tidak scan users lagi", async () => {
+  it("dashboard_get member auto-create bill periode aktif (tanpa generate/cron)", async () => {
+    state.collections.set("settings", [
+      { id: "app", data: { periode_tagihan: "mingguan", nominal_default: 2000, periode_aktif: "", qris_static: "", wa_aktif: "", wa_numbers_json: "[]" } },
+    ]);
     state.collections.set("users", [
       { id: "u1", data: { id: "u1", role: "anggota", status: "aktif", email: "a@x.com", nama: "A", nominal_override: 0 } },
     ]);
     state.collections.set("bills", []);
+    state.collections.set("transactions", []);
 
-    const first = await repository.ensureCurrentPeriodBills("system");
-    expect(first.created).toBe(1);
-    const usersGetsAfterFirst = state.gets.filter((c) => c === "users").length;
-
-    const second = await repository.ensureCurrentPeriodBills("system");
-    expect(second.created).toBe(0);
-    const usersGetsAfterSecond = state.gets.filter((c) => c === "users").length;
-    expect(usersGetsAfterSecond).toBe(usersGetsAfterFirst);
+    const data = await repository.dashboard_get("u1");
+    expect("bills" in data).toBe(true);
+    if ("bills" in data) {
+      expect(data.bills.length).toBe(1);
+      expect(data.bills[0].user_id).toBe("u1");
+      expect(data.bills[0].status).toBe("belum_bayar");
+    }
   });
 });
 

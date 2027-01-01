@@ -103,7 +103,6 @@ export type AppsScriptAction =
   | "bills.create"
   | "bills.claim"
   | "bills.verify"
-  | "bills.generate"
   | "transactions.list"
   | "transactions.create"
   | "transactions.remove"

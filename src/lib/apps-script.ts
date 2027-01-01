@@ -43,7 +43,6 @@ type ActionResult = {
   "bills.create": SheetBill;
   "bills.claim": SheetBill;
   "bills.verify": SheetBill;
-  "bills.generate": { created: number; periode: string };
   "transactions.list": SheetTransaction[];
   "transactions.create": SheetTransaction;
   "transactions.remove": { id: string };
@@ -178,11 +177,6 @@ export async function callAppsScript<A extends AppsScriptAction>(
       return (await repository.bills_verify(billId, action2, actor_id)) as ActionResult[A];
     }
 
-    case "bills.generate": {
-      const p = payload as { periode: string; actor_id: string };
-      return (await repository.bills_generate(p)) as ActionResult[A];
-    }
-
     case "transactions.list": {
       const params = payload as { tipe?: string; q?: string };
       return (await repository.transactions_list(params)) as ActionResult[A];
@@ -218,7 +212,6 @@ export async function callAppsScript<A extends AppsScriptAction>(
     }
 
     case "summary.get": {
-      await repository.ensureCurrentPeriodBills("system");
       return (await repository.summary_get()) as ActionResult[A];
     }
 
@@ -361,8 +354,6 @@ export const sheets = {
     }),
   verifyBill: (billId: string, action: "approve" | "reject", actorId: string) =>
     callAppsScript("bills.verify", { billId, action, actor_id: actorId }),
-  generateBills: (periode: string, actorId: string) =>
-    callAppsScript("bills.generate", { periode, actor_id: actorId }),
 
   listTransactions: (params: { tipe?: string; q?: string }) => callAppsScript("transactions.list", params),
   createTransaction: (p: {

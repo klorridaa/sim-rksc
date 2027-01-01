@@ -112,3 +112,4 @@ Turunan operasional dari `02_IMPROVEMENT_PROMPT.md`. Centang tiap item selesai. 
 - 2026-01-01 — 5.1 — Tambah `GET /api/health` cek baca Firestore (`settings/app`) -> ok/503.
 - 2026-01-01 — 5.2 — Endpoint cron `GET /api/cron/ensure-bills` (proteksi `CRON_SECRET` bearer/x-cron-secret) + `vercel.json` cron harian 00:17 WIB (17:00 UTC). `.env.example` ditambah CRON_SECRET.
 - 2026-01-01 — 5.3 — Dok monitoring uptime (`docs/monitoring.md`) + health endpoint dipakai sebagai target. Aktivasi layanan monitor eksternal perlu aksi manual akun.
+- 2026-01-01 — Billing model disederhanakan (permintaan user): hapus generate tagihan/cron/lazy ensure. Setting cuma mingguan/bulanan + nominal default; periode aktif otomatis dari hari ini (WIB); bill periode aktif dibuat otomatis on-demand saat diakses (get-or-create), bukan job.

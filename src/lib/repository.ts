@@ -12,19 +12,12 @@ import type {
 } from "@/lib/sheets-contract";
 
 import { v4 as uuidv4 } from "uuid";
-import { chunkArray } from "@/lib/firestore-batch";
 import { cached, invalidateKey } from "@/lib/ttl-cache";
 import { toNumberOrZero } from "@/lib/format";
 import { ValidationError } from "@/lib/errors";
 
-// Fast-path marker: periode -> timestamp terakhir bills_generate dijalankan.
-// Hindari scan users+bills penuh di setiap request.
-const lastEnsuredPeriod = new Map<string, number>();
-const ENSURE_TTL_MS = 60_000;
-
-export function resetEnsureMarker(): void {
-  lastEnsuredPeriod.clear();
-}
+// Billing otomatis on-demand (tanpa cron/generate/lazy job).
+// Periode aktif dihitung dari setting + tanggal hari ini (Asia/Jakarta).
 
 
 const COL = {
@@ -255,8 +248,6 @@ export const repository = {
 
   async users_setStatus(id: string, status: SheetUser["status"], actor_id: string): Promise<SheetUser> {
     await getDb().collection(COL.users).doc(id).update({ status, updated_at: nowIso() });
-    // User baru aktif → periode berikutnya perlu di-ensure ulang (buat tagihan).
-    lastEnsuredPeriod.clear();
 
     await getDb().collection(COL.audit).add({
       id: uid("a"),
@@ -345,20 +336,17 @@ export const repository = {
 
   // ---------- BILLS ----------
   async bills_getByUser(userId: string): Promise<SheetBill[]> {
+    // Pastikan bill periode aktif ada (otomatis, tanpa generate/cron/job).
+    await this.bills_getOrCreateCurrentForUser(String(userId));
     const snap = await getDb().collection(COL.bills).where("user_id", "==", String(userId)).get();
     return snap.docs.map(mapBillDoc);
   },
 
   async bills_getActive(userId: string): Promise<SheetBill | null> {
-    const settings = await getSettings();
-    const bills = await this.bills_getByUser(userId);
+    const ensured = await this.bills_getOrCreateCurrentForUser(String(userId));
+    if (ensured) return ensured;
+    const bills = await this.bills_getByUser(String(userId));
     if (!bills.length) return null;
-
-    if (settings.periode_aktif) {
-      const active = bills.filter((b) => String(b.periode) === String(settings.periode_aktif));
-      if (active.length) return active[0];
-    }
-
     return bills.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0] ?? null;
   },
 
@@ -495,55 +483,41 @@ export const repository = {
     return mapBillDoc(snap2 as unknown as FirebaseFirestore.QueryDocumentSnapshot);
   },
 
-  async bills_generate(p: { periode: string; actor_id: string }): Promise<{ created: number; periode: string }> {
-    const periode = String(p.periode || "").trim();
-    if (!periode) throw new ValidationError("Periode wajib diisi");
+  async bills_getOrCreateCurrentForUser(userId: string): Promise<SheetBill | null> {
+    const settings = await getSettings();
+    const periode = getPeriodeKodeIni(settings.periode_tagihan, new Date());
+    if (!periode) return null;
 
-    const [usersSnap, billsSnap, settings] = await Promise.all([
-      getDb().collection(COL.users).get(),
-      getDb().collection(COL.bills).where("periode", "==", periode).get(),
-      getSettings(),
-    ]);
-
-    const users = usersSnap.docs.map(mapUserDoc);
-    const existing = new Set(billsSnap.docs.map((d) => String((d.data() as FirebaseFirestore.DocumentData).user_id ?? "")));
-
-    const toCreate = users
-      .filter((u) => u.role === "anggota" && u.status === "aktif" && !existing.has(String(u.id)))
-      .map((u) => {
-        const id = uid("b");
-        return {
-          id,
-          user_id: String(u.id),
-          periode,
-          nominal: toNumberOrZero(u.nominal_override || settings.nominal_default),
-          status: "belum_bayar" as const,
-          kode_konfirmasi: "",
-          waktu_klaim: "",
-          created_at: nowIso(),
-        };
-      });
-
-    for (const batchItems of chunkArray(toCreate, 500)) {
-      const batch = getDb().batch();
-      for (const bill of batchItems) {
-        batch.set(getDb().collection(COL.bills).doc(bill.id), bill);
-      }
-      await batch.commit();
+    // Sinkronkan periode_aktif ke periode berjalan (tanpa job).
+    if (settings.periode_aktif !== periode) {
+      await getDb().collection(COL.settings).doc("app").set({ periode_aktif: periode, updated_at: nowIso() }, { merge: true });
+      invalidateKey("settings:app");
     }
 
-    if (toCreate.length > 0) {
-      await getDb().collection(COL.audit).add({
-        id: uid("a"),
-        waktu_iso: nowIso(),
-        actor_id: p.actor_id || "admin",
-        action: "bills.generate",
-        target: periode,
-        detail: `created=${toCreate.length}`,
-      });
-    }
+    const existing = await getDb().collection(COL.bills)
+      .where("user_id", "==", String(userId))
+      .where("periode", "==", periode)
+      .limit(1).get();
+    if (!existing.empty) return mapBillDoc(existing.docs[0]);
 
-    return { created: toCreate.length, periode };
+    const userSnap = await getDb().collection(COL.users).doc(String(userId)).get();
+    if (!userSnap.exists) return null;
+    const user = mapUserDoc(userSnap as unknown as FirebaseFirestore.QueryDocumentSnapshot);
+    if (user.role !== "anggota" || user.status !== "aktif") return null;
+
+    const id = uid("b");
+    const bill: SheetBill = {
+      id,
+      user_id: String(user.id),
+      periode,
+      nominal: toNumberOrZero(user.nominal_override || settings.nominal_default),
+      status: "belum_bayar",
+      kode_konfirmasi: "",
+      waktu_klaim: "",
+      created_at: nowIso(),
+    };
+    await getDb().collection(COL.bills).doc(id).set(bill);
+    return bill;
   },
 
   // ---------- TRANSACTIONS ----------
@@ -714,8 +688,13 @@ export const repository = {
       detail: Object.keys(patch || {}).join(","),
     });
 
-    // ensureCurrentPeriodBills juga menyinkronkan periode_aktif ke periode berjalan.
-    await this.ensureCurrentPeriodBills(actor_id || "admin");
+    // Sinkronkan periode_aktif ke periode berjalan (otomatis, tanpa job).
+    const next = await getSettings();
+    const periode = getPeriodeKodeIni(next.periode_tagihan, new Date());
+    if (periode && next.periode_aktif !== periode) {
+      await getDb().collection(COL.settings).doc("app").set({ periode_aktif: periode, updated_at: nowIso() }, { merge: true });
+      invalidateKey("settings:app");
+    }
 
     return getSettings();
   },
@@ -727,27 +706,6 @@ export const repository = {
   },
 
   // ---------- AUTO BILLING ----------
-  async ensureCurrentPeriodBills(actor_id = "system"): Promise<{ created: number; periode: string }> {
-    const settings = await getSettings();
-    const periode = getPeriodeKodeIni(settings.periode_tagihan, new Date());
-    if (!periode) return { created: 0, periode: "" };
-
-    // Sinkronkan periode_aktif agar selalu mengikuti periode berjalan (WIB).
-    if (settings.periode_aktif !== periode) {
-      await getDb().collection(COL.settings).doc("app").set({ periode_aktif: periode }, { merge: true });
-      invalidateKey("settings:app");
-    }
-
-    // Fast-path: periode ini sudah di-ensure belum lama → skip scan users+bills.
-    const last = lastEnsuredPeriod.get(periode);
-    if (last && Date.now() - last < ENSURE_TTL_MS) {
-      return { created: 0, periode };
-    }
-
-    const res = await this.bills_generate({ periode, actor_id });
-    lastEnsuredPeriod.set(periode, Date.now());
-    return res;
-  },
 
   // ---------- SUMMARY & DASHBOARD ----------
   async summary_get(): Promise<SheetSummary> {
@@ -762,11 +720,21 @@ export const repository = {
     const bills = billsSnap.docs.map(mapBillDoc);
     const txs = txSnap.docs.map(mapTxDoc);
 
+    // Sinkronkan periode_aktif ke periode berjalan (otomatis, tanpa job).
+    const periode = getPeriodeKodeIni(settings.periode_tagihan, new Date());
+    if (periode && settings.periode_aktif !== periode) {
+      await getDb().collection(COL.settings).doc("app").set({ periode_aktif: periode, updated_at: nowIso() }, { merge: true });
+      invalidateKey("settings:app");
+      settings.periode_aktif = periode;
+    }
+
     return computeSummary({ users, bills, transactions: txs, settings });
   },
 
   async dashboard_get(userId?: string): Promise<DashboardData> {
-    await this.ensureCurrentPeriodBills("system");
+    if (userId) {
+      await this.bills_getOrCreateCurrentForUser(String(userId));
+    }
 
     if (userId) {
       const [settingsPublic, summary, billsSnap, txSnap] = await Promise.all([
