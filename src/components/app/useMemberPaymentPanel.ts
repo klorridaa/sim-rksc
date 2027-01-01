@@ -35,6 +35,7 @@ export function useMemberPaymentPanel() {
     let mounted = true;
     async function run() {
       setLoading(true);
+      setError(null);
       try {
         const [meRes, dashRes] = await Promise.all([apiGetMe(), apiGetDashboard()]);
         if (!mounted) return;
@@ -56,7 +57,12 @@ export function useMemberPaymentPanel() {
           const nextArrears = unpaid.find((b) => String(b.id) !== String(currentBill?.id ?? "")) ?? null;
           setArrearsBill(activeSettled ? nextArrears : null);
           setPayBill(currentBill ?? nextArrears ?? null);
+        } else {
+          setError("Data dashboard member tidak tersedia.");
         }
+      } catch (e) {
+        if (!mounted) return;
+        setError(e instanceof Error ? e.message : "Gagal memuat data pembayaran");
       } finally {
         if (mounted) setLoading(false);
       }
@@ -66,7 +72,9 @@ export function useMemberPaymentPanel() {
   }, []);
 
   async function openQrisFor(bill: Bill | null) {
-    if (!bill || qrisBusy) return;
+    if (qrisBusy) return;
+    if (!bill) { setError("Tagihan tidak ditemukan. Muat ulang halaman."); return; }
+    setError(null);
     try {
       setQrisBusy(true);
       setPayBill(bill);
@@ -87,10 +95,12 @@ export function useMemberPaymentPanel() {
     if (!payBill) throw new Error("Tagihan tidak ditemukan");
     const res = await apiClaimBill(payBill.id);
     if (!res.ok) throw new Error(res.error);
-    if (String(res.data.bill.id) === String(activeBill?.id ?? "")) setActiveBill(res.data.bill);
-    if (String(res.data.bill.id) === String(arrearsBill?.id ?? "")) setArrearsBill(null);
-    setQrisOpen(false);
-    setQrisDataUrl(undefined);
+    const claimed = res.data.bill;
+    if (String(claimed.id) === String(activeBill?.id ?? "")) setActiveBill(claimed);
+    if (String(claimed.id) === String(arrearsBill?.id ?? "")) setArrearsBill(null);
+    if (String(claimed.id) === String(payBill?.id ?? "")) setPayBill(claimed);
+    setBills((prev) => prev.map((b) => (String(b.id) === String(claimed.id) ? claimed : b)));
+    setQrisOpen(true);
     return res.data;
   }
 

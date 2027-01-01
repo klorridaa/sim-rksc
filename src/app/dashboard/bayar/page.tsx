@@ -20,7 +20,6 @@ function BayarInner() {
   const { loading, error, me, activeBill, arrearsBill, payBill, bills, memberName, waNumber, qrisOpen, qrisBusy, qrisDataUrl, openQrisFor, submitKonfirmasi } = useMemberPaymentPanel();
 
   if (loading) return <div className="rounded-[10px] border border-border bg-white p-4 text-sm text-muted-foreground">Memuat data pembayaran...</div>;
-  if (error) return <div className="rounded-[10px] border border-destructive/20 bg-destructive/5 p-4 text-sm font-semibold text-destructive">{error}</div>;
 
   const status = activeBill?.status ?? "belum_bayar";
   const nominal = activeBill?.nominal ?? 0;
@@ -32,7 +31,8 @@ function BayarInner() {
   const history = [...bills].sort((a, b) => String(b.periode?.label ?? "").localeCompare(String(a.periode?.label ?? "")));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-28 lg:pb-8">
+      {error ? <div className="rounded-[10px] border border-destructive/20 bg-destructive/5 p-4 text-sm font-semibold text-destructive">{error}</div> : null}
       <div>
         <div className="flex items-center gap-3">
           <span className="h-7 w-1 rounded-full bg-accent" aria-hidden="true" />
