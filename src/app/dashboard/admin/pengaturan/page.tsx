@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { ArrowLeftRight, ClipboardList, MessageCircle, QrCode, ShieldCheck } from "lucide-react";
+import { ArrowLeftRight, ClipboardList, MessageCircle, QrCode } from "lucide-react";
 
 import { AuthGate } from "@/components/app/AuthGate";
 import { ConfirmModal } from "@/components/app/ConfirmModal";
@@ -16,7 +16,6 @@ import {
 } from "@/lib/kaskelas-client";
 
 const SISTEM_LINKS = [
-  { href: "/dashboard/admin/verifikasi", label: "Verifikasi", desc: "Cek & setujui pembayaran masuk", icon: ShieldCheck },
   { href: "/dashboard/admin/transaksi", label: "Transaksi", desc: "Riwayat transaksi & pencatatan manual", icon: ArrowLeftRight },
   { href: "/dashboard/admin/tagihan", label: "Kelola Tagihan", desc: "Pengaturan tagihan kas kelas", icon: ClipboardList },
   { href: "/dashboard/admin/qris", label: "Kelola QRIS", desc: "Atur QRIS statis untuk pembayaran", icon: QrCode },
@@ -152,7 +151,7 @@ function PengaturanInner() {
         <div className="mb-4">
           <p className="cipher-num text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Manajemen Lanjutan</p>
           <h2 className="cipher-title mt-1 text-base font-bold text-primary">Sistem Kas Kelas</h2>
-          <p className="cipher-sub mt-1 text-xs text-muted-foreground">Akses fitur admin lanjutan: verifikasi, transaksi, QRIS, dan WhatsApp.</p>
+          <p className="cipher-sub mt-1 text-xs text-muted-foreground">Akses fitur admin lanjutan: transaksi, QRIS, dan WhatsApp.</p>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           {SISTEM_LINKS.map((item) => {
