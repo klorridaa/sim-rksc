@@ -8,8 +8,6 @@ import { Menu } from "lucide-react";
 import { AdminSidebar } from "@/components/app/AdminSidebar";
 import { AdminMenuDrawer } from "@/components/app/Admin/AdminMenuDrawer";
 import { MobileNavAdmin } from "@/components/app/MobileNavAdmin";
-import { Sidebar } from "@/components/app/Sidebar";
-import { MobileNav } from "@/components/app/MobileNav";
 import { LogoutButton } from "@/components/app/LogoutButton";
 import { apiAdminGetBills, apiAdminGetUsers, apiGetMe } from "@/lib/api-client";
 import type { MeResponse } from "@/lib/api-client";
@@ -55,18 +53,10 @@ export default function DashboardShell({ children }: { children: React.ReactNode
 
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-muted">
-      {isAdmin ? (
-        <AdminSidebar activeHref={pathname} notifications={notifications} />
-      ) : (
-        <Sidebar activeHref={pathname} />
-      )}
+      <AdminSidebar activeHref={pathname} notifications={notifications} role={role} />
       <div className="min-h-screen md:ml-[260px]">
         <main className="flex min-w-0 flex-1 flex-col">
-          {isAdmin ? (
-            <MobileNavAdmin activeHref={pathname} notifications={notifications} onMenuClick={() => setMenuOpen(true)} />
-          ) : (
-            <MobileNav activeHref={pathname} />
-          )}
+          <MobileNavAdmin activeHref={pathname} notifications={notifications} onMenuClick={() => setMenuOpen(true)} role={role} />
           <header className="sticky top-0 z-30 border-b border-border bg-white">
             <div className="flex h-[52px] items-center justify-between gap-3 px-4 md:px-6">
               <div className="flex items-center gap-3">

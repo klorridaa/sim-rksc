@@ -10,7 +10,7 @@ import { formatShortDate } from "@/lib/kaskelas-logic";
 
 export default function AdminRekapPage() {
   return (
-    <AuthGate role="admin">
+    <AuthGate>
       <RekapInner />
     </AuthGate>
   );

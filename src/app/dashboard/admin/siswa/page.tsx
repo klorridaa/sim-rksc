@@ -11,12 +11,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { apiAdminGetUsers, apiAdminSetUserNominal, apiAdminSetUserStatus } from "@/lib/api-client";
+import { apiAdminGetUsers, apiAdminSetUserNominal, apiAdminSetUserStatus, apiGetMe } from "@/lib/api-client";
 import type { Member } from "@/lib/app-types";
 
 export default function AdminAnggotaPage() {
   return (
-    <AuthGate role="admin">
+    <AuthGate>
       <AkunAnggotaSection />
     </AuthGate>
   );
@@ -29,6 +29,9 @@ function AkunAnggotaSection() {
   const [tab, setTab] = React.useState<"pending" | "aktif">("pending");
   const [nominalDraft, setNominalDraft] = React.useState<Record<string, string>>({});
   const [busyById, setBusyById] = React.useState<Record<string, boolean>>({});
+  const [role, setRole] = React.useState<"member" | "admin">("member");
+
+  React.useEffect(() => { let m=true; apiGetMe().then((r)=>{ if(m&&r.ok) setRole(r.data.role); }); return ()=>{m=false;}; }, []);
 
   const load = React.useCallback(async () => {
     setLoading(true);
@@ -91,11 +94,13 @@ function AkunAnggotaSection() {
         </div>
       </div>
 
-      <Tabs value={tab} onValueChange={(v) => setTab(v as "pending" | "aktif")}>
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="pending" className="min-h-[40px]">Pending</TabsTrigger>
-          <TabsTrigger value="aktif" className="min-h-[40px]">Aktif</TabsTrigger>
-        </TabsList>
+      <Tabs value={role === "admin" ? tab : "aktif"} onValueChange={(v) => setTab(v as "pending" | "aktif")}>
+        {role === "admin" ? (
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="pending" className="min-h-[40px]">Pending</TabsTrigger>
+            <TabsTrigger value="aktif" className="min-h-[40px]">Aktif</TabsTrigger>
+          </TabsList>
+        ) : null}
         <TabsContent value={tab} className="mt-4">
           {list.length === 0 ? (
             <EmptyState title={tab === "pending" ? "Tidak ada pendaftar pending" : "Belum ada anggota aktif"} description={tab === "pending" ? "Pendaftaran baru akan muncul di sini untuk disetujui." : "Anggota yang disetujui akan tampil di sini."} />
@@ -110,19 +115,23 @@ function AkunAnggotaSection() {
                         <td className="py-3 text-sm font-semibold text-primary">{u.namaLengkap}</td>
                         <td className="py-3 text-sm font-semibold text-muted-foreground">{u.email}</td>
                         <td className="py-3">
-                          <div className="flex items-center gap-2">
-                            <Input type="number" className="min-w-0 flex-1" value={nominalDraft[u.id] ?? ""} onChange={(e) => setNominalDraft((d) => ({ ...d, [u.id]: e.target.value }))} placeholder="(kosong)" />
-                            <Button className="bg-primary text-primary-foreground hover:bg-primary/90" onClick={() => onSaveNominal(u.id)} disabled={!!busyById[u.id]}>Simpan</Button>
-                          </div>
+                          {role === "admin" ? (
+                            <div className="flex items-center gap-2">
+                              <Input type="number" className="min-w-0 flex-1" value={nominalDraft[u.id] ?? ""} onChange={(e) => setNominalDraft((d) => ({ ...d, [u.id]: e.target.value }))} placeholder="(kosong)" />
+                              <Button className="bg-primary text-primary-foreground hover:bg-primary/90" onClick={() => onSaveNominal(u.id)} disabled={!!busyById[u.id]}>Simpan</Button>
+                            </div>
+                          ) : (
+                            <span className="text-sm text-muted-foreground">{u.nominalOverride === undefined ? "Default" : `Rp ${u.nominalOverride.toLocaleString("id-ID")}`}</span>
+                          )}
                         </td>
                         <td className="py-3"><StatusBadge status={tab === "pending" ? "pending" : "aktif"} /></td>
                         <td className="py-3">
-                          {tab === "pending" ? (
+                          {role === "admin" && tab === "pending" ? (
                             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                               <Button className="bg-emerald-500/15 text-emerald-800 hover:bg-emerald-500/20" onClick={() => onSetStatus(u.id, "aktif")} disabled={!!busyById[u.id]}>Approve</Button>
                               <Button className="border border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20" onClick={() => onSetStatus(u.id, "ditolak")} disabled={!!busyById[u.id]}>Tolak</Button>
                             </div>
-                          ) : <div className="text-xs font-semibold text-muted-foreground">Aktif</div>}
+                          ) : <div className="text-xs font-semibold text-muted-foreground">{tab === "pending" ? "Pending" : "Aktif"}</div>}
                         </td>
                       </tr>
                     ))}
@@ -138,12 +147,16 @@ function AkunAnggotaSection() {
                     </div>
                     <div className="mt-3">
                       <div className="text-xs font-semibold text-muted-foreground">Nominal override</div>
-                      <div className="mt-1.5 flex gap-2">
-                        <Input type="number" className="min-w-0 flex-1" value={nominalDraft[u.id] ?? ""} onChange={(e) => setNominalDraft((d) => ({ ...d, [u.id]: e.target.value }))} placeholder="(kosong)" />
-                        <Button className="bg-primary text-primary-foreground hover:bg-primary/90" onClick={() => onSaveNominal(u.id)} disabled={!!busyById[u.id]}>Simpan</Button>
-                      </div>
+                      {role === "admin" ? (
+                        <div className="mt-1.5 flex gap-2">
+                          <Input type="number" className="min-w-0 flex-1" value={nominalDraft[u.id] ?? ""} onChange={(e) => setNominalDraft((d) => ({ ...d, [u.id]: e.target.value }))} placeholder="(kosong)" />
+                          <Button className="bg-primary text-primary-foreground hover:bg-primary/90" onClick={() => onSaveNominal(u.id)} disabled={!!busyById[u.id]}>Simpan</Button>
+                        </div>
+                      ) : (
+                        <div className="mt-1.5 text-sm text-muted-foreground">{u.nominalOverride === undefined ? "Default" : `Rp ${u.nominalOverride.toLocaleString("id-ID")}`}</div>
+                      )}
                     </div>
-                    {tab === "pending" ? (
+                    {role === "admin" && tab === "pending" ? (
                       <div className="mt-3 grid grid-cols-2 gap-2">
                         <Button className="bg-emerald-500/15 text-emerald-800 hover:bg-emerald-500/20" onClick={() => onSetStatus(u.id, "aktif")} disabled={!!busyById[u.id]}>Approve</Button>
                         <Button className="border border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20" onClick={() => onSetStatus(u.id, "ditolak")} disabled={!!busyById[u.id]}>Tolak</Button>

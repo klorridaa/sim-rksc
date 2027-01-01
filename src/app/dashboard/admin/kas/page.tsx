@@ -7,13 +7,13 @@ import { toast } from "sonner";
 import { AuthGate } from "@/components/app/AuthGate";
 import { QrisPreview } from "@/components/app/QrisPreview";
 import { KaskelasCard, KaskelasPageHeader, KaskelasStatusPill, formatRupiahBulat, useKaskelas } from "@/components/app/kaskelas/KaskelasUI";
-import { apiAdminGetBills, apiGenerateQris, type QrisResponse } from "@/lib/api-client";
+import { apiAdminGetBills, apiGenerateQris, apiGetMe, type QrisResponse } from "@/lib/api-client";
 import { apiKaskelasRecordKas } from "@/lib/kaskelas-client";
 import type { Bill } from "@/lib/app-types";
 
 export default function AdminKasHarianPage() {
   return (
-    <AuthGate role="admin">
+    <AuthGate>
       <KasHarianInner />
     </AuthGate>
   );
@@ -28,6 +28,8 @@ function KasHarianInner() {
   const [bills, setBills] = React.useState<Bill[]>([]);
   const [qris, setQris] = React.useState<QrisResponse | null>(null);
   const [qrisBusy, setQrisBusy] = React.useState(false);
+  const [role, setRole] = React.useState<"member" | "admin">("member");
+  React.useEffect(() => { let m=true; apiGetMe().then((r)=>{ if(m&&r.ok) setRole(r.data.role); }); return ()=>{m=false;}; }, []);
 
   const activeStudents = React.useMemo(
     () => (data?.students ?? []).filter((s) => s.aktif).sort((a, b) => a.nama.localeCompare(b.nama, "id")),
@@ -41,10 +43,11 @@ function KasHarianInner() {
   }, [activeStudents, search]);
 
   React.useEffect(() => {
+    if (role !== "admin") return;
     let mounted = true;
     apiAdminGetBills().then((res) => { if (mounted && res.ok) setBills(res.data); });
     return () => { mounted = false; };
-  }, []);
+  }, [role]);
 
   const effectiveStudentId = studentId && filtered.some((s) => s.id === studentId) ? studentId : "";
   const selected = activeStudents.find((s) => s.id === effectiveStudentId) ?? null;
@@ -54,17 +57,15 @@ function KasHarianInner() {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!effectiveStudentId) { toast.error("Pilih siswa terlebih dahulu"); return; }
-    const jumlah = Number(nominal || 0);
+    const jumlah = Number(nominal);
     const min = data?.settings.kas_per_hari ?? 1000;
+    if (!effectiveStudentId) { toast.error("Pilih siswa terlebih dahulu"); return; }
     if (!jumlah || jumlah < min) { toast.error(`Nominal minimal setara 1 hari kas (${formatRupiahBulat(min)})`); return; }
     setBusy(true);
     try {
       const ok = await mutate(() => apiKaskelasRecordKas({ student_id: effectiveStudentId, jumlah }), "Pembayaran kas tersimpan");
-      if (ok) setNominal("");
-    } finally {
-      setBusy(false);
-    }
+      if (ok) { setNominal(""); setQris(null); }
+    } finally { setBusy(false); }
   }
 
   async function generateStudentQris() {
@@ -82,6 +83,9 @@ function KasHarianInner() {
       <KaskelasPageHeader eyebrow="Transaksi" title="Kas Harian" subtitle="Catat pembayaran kas siswa. Pembayaran otomatis menutup hari kas berjalan dan menambah saldo dompet." />
 
       <KaskelasCard>
+        {role !== "admin" ? (
+          <p className="text-sm text-muted-foreground">Mode lihat saja. Hanya admin/bendahara yang bisa mencatat pembayaran kas harian.</p>
+        ) : (
         <form className="grid gap-4 md:grid-cols-2" onSubmit={onSubmit}>
           <div className="space-y-3">
             <div>
@@ -103,40 +107,42 @@ function KasHarianInner() {
                 required
                 className="cipher-input mt-1 h-10 w-full rounded-[6px] border border-border bg-white px-3 text-sm text-primary"
               >
-                <option value="">Pilih siswa</option>
-                {filtered.map((s) => <option key={s.id} value={s.id}>{s.nis}. {s.nama}</option>)}
+                <option value="">{loading ? "Memuat…" : "Pilih siswa"}</option>
+                {filtered.map((s) => (
+                  <option key={s.id} value={s.id}>{s.nama} · {s.nis || "-"}</option>
+                ))}
               </select>
             </div>
-          </div>
-          <div>
-            <label htmlFor="kasAmount" className="text-xs font-semibold text-muted-foreground">Nominal (Rp) · {formatRupiahBulat(data?.settings.kas_per_hari ?? 1000)} / hari</label>
-            <input
-              id="kasAmount"
-              type="number"
-              min={data?.settings.kas_per_hari ?? 1000}
-              step="500"
-              value={nominal}
-              onChange={(e) => setNominal(e.target.value)}
-              placeholder="Masukkan jumlah pembayaran"
-              required
-              className="cipher-input mt-1 h-10 w-full rounded-[6px] border border-border bg-white px-3 text-sm text-primary"
-            />
+            <div>
+              <label htmlFor="kasAmount" className="text-xs font-semibold text-muted-foreground">Nominal (Rp) · {formatRupiahBulat(data?.settings.kas_per_hari ?? 1000)} / hari</label>
+              <input
+                id="kasAmount"
+                type="number"
+                min={data?.settings.kas_per_hari ?? 1000}
+                step={1000}
+                value={nominal}
+                onChange={(e) => setNominal(e.target.value)}
+                required
+                className="cipher-input cipher-num mt-1 h-10 w-full rounded-[6px] border border-border bg-white px-3 text-sm text-primary"
+              />
+            </div>
             <button
               type="button"
               onClick={() => setNominal(String(data?.settings.kas_per_hari ?? 1000))}
-              className="mt-2 text-xs font-bold text-primary underline"
+              className="h-9 rounded-[6px] border border-border bg-white px-3 text-xs font-semibold text-primary hover:bg-muted"
             >
-              Isi 1 hari kas
+              +1 hari
             </button>
           </div>
-          <div className="md:col-span-2">
-            <p className="mb-2 text-xs text-muted-foreground">Quick pick siswa aktif (tap nama untuk memilih cepat)</p>
+          <div>
+            <p className="text-xs font-semibold text-muted-foreground">Daftar siswa aktif</p>
+            <p className="mt-1 text-xs text-muted-foreground">{filtered.length} siswa {search ? "terfilter" : "aktif"}</p>
             {loading ? (
-              <p className="text-xs text-muted-foreground">Memuat…</p>
+              <p className="mt-4 text-xs text-muted-foreground">Memuat siswa…</p>
             ) : filtered.length === 0 ? (
-              <p className="text-xs text-muted-foreground">Tidak ada siswa yang cocok dengan pencarian.</p>
+              <p className="mt-4 text-xs text-muted-foreground">Tidak ada siswa yang cocok.</p>
             ) : (
-              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-2 grid max-h-[260px] grid-cols-2 gap-2 overflow-y-auto pr-1">
                 {filtered.map((s) => (
                   <button
                     key={s.id}
@@ -157,8 +163,10 @@ function KasHarianInner() {
             </button>
           </div>
         </form>
+        )}
       </KaskelasCard>
 
+      {role === "admin" ? (
       <KaskelasCard>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -194,6 +202,7 @@ function KasHarianInner() {
           <p className="mt-4 text-sm text-muted-foreground">Siswa ini belum memiliki tagihan QRIS aktif (atau belum terhubung ke akun anggota).</p>
         )}
       </KaskelasCard>
+      ) : null}
     </div>
   );
 }

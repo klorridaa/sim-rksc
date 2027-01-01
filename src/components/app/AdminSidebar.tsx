@@ -39,10 +39,14 @@ function NavLink({
 export function AdminSidebar({
   activeHref,
   notifications,
+  role = "admin",
 }: {
   activeHref?: string;
   notifications: AdminNotifications;
+  role?: "member" | "admin";
 }) {
+  const mainNav = role === "admin" ? KASKELAS_NAV : KASKELAS_NAV.filter((i) => i.href !== "/dashboard/admin/pengaturan");
+
   return (
     <aside className="hidden md:fixed md:left-0 md:top-0 md:z-20 md:block md:h-screen md:w-[260px] md:border-r md:border-border md:bg-white">
       <div className="flex h-full flex-col">
@@ -56,32 +60,34 @@ export function AdminSidebar({
           <div>
             <div className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Menu Utama</div>
             <div className="space-y-1">
-              {KASKELAS_NAV.map((item) => (
+              {mainNav.map((item) => (
                 <NavLink key={item.href} href={item.href} label={item.label} icon={item.icon} active={activeHref === item.href} />
               ))}
             </div>
           </div>
-          <div>
-            <div className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Sistem Kas Kelas</div>
-            <div className="space-y-1">
-              {ADMIN_NAV.map((item) => (
-                <NavLink
-                  key={item.href}
-                  href={item.href}
-                  label={item.label}
-                  icon={item.icon}
-                  active={activeHref === item.href}
-                  dot={hasNotification(item.href, notifications)}
-                />
-              ))}
+          {role === "admin" ? (
+            <div>
+              <div className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Sistem Kas Kelas</div>
+              <div className="space-y-1">
+                {ADMIN_NAV.map((item) => (
+                  <NavLink
+                    key={item.href}
+                    href={item.href}
+                    label={item.label}
+                    icon={item.icon}
+                    active={activeHref === item.href}
+                    dot={hasNotification(item.href, notifications)}
+                  />
+                ))}
+              </div>
             </div>
-          </div>
+          ) : null}
         </nav>
 
         <div className="border-t border-border px-5 py-4">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <span className="inline-block size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-            Panel admin aktif
+            {role === "admin" ? "Panel admin aktif" : "Mode lihat saja"}
           </div>
         </div>
       </div>

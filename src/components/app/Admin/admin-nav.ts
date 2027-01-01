@@ -13,9 +13,9 @@ import {
   Wallet,
 } from "lucide-react";
 
-// Alur navigasi utama mengikuti xDzaky/KasKelas.
+// Alur navigasi utama (shared). Member: read-only, tanpa Pengaturan/Sistem.
 export const KASKELAS_NAV = [
-  { href: "/dashboard/admin", label: "Dashboard", short: "Dashboard", icon: LayoutDashboard },
+  { href: "/dashboard", label: "Dashboard", short: "Dashboard", icon: LayoutDashboard },
   { href: "/dashboard/admin/siswa", label: "Daftar Anggota", short: "Anggota", icon: Users },
   { href: "/dashboard/admin/kas", label: "Kas Harian", short: "Kas", icon: Wallet },
   { href: "/dashboard/admin/rekap", label: "Rekap & Tunggakan", short: "Rekap", icon: ClipboardList },

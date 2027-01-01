@@ -4,11 +4,13 @@ import Link from "next/link";
 
 import { AuthGate } from "@/components/app/AuthGate";
 import { KaskelasCard, KaskelasPageHeader, formatRupiahBulat, useKaskelas } from "@/components/app/kaskelas/KaskelasUI";
+import { apiGetMe } from "@/lib/api-client";
+import * as React from "react";
 import { formatShortDate } from "@/lib/kaskelas-logic";
 
 export default function AdminDompetPage() {
   return (
-    <AuthGate role="admin">
+    <AuthGate>
       <DompetInner />
     </AuthGate>
   );
@@ -16,6 +18,8 @@ export default function AdminDompetPage() {
 
 function DompetInner() {
   const { data, loading } = useKaskelas();
+  const [role, setRole] = React.useState<"member" | "admin">("member");
+  React.useEffect(() => { let m=true; apiGetMe().then((r)=>{ if(m&&r.ok) setRole(r.data.role); }); return ()=>{m=false;}; }, []);
   const totalMasuk = data?.payments.reduce((s, p) => s + p.jumlah, 0) ?? 0;
   const totalPenarikan = data?.withdrawals.reduce((s, w) => s + w.jumlah, 0) ?? 0;
 
@@ -28,6 +32,7 @@ function DompetInner() {
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Dompet</p>
           <p className="cipher-num mt-3 text-4xl font-bold text-primary">{formatRupiahBulat(data?.dompet ?? 0)}</p>
           <p className="cipher-sub mt-1 text-xs text-muted-foreground">Semua kas siswa tersimpan di sini.</p>
+          {role === "admin" ? (
           <div className="mt-5 border-t border-border pt-4">
             <p className="mb-3 text-sm text-muted-foreground">Perlu membeli perlengkapan atau pengeluaran lain?</p>
             <Link
@@ -37,6 +42,7 @@ function DompetInner() {
               Catat Pengeluaran
             </Link>
           </div>
+          ) : null}
         </KaskelasCard>
         <div className="space-y-4">
           <KaskelasCard>

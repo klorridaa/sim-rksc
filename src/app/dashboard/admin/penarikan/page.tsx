@@ -6,11 +6,12 @@ import { toast } from "sonner";
 import { AuthGate } from "@/components/app/AuthGate";
 import { KaskelasCard, KaskelasPageHeader, formatRupiahBulat, useKaskelas } from "@/components/app/kaskelas/KaskelasUI";
 import { apiKaskelasCreateWithdrawal } from "@/lib/kaskelas-client";
+import { apiGetMe } from "@/lib/api-client";
 import { todayWibISO } from "@/lib/kaskelas-logic";
 
 export default function AdminPenarikanPage() {
   return (
-    <AuthGate role="admin">
+    <AuthGate>
       <PenarikanInner />
     </AuthGate>
   );
@@ -23,6 +24,8 @@ function PenarikanInner() {
   const [alasan, setAlasan] = React.useState("");
   const [dibuatOleh, setDibuatOleh] = React.useState("");
   const [busy, setBusy] = React.useState(false);
+  const [role, setRole] = React.useState<"member" | "admin">("member");
+  React.useEffect(() => { let m=true; apiGetMe().then((r)=>{ if(m&&r.ok) setRole(r.data.role); }); return ()=>{m=false;}; }, []);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -62,6 +65,9 @@ function PenarikanInner() {
       <KaskelasPageHeader eyebrow="Log Aktivitas" title="Riwayat Penarikan Dompet" subtitle="Catat pengeluaran dompet beserta alasan dan bendahara." />
 
       <KaskelasCard>
+        {role !== "admin" ? (
+          <p className="text-sm text-muted-foreground">Mode lihat saja. Hanya admin/bendahara yang bisa mencatat penarikan.</p>
+        ) : (
         <form className="grid gap-4 md:grid-cols-2" onSubmit={onSubmit}>
           <div>
             <label htmlFor="withdrawDate" className="text-xs font-semibold text-muted-foreground">Tanggal</label>
@@ -85,6 +91,7 @@ function PenarikanInner() {
             </button>
           </div>
         </form>
+        )}
       </KaskelasCard>
 
       <KaskelasCard>

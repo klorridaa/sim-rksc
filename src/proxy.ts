@@ -29,8 +29,23 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
-  if (path.startsWith("/admin") && session.role !== "admin") {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
+  if (session.role !== "admin") {
+    // Admin-only area (legacy /admin prefix).
+    if (path.startsWith("/admin")) return NextResponse.redirect(new URL("/dashboard", request.url));
+    // Admin-only dashboard pages (member boleh akses read-only: siswa, kas, rekap, dompet, penarikan).
+    const memberAllowed = new Set([
+      "/dashboard",
+      "/dashboard/riwayat",
+      "/dashboard/anggota",
+      "/dashboard/admin/siswa",
+      "/dashboard/admin/kas",
+      "/dashboard/admin/rekap",
+      "/dashboard/admin/dompet",
+      "/dashboard/admin/penarikan",
+    ]);
+    if (path.startsWith("/dashboard/admin") && !memberAllowed.has(path)) {
+      return NextResponse.redirect(new URL("/dashboard", request.url));
+    }
   }
 
   return NextResponse.next();
