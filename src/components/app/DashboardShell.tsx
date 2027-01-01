@@ -4,7 +4,6 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { cn } from "cn";
 
 import { AdminSidebar } from "@/components/app/AdminSidebar";
 import { MobileNavAdmin } from "@/components/app/MobileNavAdmin";
@@ -49,15 +48,13 @@ export default function DashboardShell({ children }: { children: React.ReactNode
                 <LogoutButton />
               </div>
             </header>
-            {isAdmin ? <MobileNavAdmin activeHref={pathname} role={role} /> : null}
-
-            <div className={cn("flex-1 px-4 py-5 md:px-6", !isAdmin ? "pb-24 lg:pb-0" : "")}>
+            <div className="flex-1 px-4 py-5 pb-24 md:px-6 lg:pb-0">
               <div className="mx-auto w-full max-w-[1100px]">{children}</div>
             </div>
           </main>
         </div>
       </div>
-      {!isAdmin ? <MobileNavAdmin activeHref={pathname} role={role} /> : null}
+      <MobileNavAdmin activeHref={pathname} role={role} />
     </div>
   );
 }
