@@ -4,7 +4,7 @@ import type { ComponentType } from "react";
 import Link from "next/link";
 import { cn } from "cn";
 
-import { ADMIN_NAV, KASKELAS_NAV, hasNotification, type AdminNotifications } from "@/components/app/Admin/admin-nav";
+import { ADMIN_NAV, KASKELAS_NAV, MEMBER_NAV, hasNotification, type AdminNotifications } from "@/components/app/Admin/admin-nav";
 
 function NavLink({
   href,
@@ -45,7 +45,7 @@ export function AdminSidebar({
   notifications: AdminNotifications;
   role?: "member" | "admin";
 }) {
-  const mainNav = role === "admin" ? KASKELAS_NAV : KASKELAS_NAV.filter((i) => i.href !== "/dashboard/admin/pengaturan");
+  const mainNav = role === "admin" ? KASKELAS_NAV : MEMBER_NAV;
 
   return (
     <aside className="hidden md:fixed md:left-0 md:top-0 md:z-20 md:block md:h-screen md:w-[260px] md:border-r md:border-border md:bg-white">

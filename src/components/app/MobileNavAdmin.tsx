@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Menu } from "lucide-react";
 
 import { cn } from "cn";
-import { KASKELAS_NAV, type AdminNotifications } from "@/components/app/Admin/admin-nav";
+import { KASKELAS_NAV, MEMBER_NAV, type AdminNotifications } from "@/components/app/Admin/admin-nav";
 
 export function MobileNavAdmin({
   activeHref,
@@ -18,7 +18,7 @@ export function MobileNavAdmin({
   role?: "member" | "admin";
 }) {
   const inSystem = notifications.hasPendingVerif || notifications.hasPendingUsers;
-  const items = role === "admin" ? KASKELAS_NAV : KASKELAS_NAV.filter((i) => i.href !== "/dashboard/admin/pengaturan");
+  const items = role === "admin" ? KASKELAS_NAV : MEMBER_NAV;
 
   return (
     <nav

@@ -23,6 +23,10 @@ export const KASKELAS_NAV = [
   { href: "/dashboard/admin/pengaturan", label: "Pengaturan", short: "Setting", icon: Settings },
 ] as const;
 
+export const MEMBER_NAV = KASKELAS_NAV.filter((i) =>
+  ["/dashboard", "/dashboard/admin/siswa", "/dashboard/admin/rekap", "/dashboard/admin/dompet", "/dashboard/admin/penarikan"].includes(i.href)
+);
+
 // Fitur inti SIM Kas Kelas yang dipertahankan.
 export const ADMIN_NAV = [
   { href: "/dashboard/admin/verifikasi", label: "Verifikasi", short: "Verif", icon: ShieldCheck },

@@ -10,7 +10,7 @@ import { apiKaskelasRecordKas } from "@/lib/kaskelas-client";
 
 export default function AdminKasHarianPage() {
   return (
-    <AuthGate>
+    <AuthGate role="admin">
       <KasHarianInner />
     </AuthGate>
   );
