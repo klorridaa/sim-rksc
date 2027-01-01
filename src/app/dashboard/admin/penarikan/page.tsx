@@ -64,10 +64,8 @@ function PenarikanInner() {
     <div className="space-y-5">
       <KaskelasPageHeader eyebrow="Log Aktivitas" title="Riwayat Penarikan Dompet" subtitle="Catat pengeluaran dompet beserta alasan dan bendahara." />
 
+      {role === "admin" ? (
       <KaskelasCard>
-        {role !== "admin" ? (
-          <p className="text-sm text-muted-foreground">Mode lihat saja. Hanya admin/bendahara yang bisa mencatat penarikan.</p>
-        ) : (
         <form className="grid gap-4 md:grid-cols-2" onSubmit={onSubmit}>
           <div>
             <label htmlFor="withdrawDate" className="text-xs font-semibold text-muted-foreground">Tanggal</label>
@@ -91,8 +89,8 @@ function PenarikanInner() {
             </button>
           </div>
         </form>
-        )}
       </KaskelasCard>
+      ) : null}
 
       <KaskelasCard>
         <div className="mb-4 flex items-center justify-between gap-3">
