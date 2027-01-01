@@ -32,7 +32,7 @@ function NavLink({
       {active ? <span className="absolute left-0 top-1 bottom-1 w-[3px] rounded-none bg-accent" aria-hidden="true" /> : null}
       <Icon className={cn("size-4 shrink-0", active ? "text-accent" : "text-muted-foreground")} aria-hidden="true" />
       <span className="flex-1 truncate">{label}</span>
-      {dot ? <span className="inline-flex size-2 rounded-none bg-destructive" aria-label="Ada item baru" /> : null}
+      {dot ? <span className="inline-flex size-2 rounded-full bg-destructive" aria-label="Ada item baru" /> : null}
     </Link>
   );
 }
