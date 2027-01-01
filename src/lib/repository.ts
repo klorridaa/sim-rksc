@@ -14,6 +14,7 @@ import type {
 import { v4 as uuidv4 } from "uuid";
 import { chunkArray } from "@/lib/firestore-batch";
 import { cached, invalidateKey } from "@/lib/server-cache";
+import { toNumberOrZero } from "@/lib/format";
 
 // Fast-path marker: periode -> timestamp terakhir bills_generate dijalankan.
 // Hindari scan users+bills penuh di setiap request.
@@ -78,7 +79,7 @@ function mapUserDoc(doc: FirebaseFirestore.QueryDocumentSnapshot): SheetUser {
     role: String(x.role) === "admin" ? "admin" : "anggota",
     status: mapUserStatus(x.status),
     nomor_wa: String(x.nomor_wa ?? ""),
-    nominal_override: Number(x.nominal_override ?? 0) || 0,
+    nominal_override: toNumberOrZero(x.nominal_override),
     created_at: String(x.created_at ?? ""),
     must_change_password: x.must_change_password === true,
   };
@@ -90,7 +91,7 @@ function mapBillDoc(doc: FirebaseFirestore.QueryDocumentSnapshot): SheetBill {
     id: String(doc.id),
     user_id: String(x.user_id ?? ""),
     periode: String(x.periode ?? ""),
-    nominal: Number(x.nominal ?? 0) || 0,
+    nominal: toNumberOrZero(x.nominal),
     status: mapBillStatus(x.status),
     kode_konfirmasi: String(x.kode_konfirmasi ?? ""),
     waktu_klaim: String(x.waktu_klaim ?? ""),
@@ -104,7 +105,7 @@ function mapTxDoc(doc: FirebaseFirestore.QueryDocumentSnapshot): SheetTransactio
     id: String(doc.id),
     tipe: String(x.tipe ?? "masuk") === "keluar" ? "keluar" : "masuk",
     kategori: String(x.kategori ?? ""),
-    nominal: Number(x.nominal ?? 0) || 0,
+    nominal: toNumberOrZero(x.nominal),
     tanggal_iso: String(x.tanggal_iso ?? ""),
     keterangan: String(x.keterangan ?? ""),
     created_at: String(x.created_at ?? ""),
@@ -122,7 +123,7 @@ function mapSettingsDoc(doc: FirebaseFirestore.DocumentSnapshot): SheetSettings 
   const s = x || {};
   return {
     periode_tagihan: (s.periode_tagihan === "mingguan" ? "mingguan" : "bulanan"),
-    nominal_default: Number(s.nominal_default ?? DEFAULT_SETTINGS.nominal_default) || 0,
+    nominal_default: toNumberOrZero(s.nominal_default ?? DEFAULT_SETTINGS.nominal_default),
     qris_static: String(s.qris_static ?? DEFAULT_SETTINGS.qris_static),
     wa_aktif: String(s.wa_aktif ?? DEFAULT_SETTINGS.wa_aktif),
     periode_aktif: String(s.periode_aktif ?? DEFAULT_SETTINGS.periode_aktif),
@@ -164,8 +165,8 @@ export function computeSummary(params: {
   let keluar = 0;
 
   for (const t of params.transactions) {
-    if (t.tipe === "masuk") masuk += Number(t.nominal) || 0;
-    if (t.tipe === "keluar") keluar += Number(t.nominal) || 0;
+    if (t.tipe === "masuk") masuk += toNumberOrZero(t.nominal);
+    if (t.tipe === "keluar") keluar += toNumberOrZero(t.nominal);
   }
 
   const pending_verifikasi = params.bills.filter((b) => b.status === "menunggu_verifikasi").length;
@@ -380,7 +381,7 @@ export const repository = {
     const user = await this.users_getById(p.userId);
     if (!user) throw new Error("User tidak ditemukan");
 
-    const nominal = Number(p.nominal ?? user.nominal_override ?? settings.nominal_default) || 0;
+    const nominal = toNumberOrZero(p.nominal ?? user.nominal_override ?? settings.nominal_default);
     const id = uid("b");
 
     const bill: SheetBill = {
@@ -454,7 +455,7 @@ export const repository = {
         id: uid("t"),
         tipe: "masuk",
         kategori: "Iuran Kelas",
-        nominal: Number(bill.nominal) || 0,
+        nominal: toNumberOrZero(bill.nominal),
         tanggal_iso: nowIso(),
         keterangan: `Verifikasi pembayaran ${bill.periode} (${bill.kode_konfirmasi})`,
         created_at: nowIso(),
@@ -514,7 +515,7 @@ export const repository = {
           id,
           user_id: String(u.id),
           periode,
-          nominal: Number(u.nominal_override || settings.nominal_default) || 0,
+          nominal: toNumberOrZero(u.nominal_override || settings.nominal_default),
           status: "belum_bayar" as const,
           kode_konfirmasi: "",
           waktu_klaim: "",
@@ -576,7 +577,7 @@ export const repository = {
       id,
       tipe: p.tipe,
       kategori: String(p.kategori || ""),
-      nominal: Number(p.nominal) || 0,
+      nominal: toNumberOrZero(p.nominal),
       tanggal_iso: String(p.tanggal_iso || nowIso()),
       keterangan: String(p.keterangan || ""),
       created_at: nowIso(),

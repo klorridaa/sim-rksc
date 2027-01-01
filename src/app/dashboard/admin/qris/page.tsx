@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 import { apiAdminGetSettings, apiAdminUpdateSettings, apiGenerateQris } from "@/lib/api-client";
+import { toNumberOrZero } from "@/lib/format";
 import type { SheetSettings } from "@/lib/sheets-contract";
 import { QrisPreview } from "@/components/app/QrisPreview";
 import { toast } from "sonner";
@@ -169,7 +170,7 @@ function AdminQrisInner() {
             </div>
 
             <div className="mt-4">
-              <QrisPreview amount={Number(previewNominal) || 0} dataUrl={preview?.dataUrl} />
+              <QrisPreview amount={toNumberOrZero(previewNominal)} dataUrl={preview?.dataUrl} />
             </div>
           </div>
         </div>

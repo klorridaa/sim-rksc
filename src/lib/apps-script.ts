@@ -13,6 +13,7 @@ import type {
 } from "@/lib/sheets-contract";
 import type { Bill, Member, Settings, Summary, Transaction } from "@/lib/app-types";
 import { repository } from "@/lib/repository";
+import { toNumberOrZero } from "@/lib/format";
 
 export class ConfigError extends Error {
   readonly status = 503;
@@ -255,7 +256,7 @@ export function toBill(row: SheetBill): Bill {
     memberId: String(row.user_id),
     periode: { label: periode },
     namaPeriode: `Periode ${periode}`,
-    nominal: Number(row.nominal) || 0,
+    nominal: toNumberOrZero(row.nominal),
     status: row.status,
     kodeKonfirmasi: row.kode_konfirmasi ? String(row.kode_konfirmasi) : undefined,
     waktuKlaimISO: row.waktu_klaim ? String(row.waktu_klaim) : undefined,
@@ -267,7 +268,7 @@ export function toTransaction(row: SheetTransaction): Transaction {
     id: String(row.id),
     tipe: row.tipe,
     kategori: String(row.kategori || ""),
-    nominal: Number(row.nominal) || 0,
+    nominal: toNumberOrZero(row.nominal),
     tanggalISO: String(row.tanggal_iso || ""),
     keterangan: String(row.keterangan || ""),
   };
@@ -279,7 +280,7 @@ export function toSettings(s: SheetSettings | SheetPublicSettings): Settings {
     period: {
       id: "periode",
       periodeTagihan: s.periode_tagihan === "mingguan" ? "mingguan" : "bulanan",
-      nominalDefault: Number(s.nominal_default) || 0,
+      nominalDefault: toNumberOrZero(s.nominal_default),
     },
     waNumbers: wa ? [{ id: "wa-aktif", nomor: wa, label: "Admin Aktif", isActive: true }] : [],
     periodeAktif: String(s.periode_aktif || ""),
@@ -288,12 +289,12 @@ export function toSettings(s: SheetSettings | SheetPublicSettings): Settings {
 
 export function toSummary(s: SheetSummary): Summary {
   return {
-    saldo: Number(s.saldo) || 0,
-    totalMasuk: Number(s.total_masuk) || 0,
-    totalKeluar: Number(s.total_keluar) || 0,
+    saldo: toNumberOrZero(s.saldo),
+    totalMasuk: toNumberOrZero(s.total_masuk),
+    totalKeluar: toNumberOrZero(s.total_keluar),
     periodeAktif: String(s.periode_aktif || ""),
-    pendingVerifikasi: Number(s.pending_verifikasi) || 0,
-    totalAnggota: Number(s.total_anggota) || 0,
+    pendingVerifikasi: toNumberOrZero(s.pending_verifikasi),
+    totalAnggota: toNumberOrZero(s.total_anggota),
   };
 }
 
@@ -313,7 +314,7 @@ export function toDashboard(data: DashboardData): DashboardResult {
   return {
     summary: toSummary(data.summary),
     recentTransactions: data.recentTransactions.map(toTransaction),
-    pendingBillsCount: Number(data.pendingBillsCount) || 0,
+    pendingBillsCount: toNumberOrZero(data.pendingBillsCount),
   };
 }
 

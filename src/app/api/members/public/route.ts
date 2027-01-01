@@ -1,4 +1,5 @@
 import { sheets } from "@/lib/apps-script";
+import { toNumberOrZero } from "@/lib/format";
 import { runRoute, READ_CACHE_CONTROL } from "@/lib/api-response";
 import { requireAuth } from "@/lib/auth";
 import type { BillStatus, PublicMember } from "@/lib/app-types";
@@ -38,13 +39,13 @@ export async function GET() {
         };
       }
 
-      const nominalDefault = Number(settings.nominal_default) || 0;
+      const nominalDefault = toNumberOrZero(settings.nominal_default);
       const mingguan = weekCodes.map((code) => {
         const bill = userBills.find((b) => String(b.periode) === code);
         return {
           periodeCode: code,
           status: (bill?.status ?? "belum_bayar") as BillStatus,
-          nominal: Number(bill?.nominal ?? nominalDefault) || 0,
+          nominal: toNumberOrZero(bill?.nominal ?? nominalDefault),
         };
       });
 
