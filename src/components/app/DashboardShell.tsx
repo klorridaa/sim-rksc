@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "cn";
 
@@ -36,7 +37,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
           <main className="flex min-w-0 flex-1 flex-col">
             <header className="sticky top-0 z-30 border-b border-border bg-white">
               <div className="flex h-[52px] items-center justify-between gap-3 px-4 md:px-6">
-                <div className="flex items-center gap-3">
+                <Link href="/dashboard" aria-label="Kembali ke Dashboard" className="flex min-w-0 items-center gap-3 transition-opacity hover:opacity-85 cursor-pointer">
                   <div className="relative h-9 w-9 shrink-0 lg:hidden">
                     <Image src="/assets/brand/CIPHER_LogoIcon_On-Navy.png" alt="CIPHER" fill className="object-contain" sizes="36px" />
                   </div>
@@ -44,7 +45,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
                     <div className="cipher-title text-sm font-bold tracking-[-0.03em] text-primary">SIM Kas Kelas</div>
                     <div className="cipher-sub text-sm text-muted-foreground">{isAdmin ? "Dashboard Admin" : "Dashboard Anggota"}</div>
                   </div>
-                </div>
+                </Link>
                 <LogoutButton />
               </div>
             </header>
