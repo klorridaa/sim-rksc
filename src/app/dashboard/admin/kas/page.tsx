@@ -4,8 +4,12 @@ import * as React from "react";
 import { toast } from "sonner";
 
 import { AuthGate } from "@/components/app/AuthGate";
+import { ConfirmModal } from "@/components/app/ConfirmModal";
+import { StatusBadge } from "@/components/app/StatusBadge";
 import { KaskelasCard, KaskelasPageHeader, formatRupiahBulat, useKaskelas } from "@/components/app/kaskelas/KaskelasUI";
-import { apiGetMe } from "@/lib/api-client";
+import { Button } from "@/components/ui/button";
+import { apiAdminGetBills, apiAdminVerifyBill, apiGetMe } from "@/lib/api-client";
+import type { Bill } from "@/lib/app-types";
 import { apiKaskelasRecordKas } from "@/lib/kaskelas-client";
 import { calculateCoverageISO, formatShortDate, todayWibISO } from "@/lib/kaskelas-logic";
 
@@ -92,6 +96,8 @@ function KasHarianInner() {
   return (
     <div className="space-y-5">
       <KaskelasPageHeader title="Kas Harian" subtitle="Catat pembayaran kas siswa. Pembayaran otomatis tercatat dan menambah saldo dompet." />
+
+      {role === "admin" ? <CompactVerifikasiPanel /> : null}
 
       {error ? <div className="rounded-none border border-destructive/20 bg-destructive/5 p-4 text-sm font-semibold text-destructive">Gagal memuat data: {error}</div> : null}
       <KaskelasCard>
@@ -219,5 +225,103 @@ function KasHarianInner() {
         )}
       </KaskelasCard>
     </div>
+  );
+}
+
+function formatDateTime(iso?: string) {
+  if (!iso) return "-";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "-";
+  return d.toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+function CompactVerifikasiPanel() {
+  const [loading, setLoading] = React.useState(true);
+  const [bills, setBills] = React.useState<Bill[]>([]);
+  const [modal, setModal] = React.useState<{ open: boolean; billId: string; action: "approve" | "reject" }>({ open: false, billId: "", action: "approve" });
+
+  const pending = React.useMemo(() => bills.filter((b) => b.status === "menunggu_verifikasi"), [bills]);
+
+  async function load() {
+    setLoading(true);
+    try {
+      const res = await apiAdminGetBills();
+      if (res.ok) setBills(res.data);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  React.useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load();
+  }, []);
+
+  async function onConfirm() {
+    const { billId, action } = modal;
+    if (!billId) return;
+    try {
+      const res = await apiAdminVerifyBill(billId, action);
+      if (!res.ok) throw new Error(res.error);
+      toast.success(action === "approve" ? "Verifikasi disetujui" : "Verifikasi ditolak");
+      setModal((m) => ({ ...m, open: false }));
+      await load();
+      window.dispatchEvent(new Event("cipher:pending-verif"));
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Gagal memverifikasi");
+    }
+  }
+
+  return (
+    <KaskelasCard>
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h2 className="cipher-title text-base font-bold text-primary">Menunggu Verifikasi</h2>
+          <p className="mt-1 text-xs text-muted-foreground">Klaim pembayaran yang perlu ditinjau admin.</p>
+        </div>
+        <span className="cipher-num inline-flex min-w-8 items-center justify-center rounded-none border border-border bg-muted px-2 py-1 text-xs font-bold text-primary">{loading ? "…" : pending.length} item</span>
+      </div>
+
+      {loading ? (
+        <p className="mt-3 text-xs text-muted-foreground">Memuat klaim…</p>
+      ) : pending.length === 0 ? (
+        <p className="mt-3 rounded-none border border-border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">Tidak ada klaim menunggu verifikasi.</p>
+      ) : (
+        <div className="mt-3 space-y-2">
+          {pending.map((b) => (
+            <div key={b.id} className="flex flex-col gap-2 rounded-none border border-border bg-white px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="truncate text-sm font-bold text-primary">{b.namaLengkap ?? "-"}</p>
+                  <StatusBadge status={b.status} className="shrink-0" />
+                </div>
+                <p className="mt-1 text-[11px] text-muted-foreground">
+                  <span className="cipher-num font-semibold text-primary">{formatRupiahBulat(b.nominal)}</span>
+                  <span className="mx-1.5 text-border">|</span>
+                  <span className="cipher-num tracking-[0.12em]">Kode: {(b.kodeKonfirmasi ?? "-").slice(0, 8)}</span>
+                  <span className="mx-1.5 text-border">|</span>
+                  <span>{formatDateTime(b.waktuKlaimISO)}</span>
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <Button className="h-8 rounded-none bg-emerald-500/15 px-3 text-xs font-semibold text-emerald-800 hover:bg-emerald-500/20" onClick={() => setModal({ open: true, billId: b.id, action: "approve" })}>Setujui</Button>
+                <Button className="h-8 rounded-none border border-destructive/30 bg-destructive/10 px-3 text-xs font-semibold text-destructive hover:bg-destructive/20" onClick={() => setModal({ open: true, billId: b.id, action: "reject" })}>Tolak</Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <ConfirmModal
+        open={modal.open}
+        title={modal.action === "approve" ? "Setujui klaim" : "Tolak klaim"}
+        description="Aksi ini mengubah status tagihan dan memicu transaksi sistem (jika disetujui)."
+        confirmLabel={modal.action === "approve" ? "Setujui (Lunas)" : "Tolak"}
+        confirmVariant={modal.action === "approve" ? "default" : "destructive"}
+        cancelLabel="Batal"
+        onOpenChange={(open) => setModal((m) => ({ ...m, open }))}
+        onConfirm={onConfirm}
+      />
+    </KaskelasCard>
   );
 }

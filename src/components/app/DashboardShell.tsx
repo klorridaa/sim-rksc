@@ -40,7 +40,8 @@ export default function DashboardShell({ children }: { children: React.ReactNode
     const t = window.setInterval(() => { void load(); }, 30000);
     const onFocus = () => { void load(); };
     window.addEventListener("focus", onFocus);
-    return () => { mounted = false; window.clearInterval(t); window.removeEventListener("focus", onFocus); };
+    window.addEventListener("cipher:pending-verif", onFocus);
+    return () => { mounted = false; window.clearInterval(t); window.removeEventListener("focus", onFocus); window.removeEventListener("cipher:pending-verif", onFocus); };
   }, [role]);
 
   const isAdmin = role === "admin";
