@@ -24,9 +24,7 @@ export function buildWaLink({ waNumber, memberName, nim, nominal, kodeKonfirmasi
   const lines = [
     "Halo Bendahara, aku udah bayar kas ya 🙂‍↕️",
     "",
-    "```",
     detail,
-    "```",
     "",
     "Tolong diverifikasi ya, makasiee!",
   ];

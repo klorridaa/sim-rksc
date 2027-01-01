@@ -40,9 +40,7 @@ function BayarInner() {
     const text = [
       "Halo Bendahara, aku udah bayar kas ya 🙂‍↕️",
       "",
-      "```",
       detail,
-      "```",
       "",
       "Tolong diverifikasi ya, makasiee!",
     ].join("\n");
