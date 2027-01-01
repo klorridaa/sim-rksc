@@ -8,11 +8,13 @@ import { KaskelasCard, KaskelasStatusPill, formatRupiahBulat } from "@/component
 
 export function StatusMonitorBoard({
   recap,
+  periodConfigured = true,
   limit = 4,
   showLink = true,
 }: {
   recap: RecapItem[];
   modePeriode?: "harian" | "mingguan";
+  periodConfigured?: boolean;
   limit?: number;
   showLink?: boolean;
 }) {
@@ -25,8 +27,8 @@ export function StatusMonitorBoard({
     [recap]
   );
   const shown = sorted.slice(0, limit);
-  const lunas = recap.filter((r) => r.outstandingAmount === 0).length;
-  const belum = recap.length - lunas;
+  const lunas = recap.filter((r) => r.status === "up_to_date" || r.status === "bayar_di_muka").length;
+  const belum = recap.filter((r) => r.status === "belum_bayar" || r.status === "menunggak").length;
 
   return (
     <KaskelasCard>
@@ -35,11 +37,20 @@ export function StatusMonitorBoard({
           <h2 className="cipher-title text-base font-bold text-primary">Monitor Status Siswa</h2>
           <p className="cipher-sub mt-0.5 text-xs text-muted-foreground">Ringkasan status pembayaran siswa.</p>
         </div>
-        <div className="flex items-center gap-2">
-          <KaskelasStatusPill text={`Lunas ${lunas}`} tone="emerald" />
-          <KaskelasStatusPill text={`Belum ${belum}`} tone="rose" />
-        </div>
+        {periodConfigured ? (
+          <div className="flex items-center gap-2">
+            <KaskelasStatusPill text={`Lunas ${lunas}`} tone="emerald" />
+            <KaskelasStatusPill text={`Belum ${belum}`} tone="rose" />
+          </div>
+        ) : (
+          <KaskelasStatusPill text="Periode belum diatur" tone="slate" />
+        )}
       </div>
+      {!periodConfigured ? (
+        <div className="mb-4 rounded-[8px] border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+          Tanggal mulai kas belum diatur. Status lunas/tunggakan belum dihitung. Atur di <Link href="/dashboard/admin/pengaturan" className="font-semibold underline">Pengaturan</Link>.
+        </div>
+      ) : null}
 
       {sorted.length === 0 ? (
         <p className="text-sm text-muted-foreground">Belum ada data siswa untuk ditampilkan.</p>

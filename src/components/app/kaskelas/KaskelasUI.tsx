@@ -76,7 +76,7 @@ export function KaskelasCard({ children, className = "" }: { children: React.Rea
   return <section className={`cipher-card p-4 md:p-5 ${className}`}>{children}</section>;
 }
 
-export function KaskelasStatusPill({ text, tone }: { text: string; tone: "rose" | "emerald" | "amber" | "navy" }) {
+export function KaskelasStatusPill({ text, tone }: { text: string; tone: "rose" | "emerald" | "amber" | "navy" | "slate" }) {
   const cls =
     tone === "rose"
       ? "bg-destructive/10 text-destructive"
@@ -84,6 +84,8 @@ export function KaskelasStatusPill({ text, tone }: { text: string; tone: "rose" 
         ? "bg-emerald-50 text-emerald-700"
         : tone === "amber"
           ? "bg-accent/15 text-primary"
-          : "bg-muted text-primary";
+          : tone === "slate"
+            ? "bg-slate-100 text-slate-600"
+            : "bg-muted text-primary";
   return <span className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold ${cls}`}>{text}</span>;
 }

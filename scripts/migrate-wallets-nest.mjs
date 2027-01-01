@@ -1,16 +1,24 @@
 #!/usr/bin/env node
 /**
- * Migrasi idempotent: nest wallet/bills/transactions ke wallets/main.
- * - kaskelas_wallet/app -> wallets/main (merge field dompet/updated_at)
- * - bills (root) -> wallets/main/bills/{id} (merge)
- * - transactions (root) -> wallets/main/transactions/{id} (merge)
+ * Migrasi idempotent (SEKALI JALAN): nest wallet/bills/transactions ke wallets/main.
+ * - kaskelas_wallet/app -> wallets/main
+ * - bills (root) -> wallets/main/bills/{id}
+ * - transactions (root) -> wallets/main/transactions/{id}
  *
- * Aman dijalankan berulang. Tidak hapus koleksi lama.
+ * Aman untuk copy idempotent, TAPI jangan jalankan ulang di produksi yang sudah aktif
+ * menulis ke wallets/main/* karena bisa "menghidupkan kembali" doc lama dari root.
+ *
  * Jalankan:
- *   node --env-file=.env.local scripts/migrate-wallets-nest.mjs
+ *   node --env-file=.env.local scripts/migrate-wallets-nest.mjs --force
  */
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
+
+const force = process.argv.includes("--force");
+if (!force) {
+  console.error("STOP: script ini hanya untuk migrasi sekali jalan. Jalankan ulang dengan --force hanya jika Anda yakin root collections masih sumber data yang benar.");
+  process.exit(1);
+}
 
 const projectId = process.env.FIREBASE_PROJECT_ID;
 const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;

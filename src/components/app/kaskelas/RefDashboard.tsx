@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { Area, AreaChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatShortDate, type KaskelasSnapshot } from "@/lib/kaskelas-logic";
 import { KaskelasCard, formatRupiahBulat } from "@/components/app/kaskelas/KaskelasUI";
@@ -20,8 +22,15 @@ function TrendTooltip({ active, payload }: { active?: boolean; payload?: readonl
 }
 
 export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
+  const periodConfigured = !!String(snapshot.settings.start_date || "").trim();
   return (
     <div className="space-y-5">
+      {!periodConfigured ? (
+        <div className="rounded-[8px] border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          Tanggal mulai kas belum diatur. Status lunas/tunggakan belum dihitung.{" "}
+          <Link href="/dashboard/admin/pengaturan" className="font-semibold underline">Atur di Pengaturan</Link>.
+        </div>
+      ) : null}
       <div className="grid gap-4 lg:grid-cols-3">
         <KaskelasCard className="lg:col-span-2">
           <div>
@@ -93,7 +102,9 @@ export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
           <div className="mb-4">
             <h2 className="cipher-title text-base font-bold text-primary">Penunggak Tertinggi</h2>
           </div>
-          {snapshot.topDebtors.length === 0 ? (
+          {!periodConfigured ? (
+            <p className="rounded-[8px] bg-slate-100 px-4 py-3 text-sm font-semibold text-slate-600">Periode belum diatur</p>
+          ) : snapshot.topDebtors.length === 0 ? (
             <p className="rounded-[8px] bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">Semua siswa aman</p>
           ) : (
             <ul className="space-y-3">
@@ -111,7 +122,7 @@ export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
         </KaskelasCard>
 
         <div className="lg:col-span-2">
-          <StatusMonitorBoard recap={snapshot.recap} modePeriode={snapshot.settings.mode_periode ?? "harian"} />
+          <StatusMonitorBoard recap={snapshot.recap} modePeriode={snapshot.settings.mode_periode ?? "harian"} periodConfigured={periodConfigured} />
         </div>
       </div>
     </div>

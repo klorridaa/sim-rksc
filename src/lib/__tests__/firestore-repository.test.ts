@@ -82,7 +82,31 @@ function makeQuery(col: string): QueryChain {
   return q;
 }
 
-function makeCollection(col: string): any {
+type MockDocRef = {
+  id: string;
+  __col: string;
+  get: () => Promise<ReturnType<typeof makeDocSnap>>;
+  set: (data: Record<string, unknown>, opts?: { merge?: boolean }) => Promise<void>;
+  update: (data: Record<string, unknown>) => Promise<void>;
+  delete: () => Promise<void>;
+  collection: (sub: string) => MockCollection;
+};
+type MockCollection = {
+  doc: (id: string) => MockDocRef;
+  where: (field: string, op: string, value: unknown) => QueryChain;
+  orderBy: (..._args: unknown[]) => QueryChain;
+  limit: (n: number) => QueryChain;
+  get: () => Promise<ReturnType<typeof makeQuerySnap>>;
+  add: (data: Record<string, unknown>) => Promise<{ id: string }>;
+};
+type MockTx = {
+  get: (ref: MockDocRef) => Promise<ReturnType<typeof makeDocSnap>>;
+  set: (ref: MockDocRef, data: Record<string, unknown>, opts?: { merge?: boolean }) => Promise<void> | void;
+  update: (ref: MockDocRef, data: Record<string, unknown>) => Promise<void> | void;
+  delete: (ref: MockDocRef) => Promise<void> | void;
+};
+
+function makeCollection(col: string): MockCollection {
   return {
     doc(id: string) {
       return makeDocRef(col, id);
@@ -102,7 +126,7 @@ function makeCollection(col: string): any {
   };
 }
 
-function makeDocRef(col: string, id: string): any {
+function makeDocRef(col: string, id: string): MockDocRef {
   return {
     id,
     __col: col,
@@ -134,12 +158,12 @@ vi.mock("@/lib/firestore", () => {
 
   const db = {
     collection: (col: string) => makeCollection(col),
-    runTransaction: async (fn: (tx: any) => Promise<any>) => {
-      const tx = {
-        async get(ref: any) { return ref.get(); },
-        set(ref: any, data: any, opts?: any) { return ref.set(data, opts); },
-        update(ref: any, data: any) { return ref.update(data); },
-        delete(ref: any) { return ref.delete(); },
+    runTransaction: async <T>(fn: (tx: MockTx) => Promise<T>) => {
+      const tx: MockTx = {
+        async get(ref: MockDocRef) { return ref.get(); },
+        set(ref: MockDocRef, data: Record<string, unknown>, opts?: { merge?: boolean }) { return ref.set(data, opts); },
+        update(ref: MockDocRef, data: Record<string, unknown>) { return ref.update(data); },
+        delete(ref: MockDocRef) { return ref.delete(); },
       };
       return fn(tx);
     },

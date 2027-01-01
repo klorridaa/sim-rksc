@@ -176,7 +176,6 @@ export async function listKaskelasWithdrawals(): Promise<KaskelasWithdrawal[]> {
 }
 
 export async function getDompetBalance(): Promise<number> {
-  const db = getDb();
   const ref = walletDoc();
   const snap = await ref.get();
   if (snap.exists) return Math.max(0, toNumberOrZero((snap.data() as FirebaseFirestore.DocumentData).dompet));
@@ -430,7 +429,6 @@ export async function recordQrisApprovalPayment(bill: { id: string; user_id: str
 
 // Dipanggil saat transaksi iuran QRIS dibatalkan (void).
 export async function revertQrisApprovalPayment(billId: string, actor_id: string): Promise<void> {
-  const db = getDb();
   const snap = await txCol().where("bill_id", "==", String(billId)).limit(1).get();
   if (snap.empty) return;
   const doc = snap.docs[0];

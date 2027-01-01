@@ -1,18 +1,23 @@
 #!/usr/bin/env node
 /**
- * Migrasi idempotent: gabung kaskelas_* -> koleksi utama.
- * - kaskelas_settings/app -> settings/app (merge field kalender/mode/nominal)
- * - kaskelas_students -> users (upsert by doc id / nim, tanpa hapus user lain)
- * - kaskelas_transactions -> transactions (doc id sama, merge metadata coverage)
- * - kaskelas_withdrawals -> transactions (doc id sama, merge penarikan)
+ * [DEPRECATED / TIDAK DIPAKAI LAGI]
+ * Script ini untuk migrasi lama (kaskelas_* -> root collections).
+ * Struktur aktif sekarang: settings/app + users + wallets/main/(transactions,bills).
  *
- * Aman dijalankan berulang. Tidak menghapus histori. Tidak menghapus koleksi lama.
+ * JANGAN jalankan di data produksi aktif. Jika benar-benar perlu,
+ * jalankan dengan --force dan pahami bahwa target sudah disesuaikan ke
+ * wallets/main/transactions (bukan root transactions).
  *
- * Jalankan:
- *   node --env-file=.env.local scripts/migrate-kaskelas-merge.mjs
+ * Jalankan (hanya jika paham risikonya):
+ *   node --env-file=.env.local scripts/migrate-kaskelas-merge.mjs --force
  */
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
+
+if (!process.argv.includes("--force")) {
+  console.error("DEPRECATED: script migrasi lama. Struktur aktif sudah wallets/main/*. Jalankan dengan --force hanya jika Anda benar-benar paham dampaknya.");
+  process.exit(1);
+}
 
 const projectId = process.env.FIREBASE_PROJECT_ID;
 const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
@@ -25,6 +30,9 @@ if (!getApps().length) initializeApp({ credential: cert({ projectId, clientEmail
 const db = getFirestore();
 const nowIso = () => new Date().toISOString();
 const toNum = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
+
+const walletRef = db.collection("wallets").doc("main");
+const txCol = walletRef.collection("transactions");
 
 async function migrateSettings() {
   const oldSnap = await db.collection("kaskelas_settings").doc("app").get();
@@ -66,7 +74,6 @@ async function migrateStudents() {
       status: x.aktif === false ? "ditolak" : "aktif",
       tanggal_daftar: String(x.tanggal_daftar ?? ""),
     };
-    // jangan timpa field sensitif
     const existing = await ref.get();
     if (existing.exists) {
       const ex = existing.data() || {};
@@ -85,7 +92,7 @@ async function migratePayments() {
   let merged = 0;
   for (const doc of snap.docs) {
     const x = doc.data() || {};
-    const ref = db.collection("transactions").doc(doc.id);
+    const ref = txCol.doc(doc.id); // target nested (struktur aktif)
     const existing = await ref.get();
     const payload = {
       id: doc.id,
@@ -103,11 +110,8 @@ async function migratePayments() {
       ...(x.bill_id ? { bill_id: String(x.bill_id) } : {}),
       created_at: String(x.created_at ?? nowIso()),
     };
-    if (existing.exists) {
-      await ref.set(payload, { merge: true }); // idempotent enrich
-    } else {
-      await ref.set(payload);
-    }
+    if (existing.exists) await ref.set(payload, { merge: true });
+    else await ref.set(payload);
     merged++;
   }
   return { count: snap.size, merged };
@@ -118,7 +122,7 @@ async function migrateWithdrawals() {
   let merged = 0;
   for (const doc of snap.docs) {
     const x = doc.data() || {};
-    const ref = db.collection("transactions").doc(doc.id);
+    const ref = txCol.doc(doc.id); // target nested (struktur aktif)
     const payload = {
       id: doc.id,
       tipe: "keluar",

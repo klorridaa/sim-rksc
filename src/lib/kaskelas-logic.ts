@@ -41,7 +41,7 @@ export type KaskelasWithdrawal = {
   created_at: string;
 };
 
-export type StudentStatus = "belum_bayar" | "menunggak" | "up_to_date" | "bayar_di_muka";
+export type StudentStatus = "periode_belum_diatur" | "belum_bayar" | "menunggak" | "up_to_date" | "bayar_di_muka";
 
 export type RecapItem = {
   studentId: string;
@@ -55,7 +55,7 @@ export type RecapItem = {
   coverSampai: string | null;
   status: StudentStatus;
   badgeText: string;
-  badgeTone: "rose" | "emerald";
+  badgeTone: "rose" | "emerald" | "slate";
   dateLabel: string;
   dateValue: string;
   detailDescription: string;
@@ -246,6 +246,18 @@ export function getStudentStatusInfo(
   const startAligned = alignToWorkingDayISO(settings.start_date || todayISO);
   const unit = getPeriodUnitLabel(settings);
   const mingguanMode = (settings.mode_periode ?? "harian") === "mingguan";
+  const periodConfigured = !!String(settings.start_date || "").trim() && expectedWorkingDays > 0;
+
+  if (!periodConfigured) {
+    return {
+      status: "periode_belum_diatur",
+      badgeText: "Periode belum diatur",
+      badgeTone: "slate",
+      dateLabel: "Tanggal mulai kas",
+      dateValue: settings.start_date ? formatShortDate(settings.start_date) : "Belum diatur",
+      detailDescription: "Atur tanggal mulai kas di Pengaturan agar status lunas/tunggakan dihitung.",
+    };
+  }
 
   if (!coverDate) {
     return {
