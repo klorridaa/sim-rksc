@@ -7,6 +7,7 @@ import { PaymentDrawer } from "@/components/app/PaymentDrawer";
 import { StatusBadge } from "@/components/app/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { buildWaLink, useMemberPaymentPanel } from "@/components/app/useMemberPaymentPanel";
+import { InvoiceShareButton } from "@/components/app/InvoiceShareButton";
 
 export default function BayarKasPage() {
   return (
@@ -57,12 +58,27 @@ function BayarInner() {
           </div>
 
           {alreadyVerified ? (
-            <div>
+            <div className="space-y-2">
               <div className="text-xs font-semibold text-muted-foreground">Kirim bukti ke WhatsApp admin</div>
-              <div className="mt-2">
-                <a href={waLink} target="_blank" rel="noreferrer" aria-disabled={!waLink}>
+              <div className="grid gap-2 sm:grid-cols-2">
+                <a href={waLink} target="_blank" rel="noreferrer" aria-disabled={!waLink} className="block">
                   <Button className="h-10 w-full rounded-[6px] bg-accent font-semibold text-primary hover:bg-accent/90" disabled={!waLink}>Kirim Bukti via WhatsApp</Button>
                 </a>
+                {activeBill ? (
+                  <InvoiceShareButton
+                    waNumber={waNumber}
+                    className="h-10 w-full rounded-[6px] border-border font-semibold"
+                    data={{
+                      id: activeBill.id,
+                      kode: kodeKonfirmasi || activeBill.kodeKonfirmasi || "-",
+                      nama: memberName,
+                      nim: me?.nim ?? "",
+                      nominal,
+                      tanggal: activeBill.waktuKlaimISO || new Date().toISOString(),
+                      status,
+                    }}
+                  />
+                ) : null}
               </div>
             </div>
           ) : (
