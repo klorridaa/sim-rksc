@@ -52,12 +52,11 @@ export function useKaskelas() {
 }
 
 export function KaskelasPageHeader({
-  eyebrow,
   title,
   subtitle,
   action,
 }: {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   subtitle?: string;
   action?: React.ReactNode;
@@ -65,8 +64,7 @@ export function KaskelasPageHeader({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <p className="cipher-num text-xs font-bold uppercase tracking-[0.28em] text-muted-foreground">{eyebrow}</p>
-        <h1 className="cipher-title mt-1 text-2xl font-bold tracking-[-0.03em] text-primary md:text-3xl">{title}</h1>
+        <h1 className="cipher-title text-2xl font-bold tracking-[-0.03em] text-primary md:text-3xl">{title}</h1>
         {subtitle ? <p className="cipher-sub mt-1 text-sm text-muted-foreground">{subtitle}</p> : null}
       </div>
       {action}

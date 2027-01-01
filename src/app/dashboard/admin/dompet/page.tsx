@@ -25,7 +25,7 @@ function DompetInner() {
 
   return (
     <div className="space-y-5">
-      <KaskelasPageHeader eyebrow="Saldo" title="Dompet Kas" subtitle="Saldo dompet tersimpan realtime di Cloud Firestore." />
+      <KaskelasPageHeader eyebrow="Saldo" title="Dompet Kas" />
 
       <div className="grid gap-4 md:grid-cols-3">
         <KaskelasCard className="md:col-span-2">
