@@ -93,17 +93,17 @@ function RekapInner() {
         {tab === "matriks" ? (
           data ? <StatusMatrix snapshot={data} query={query} /> : <p className="text-sm text-muted-foreground">Memuat…</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-sm">
-              <thead className="bg-muted text-[11px] font-bold uppercase text-muted-foreground">
-                <tr>
-                  <th className="px-3 py-2.5 text-left">Siswa</th>
-                  <th className="px-3 py-2.5 text-left">Lunas s/d</th>
-                  <th className="px-3 py-2.5 text-right">Total Bayar</th>
-                  <th className="px-3 py-2.5 text-right">{unit} Terbayar</th>
-                  <th className="px-3 py-2.5 text-right">Tunggakan ({unit})</th>
-                  <th className="px-3 py-2.5 text-right">Tunggakan Rp</th>
-                  <th className="px-3 py-2.5 text-left">Status</th>
+          <div className="max-h-[460px] overflow-auto rounded-[6px] border border-border">
+            <table className="min-w-full border-separate border-spacing-0 text-xs">
+              <thead>
+                <tr className="text-white">
+                  <th className="sticky top-0 left-0 z-30 min-w-[170px] bg-primary px-3 py-2.5 text-left font-bold whitespace-nowrap">Siswa</th>
+                  <th className="sticky top-0 z-20 bg-primary px-3 py-2.5 text-left font-bold whitespace-nowrap">Lunas s/d</th>
+                  <th className="sticky top-0 z-20 bg-primary px-3 py-2.5 text-right font-bold whitespace-nowrap">Total Bayar</th>
+                  <th className="sticky top-0 z-20 bg-primary px-3 py-2.5 text-right font-bold whitespace-nowrap">{unit} Terbayar</th>
+                  <th className="sticky top-0 z-20 bg-primary px-3 py-2.5 text-right font-bold whitespace-nowrap">Tunggakan ({unit})</th>
+                  <th className="sticky top-0 z-20 bg-primary px-3 py-2.5 text-right font-bold whitespace-nowrap">Tunggakan Rp</th>
+                  <th className="sticky top-0 z-20 bg-primary px-3 py-2.5 text-left font-bold whitespace-nowrap">Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -117,24 +117,24 @@ function RekapInner() {
                   recap.map((item) => (
                     <tr
                       key={item.studentId}
-                      className="cursor-pointer border-b border-border hover:bg-muted/40"
+                      className="cursor-pointer hover:[&>td]:bg-muted/50"
                       onClick={() => setSelected(item)}
                       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelected(item); } }}
                       tabIndex={0}
                       role="button"
                     >
-                      <td className="px-3 py-2.5">
-                        <p className="font-bold text-primary">{item.nama}</p>
-                        <p className="cipher-num text-[10px] text-muted-foreground">NIM {item.nis || "-"}</p>
+                      <td className="sticky left-0 z-10 min-w-[170px] border-b border-border bg-white px-3 py-2.5">
+                        <p className="whitespace-nowrap font-bold text-primary">{item.nama}</p>
+                        <p className="cipher-num whitespace-nowrap text-[10px] text-muted-foreground">NIM {item.nis || "-"}</p>
                       </td>
-                      <td className="px-3 py-2.5 text-muted-foreground">{item.coverSampai ? formatShortDate(item.coverSampai) : "-"}</td>
-                      <td className="cipher-num px-3 py-2.5 text-right font-bold text-primary">{formatRupiahBulat(item.totalBayar)}</td>
-                      <td className="cipher-num px-3 py-2.5 text-right text-muted-foreground">{item.paidDays}</td>
-                      <td className="cipher-num px-3 py-2.5 text-right text-muted-foreground">{item.outstandingDays}</td>
-                      <td className={`cipher-num px-3 py-2.5 text-right font-bold ${item.outstandingAmount > 0 ? "text-destructive" : "text-emerald-600"}`}>
+                      <td className="whitespace-nowrap border-b border-border bg-white px-3 py-2.5 text-muted-foreground">{item.coverSampai ? formatShortDate(item.coverSampai) : "-"}</td>
+                      <td className="cipher-num whitespace-nowrap border-b border-border bg-white px-3 py-2.5 text-right font-bold text-primary">{formatRupiahBulat(item.totalBayar)}</td>
+                      <td className="cipher-num whitespace-nowrap border-b border-border bg-white px-3 py-2.5 text-right text-muted-foreground">{item.paidDays}</td>
+                      <td className="cipher-num whitespace-nowrap border-b border-border bg-white px-3 py-2.5 text-right text-muted-foreground">{item.outstandingDays}</td>
+                      <td className={`cipher-num whitespace-nowrap border-b border-border bg-white px-3 py-2.5 text-right font-bold ${item.outstandingAmount > 0 ? "text-destructive" : "text-emerald-600"}`}>
                         {formatRupiahBulat(item.outstandingAmount)}
                       </td>
-                      <td className="px-3 py-2.5">
+                      <td className="whitespace-nowrap border-b border-border bg-white px-3 py-2.5">
                         <KaskelasStatusPill text={item.badgeText} tone={item.badgeTone} />
                       </td>
                     </tr>

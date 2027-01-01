@@ -39,13 +39,13 @@ export function StatusMatrix({ snapshot, query = "" }: { snapshot: KaskelasSnaps
         <table className="min-w-full border-separate border-spacing-0 text-xs">
           <thead>
             <tr className="text-white">
-              <th className="sticky top-0 left-0 z-30 min-w-[170px] bg-primary px-3 py-2.5 text-left font-bold">Siswa</th>
+              <th className="sticky top-0 left-0 z-30 min-w-[170px] whitespace-nowrap bg-primary px-3 py-2.5 text-left font-bold">Siswa</th>
               {columns.map((col) => (
                 <th key={col} className="sticky top-0 z-20 min-w-[62px] bg-primary px-2 py-2.5 text-center font-semibold">
                   {mode === "mingguan" ? formatShortDate(col).replace(/ \d{4}$/, "") : formatShortDate(col).slice(0, 6)}
                 </th>
               ))}
-              <th className="sticky top-0 z-20 min-w-[100px] bg-primary px-3 py-2.5 text-right font-bold">Tunggakan</th>
+              <th className="sticky top-0 z-20 min-w-[100px] whitespace-nowrap bg-primary px-3 py-2.5 text-right font-bold">Tunggakan</th>
             </tr>
           </thead>
           <tbody>
@@ -54,9 +54,9 @@ export function StatusMatrix({ snapshot, query = "" }: { snapshot: KaskelasSnaps
             ) : (
               rows.map((row: StatusMatrixRow) => (
                 <tr key={row.studentId} className="hover:[&>td]:bg-muted/50">
-                  <td className="sticky left-0 z-10 border-b border-border bg-white px-3 py-2 font-bold text-primary">
-                    <div className="truncate">{row.nama}</div>
-                    <div className="cipher-num text-[10px] font-medium text-muted-foreground">NIM {row.nis || "-"}</div>
+                  <td className="sticky left-0 z-10 min-w-[170px] border-b border-border bg-white px-3 py-2 font-bold text-primary">
+                    <div className="whitespace-nowrap">{row.nama}</div>
+                    <div className="cipher-num whitespace-nowrap text-[10px] font-medium text-muted-foreground">NIM {row.nis || "-"}</div>
                   </td>
                   {row.cells.map((cell) => (
                     <td key={cell.date} className="border-b border-border bg-white px-1 py-2 text-center">
@@ -74,7 +74,7 @@ export function StatusMatrix({ snapshot, query = "" }: { snapshot: KaskelasSnaps
                       </button>
                     </td>
                   ))}
-                  <td className="border-b border-border bg-white px-3 py-2 text-right font-bold text-destructive">{formatRupiahBulat(row.outstandingAmount)}</td>
+                  <td className="cipher-num whitespace-nowrap border-b border-border bg-white px-3 py-2 text-right font-bold text-destructive">{formatRupiahBulat(row.outstandingAmount)}</td>
                 </tr>
               ))
             )}
