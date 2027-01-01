@@ -137,13 +137,6 @@ function PengaturanInner() {
             </div>
           </KaskelasCard>
 
-          <KaskelasCard className="border-destructive/30">
-            <h2 className="cipher-title text-base font-bold text-destructive">Zona Berbahaya</h2>
-            <p className="cipher-sub mt-1 text-xs text-muted-foreground">Reset semua data kas, siswa, dompet, penarikan, dan histori KasKelas di Firestore.</p>
-            <button type="button" onClick={() => setResetOpen(true)} className="mt-4 h-10 w-full rounded-[6px] border border-destructive/40 bg-destructive/5 text-sm font-bold text-destructive hover:bg-destructive/10">
-              Reset Data
-            </button>
-          </KaskelasCard>
         </div>
       </div>
 
@@ -174,6 +167,13 @@ function PengaturanInner() {
           })}
         </div>
       </KaskelasCard>
+          <KaskelasCard className="border-destructive/30">
+            <h2 className="cipher-title text-base font-bold text-destructive">Zona Berbahaya</h2>
+            <p className="cipher-sub mt-1 text-xs text-muted-foreground">Reset semua data kas, siswa, dompet, penarikan, dan histori KasKelas di Firestore.</p>
+            <button type="button" onClick={() => setResetOpen(true)} className="mt-4 h-10 w-full rounded-[6px] border border-destructive/40 bg-destructive/5 text-sm font-bold text-destructive hover:bg-destructive/10">
+              Reset Data
+            </button>
+          </KaskelasCard>
 
       <ConfirmModal
         open={resetOpen}
