@@ -40,7 +40,6 @@ function DashboardInner() {
         <p className="cipher-sub mt-2 pl-4 text-sm text-muted-foreground">Tahun ajar {kaskelas.data?.settings.tahun_ajar ?? "-"} · Pembaruan realtime</p>
       </div>
 
-      {role === "member" ? <MemberPaymentPanel /> : null}
       {kaskelas.error ? (
         <div className="rounded-[10px] border border-destructive/20 bg-destructive/5 p-4 text-sm font-semibold text-destructive">
           Gagal memuat ringkasan kas: {kaskelas.error}
@@ -50,6 +49,7 @@ function DashboardInner() {
         <div className="rounded-[10px] border border-border bg-white p-4 text-sm text-muted-foreground">Memuat ringkasan kas...</div>
       ) : null}
       {kaskelas.data ? <RefDashboard snapshot={kaskelas.data} /> : null}
+      {role === "member" ? <MemberPaymentPanel /> : null}
     </div>
   );
 }

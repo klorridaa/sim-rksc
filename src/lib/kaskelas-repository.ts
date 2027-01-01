@@ -521,10 +521,8 @@ export async function getKaskelasSnapshot(): Promise<KaskelasSnapshot> {
       listKaskelasWithdrawals(),
     ]);
     // Sumber utama: kaskelas_* bila ada; fallback ke koleksi utama (transactions/bills/users).
-    const hasKaskelasPayments = !(await getDb().collection(COL.payments).limit(1).get()).empty;
-    const dompet = hasKaskelasPayments
-      ? await getDompetBalance()
-      : Math.max(0, payments.reduce((s, p) => s + p.jumlah, 0) - withdrawals.reduce((s, w) => s + w.jumlah, 0));
+    // Dompet dihitung dari sumber aktual (payments-withdrawals) agar konsisten untuk semua role.
+    const dompet = Math.max(0, payments.reduce((s, p) => s + p.jumlah, 0) - withdrawals.reduce((s, w) => s + w.jumlah, 0));
     const todayISO = todayWibISO();
     const recap = buildRecapData({ students, payments, settings, todayISO });
     const workingDays = getExpectedWorkingDays(settings, todayISO);

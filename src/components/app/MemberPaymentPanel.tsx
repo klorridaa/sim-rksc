@@ -20,6 +20,9 @@ export function MemberPaymentPanel() {
   const alreadyVerified = status === "menunggu_verifikasi" || status === "lunas";
   const waLink = buildWaLink({ waNumber, memberName, email: me?.email ?? "", nominal, kodeKonfirmasi });
 
+  // Tampilan bersih: sembunyikan bila periode aktif lunas & tidak ada tunggakan.
+  if (status === "lunas" && !arrearsBill) return null;
+
   return (
     <div className="space-y-6">
       <div className="rounded-[12px] border border-border bg-white p-4 md:p-5">
