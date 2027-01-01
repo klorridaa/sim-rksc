@@ -2,7 +2,7 @@
 
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatShortDate, type KaskelasSnapshot } from "@/lib/kaskelas-logic";
-import { KaskelasCard, KaskelasStatusPill, formatRupiahBulat } from "@/components/app/kaskelas/KaskelasUI";
+import { KaskelasCard, formatRupiahBulat } from "@/components/app/kaskelas/KaskelasUI";
 import { StatusMonitorBoard } from "@/components/app/kaskelas/StatusMonitorBoard";
 
 function TrendTooltip({ active, payload }: { active?: boolean; payload?: readonly { payload?: { label: string; value: number } }[] }) {
@@ -19,16 +19,7 @@ function TrendTooltip({ active, payload }: { active?: boolean; payload?: readonl
 export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
   return (
     <div className="space-y-5">
-      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
-        <KaskelasCard>
-          <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
-            <span>Total Siswa</span>
-            <KaskelasStatusPill text="Kelas" tone="navy" />
-          </div>
-          <p className="cipher-num mt-4 text-4xl font-bold text-primary">{snapshot.totalSiswa}</p>
-          <p className="cipher-sub mt-1 text-xs text-muted-foreground">Aktif <span className="font-bold text-primary">{snapshot.activeStudents}</span></p>
-        </KaskelasCard>
-
+      <div className="grid gap-4 grid-cols-1">
         <KaskelasCard>
           <p className="text-xs font-semibold text-muted-foreground">Total Saldo Kas</p>
           <p className="cipher-num mt-4 text-2xl font-bold text-emerald-600 sm:text-3xl">{formatRupiahBulat(snapshot.saldoKas)}</p>
