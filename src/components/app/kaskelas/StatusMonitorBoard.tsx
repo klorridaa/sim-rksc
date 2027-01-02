@@ -33,7 +33,6 @@ export function StatusMonitorBoard({
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="cipher-title text-base font-bold text-primary">Monitor Status Siswa</h2>
-          <p className="cipher-sub mt-0.5 text-xs text-muted-foreground">Ringkasan status pembayaran siswa.</p>
         </div>
         <div className="flex items-center gap-2">
           <KaskelasStatusPill text={`Lunas ${lunas}`} tone="emerald" />
