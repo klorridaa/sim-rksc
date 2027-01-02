@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import Link from "next/link";
 import { Area, AreaChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatShortDate, type KaskelasSnapshot } from "@/lib/kaskelas-logic";
 import { KaskelasCard, formatRupiahBulat } from "@/components/app/kaskelas/KaskelasUI";
@@ -76,8 +77,11 @@ export function RefDashboard({ snapshot }: { snapshot: KaskelasSnapshot }) {
         </KaskelasCard>
 
         <KaskelasCard>
-          <div className="mb-4">
+          <div className="mb-4 flex items-center justify-between gap-3">
             <h2 className="cipher-title text-base font-bold text-primary">Transaksi Terbaru</h2>
+            <Link href="/dashboard/admin/dompet" className="inline-flex h-8 items-center rounded-none border border-border bg-white px-3 text-xs font-bold text-primary hover:bg-muted">
+              Lihat Lengkap
+            </Link>
           </div>
           <ul className="space-y-3 text-sm">
             {snapshot.latestTransactions.length === 0 ? (
