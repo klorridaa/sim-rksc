@@ -239,6 +239,7 @@ function CompactVerifikasiPanel() {
   const [loading, setLoading] = React.useState(true);
   const [bills, setBills] = React.useState<Bill[]>([]);
   const [modal, setModal] = React.useState<{ open: boolean; billId: string; action: "approve" | "reject" }>({ open: false, billId: "", action: "approve" });
+  const [busy, setBusy] = React.useState(false);
 
   const pending = React.useMemo(() => bills.filter((b) => b.status === "menunggu_verifikasi"), [bills]);
 
@@ -247,6 +248,9 @@ function CompactVerifikasiPanel() {
     try {
       const res = await apiAdminGetBills();
       if (res.ok) setBills(res.data);
+      else toast.error(res.error || "Gagal memuat klaim verifikasi");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Gagal memuat klaim verifikasi");
     } finally {
       setLoading(false);
     }
@@ -259,16 +263,20 @@ function CompactVerifikasiPanel() {
 
   async function onConfirm() {
     const { billId, action } = modal;
-    if (!billId) return;
+    if (!billId || busy) return;
+    setBusy(true);
     try {
       const res = await apiAdminVerifyBill(billId, action);
-      if (!res.ok) throw new Error(res.error);
+      if (!res.ok) throw new Error(res.error || "Gagal memverifikasi");
       toast.success(action === "approve" ? "Verifikasi disetujui" : "Verifikasi ditolak");
-      setModal((m) => ({ ...m, open: false }));
+      setModal({ open: false, billId: "", action: "approve" });
       await load();
       window.dispatchEvent(new Event("cipher:pending-verif"));
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Gagal memverifikasi");
+      throw e;
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -304,8 +312,8 @@ function CompactVerifikasiPanel() {
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <Button className="h-8 rounded-none bg-emerald-500/15 px-3 text-xs font-semibold text-emerald-800 hover:bg-emerald-500/20" onClick={() => setModal({ open: true, billId: b.id, action: "approve" })}>Setujui</Button>
-                <Button className="h-8 rounded-none border border-destructive/30 bg-destructive/10 px-3 text-xs font-semibold text-destructive hover:bg-destructive/20" onClick={() => setModal({ open: true, billId: b.id, action: "reject" })}>Tolak</Button>
+                <Button type="button" disabled={busy} className="h-8 rounded-none bg-emerald-500/15 px-3 text-xs font-semibold text-emerald-800 hover:bg-emerald-500/20 disabled:opacity-50" onClick={() => setModal({ open: true, billId: b.id, action: "approve" })}>Setujui</Button>
+                <Button type="button" disabled={busy} className="h-8 rounded-none border border-destructive/30 bg-destructive/10 px-3 text-xs font-semibold text-destructive hover:bg-destructive/20 disabled:opacity-50" onClick={() => setModal({ open: true, billId: b.id, action: "reject" })}>Tolak</Button>
               </div>
             </div>
           ))}
@@ -315,12 +323,15 @@ function CompactVerifikasiPanel() {
       <ConfirmModal
         open={modal.open}
         title={modal.action === "approve" ? "Setujui klaim" : "Tolak klaim"}
-        description="Aksi ini mengubah status tagihan dan memicu transaksi sistem (jika disetujui)."
-        confirmLabel={modal.action === "approve" ? "Setujui (Lunas)" : "Tolak"}
+        description={modal.action === "approve"
+          ? "Status tagihan jadi lunas dan transaksi kas otomatis dicatat."
+          : "Klaim ditolak. Status tagihan kembali ke belum bayar agar anggota bisa kirim ulang."}
+        confirmLabel={modal.action === "approve" ? "Setujui (Lunas)" : "Tolak Klaim"}
         confirmVariant={modal.action === "approve" ? "default" : "destructive"}
         cancelLabel="Batal"
-        onOpenChange={(open) => setModal((m) => ({ ...m, open }))}
+        onOpenChange={(open) => { if (!busy) setModal((m) => ({ ...m, open })); }}
         onConfirm={onConfirm}
+        busy={busy}
       />
     </KaskelasCard>
   );

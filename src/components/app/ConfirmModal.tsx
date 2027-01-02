@@ -19,6 +19,7 @@ type Props = {
   confirmLabel: string;
   confirmVariant?: "default" | "destructive" | "secondary" | "outline";
   cancelLabel?: string;
+  busy?: boolean;
   onOpenChange: (open: boolean) => void;
   onConfirm: () => void | Promise<void>;
 };
@@ -30,33 +31,44 @@ export function ConfirmModal({
   confirmLabel,
   confirmVariant = "default",
   cancelLabel = "Batal",
+  busy: busyProp,
   onOpenChange,
   onConfirm,
 }: Props) {
-  const [busy, setBusy] = React.useState(false);
+  const [innerBusy, setInnerBusy] = React.useState(false);
+  const busy = busyProp ?? innerBusy;
 
   async function handleConfirm() {
+    if (busy) return;
     try {
-      setBusy(true);
+      setInnerBusy(true);
       await onConfirm();
       onOpenChange(false);
+    } catch {
+      // caller handles error message; keep modal open
     } finally {
-      setBusy(false);
+      setInnerBusy(false);
     }
   }
 
+  function handleOpenChange(next: boolean) {
+    if (busy) return;
+    onOpenChange(next);
+  }
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[420px]">
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent className="max-w-[420px]" showCloseButton={!busy}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description ? <DialogDescription>{description}</DialogDescription> : null}
         </DialogHeader>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>
+          <Button type="button" variant="outline" onClick={() => handleOpenChange(false)} disabled={busy}>
             {cancelLabel}
           </Button>
           <Button
+            type="button"
             variant={confirmVariant}
             onClick={handleConfirm}
             disabled={busy}
